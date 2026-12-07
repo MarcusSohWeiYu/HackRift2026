@@ -1,0 +1,27 @@
+Scanning for HY-16...
+Connecting to DFF310F7-95E8-813D-CA70-6EA9A882174F
+Connected. MTU=495
+
+[service] 66666666-6666-6666-6666-666666666666  Unknown
+  [char] 77777777-7777-7777-7777-777777777777  handle=40961  (write,write-without-response,notify)  Unknown
+         [desc] 00002902-0000-1000-8000-00805f9b34fb  handle=40963
+
+[service] 01000100-0000-2000-8000-009078563412  Unknown
+  [char] 03000300-0000-2000-8000-009278563412  handle=41217  (write,write-without-response,read)  Unknown
+         value: 00  bytearray(b'\x00')
+         [desc] 00002901-0000-1000-8000-00805f9b34fb  handle=41219
+  [char] 02000200-0000-2000-8000-009178563412  handle=41220  (notify)  Unknown
+         [desc] 00002902-0000-1000-8000-00805f9b34fb  handle=41222
+         [desc] 00002901-0000-1000-8000-00805f9b34fb  handle=41223
+
+Listening on 2 notify chars for 90s. Before each action, type what you'll do (e.g. 'photo') and press Enter.
+  + 36.70s  02000200  a508000509035c02000b001dad  [type=05 cmd=0903 seq=5c payload=0b00 crc=ok]
+  + 36.71s  02000200  a508000509035d02000c00225d  [type=05 cmd=0903 seq=5d payload=0c00 crc=ok]
+  + 40.64s  02000200  a508000509035e02000c00665d  [type=05 cmd=0903 seq=5e payload=0c00 crc=ok]
+  + 40.64s  02000200  a508000509035f02000d005a0d  [type=05 cmd=0903 seq=5f payload=0d00 crc=ok]
+  + 71.12s  02000200  a50700050e0360010001ae8c  [type=05 cmd=0e03 seq=60 payload=01 crc=ok]
+  + 80.44s  02000200  a50700050e03610100006eb0  [type=05 cmd=0e03 seq=61 payload=00 crc=ok]
+  + 80.44s  02000200  a508000509036202000d0037c8  [type=05 cmd=0903 seq=62 payload=0d00 crc=ok]
+  + 80.44s  02000200  a508000509036302000e000af8  [type=05 cmd=0903 seq=63 payload=0e00 crc=ok]
+  + 82.45s  02000200  a50800020103640200014ef2da  [type=02 cmd=0103 seq=64 payload=014e crc=ok]
+Done.

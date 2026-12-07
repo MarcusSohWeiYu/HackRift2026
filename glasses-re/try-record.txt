@@ -1,0 +1,8 @@
+Scanning up to 30 s (by name HY-16 or manufacturer id 0x5348)...
+Connected, listening. Quiet period 3 s...
+  +  4.44s  -> type=01 a50700010e0301010001f4b0
+  +  8.50s  -> type=02 a50700020e0302010001c7f4
+  + 12.55s  -> type=03 a50700030e0303010001d6c8
+  + 16.60s  -> type=04 a50700040e0304010001a17c
+No response to any attempt.
+Done.

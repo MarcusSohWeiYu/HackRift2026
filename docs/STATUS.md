@@ -17,7 +17,7 @@
 | F02 Voice capture · Marcus | | F07 Speak out · Jeff (ElevenLabs needs key) | F05 AI decision panel · Jeff |
 | F03 Pointing detection · Marcus | | | F06 Confirm flow · Jeff |
 | F08 Nod / shake · Marcus (IMU detector and camera-motion version done in `src/lib/gesture/`, D-024) | | | F09 Personal memory · Jeff |
-| F10 Glasses hookup + calibration · Marcus | | | Glasses simulator `/glasses` · Jeff |
+| | F10 Glasses hookup + calibration · Marcus · F10-glasses-hookup (camera unreachable → phone camera, D-025; glasses mic works; calibration left) | | Glasses simulator `/glasses` · Jeff |
 | F11 Upload backup · Marcus | | | |
 | F12 Eval harness + chart · Dom | | | |
 | F13 Eval dataset · Dom leads, all record | | | |

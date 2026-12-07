@@ -1,0 +1,20 @@
+Scanning for HY-16...
+Connecting to DFF310F7-95E8-813D-CA70-6EA9A882174F
+Connected. MTU=495
+
+[service] 66666666-6666-6666-6666-666666666666  Unknown
+  [char] 77777777-7777-7777-7777-777777777777  handle=40961  (write,write-without-response,notify)  Unknown
+         [desc] 00002902-0000-1000-8000-00805f9b34fb  handle=40963
+
+[service] 01000100-0000-2000-8000-009078563412  Unknown
+  [char] 03000300-0000-2000-8000-009278563412  handle=41217  (read,write,write-without-response)  Unknown
+         value: 00  bytearray(b'\x00')
+         [desc] 00002901-0000-1000-8000-00805f9b34fb  handle=41219
+  [char] 02000200-0000-2000-8000-009178563412  handle=41220  (notify)  Unknown
+         [desc] 00002902-0000-1000-8000-00805f9b34fb  handle=41222
+         [desc] 00002901-0000-1000-8000-00805f9b34fb  handle=41223
+
+Listening on 2 notify chars for 30s. Press the capture button / tap the glasses now.
+  + 25.85s  02000200-0000-2000-8000-009178563412  a508000509030c02000500d9c1
+  + 25.85s  02000200-0000-2000-8000-009178563412  a508000509030d02000600e4f1
+Done.

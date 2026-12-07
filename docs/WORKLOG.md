@@ -47,3 +47,9 @@ Template:
 - Done: prompt uses the conversation partner's words in the clip as context for the wearer's reply. `/api/interpret` accepts audio without an image. 6 APROCSA question→reply clips + review page + `scripts/eval-clips.mjs`.
 - Not done / next: not run against Gemini (no key yet). No live "keep listening" mode: hold Space before the partner speaks so the clip contains both voices.
 - Files touched: src/lib/ai/prompt.ts, src/app/api/interpret/route.ts, scripts/{make-aprocsa-clips.py,eval-clips.mjs}, docs/RESEARCH-speech.md.
+
+### 2026-12-08 01:10 · Marcus (via Claude) · F10 · F10-glasses-hookup
+- Done: identified the real glasses (Hyper AI, BLE/BT name HY-16). Glasses mic works on the Mac as a Bluetooth headset input (16 kHz mono), so the dashboard mic gets it for free. Mapped the BLE GATT table, cracked the frame format (CRC-16/ARC, unencrypted), and decoded the tap (`0903`), recording-state (`0e03`) and probable battery (`0103`) events. Camera: no way found to trigger it or pull video (BLE guesses ignored, no WiFi/HTTP/RTSP seen). Decision D-025: phone camera stays.
+- Not done / next: motion calibration for phone-camera nod/shake (F10's second half / F08). Optional: tap-to-confirm over BLE (needs a small local bridge, because the browser here can't use the glasses' BLE directly without Web Bluetooth). Optional stretch: iOS Bluetooth profile + PacketLogger to capture the app's "Live Video".
+- Gotchas: macOS blocks Bluetooth (TCC) for scripts started from Claude Code, so run `glasses-re/*.py` from Terminal.app. The glasses stop BLE advertising while the iPhone or Mac is connected. With the glasses mic open, their speakers drop to call quality, so route TTS to the Mac speakers.
+- Files touched: glasses-re/* (new), docs/STATUS.md, docs/DECISIONS.md, docs/WORKLOG.md.
