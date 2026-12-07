@@ -22,7 +22,8 @@ phone=""
 if [ -x "$TS" ] && "$TS" serve --bg --https=8443 http://localhost:3000 >/dev/null 2>&1; then
   host=$("$TS" status --json 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['Self']['DNSName'].rstrip('.'))" 2>/dev/null || true)
   [ -n "$host" ] && phone="https://$host:8443/glasses"
-  trap '"$TS" serve --https=8443 off >/dev/null 2>&1 || true' EXIT INT TERM
+  # Only on Ctrl+C: if a newer `npm run demo` replaced this server, it owns the phone link now.
+  trap '"$TS" serve --https=8443 off >/dev/null 2>&1 || true; exit 0' INT TERM
 fi
 
 echo ""
