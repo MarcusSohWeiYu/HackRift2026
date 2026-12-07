@@ -13,5 +13,16 @@ export async function GET(request: NextRequest) {
 
   const audio = await getAudio(run, index, getState().language);
   if (!audio) return Response.json({ error: "No audio" }, { status: 404 });
-  return new Response(audio.data, { headers: { "content-type": audio.mime, "cache-control": "no-store" } });
+  // iPhone Safari only plays media from servers that answer Range requests with 206.
+  const size = audio.data.byteLength;
+  const headers = { "content-type": audio.mime, "cache-control": "no-store", "accept-ranges": "bytes" };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("range") ?? "");
+  if (!m) return new Response(audio.data, { headers: { ...headers, "content-length": String(size) } });
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start > end || start >= size) return new Response(null, { status: 416, headers: { "content-range": `bytes */${size}` } });
+  return new Response(audio.data.slice(start, end + 1), {
+    status: 206,
+    headers: { ...headers, "content-range": `bytes ${start}-${end}/${size}`, "content-length": String(end - start + 1) },
+  });
 }
