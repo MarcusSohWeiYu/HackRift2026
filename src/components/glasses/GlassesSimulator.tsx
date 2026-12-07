@@ -78,6 +78,8 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   const [lens, setLens] = useState(false);
   const device = useRef<GlassesInfo>(DEVICES.bench);
   const [lensTapped, setLensTapped] = useState(false);
+  /** Phone on its own: hold the screen to talk, the prompt shows on screen, nod/shake to answer, the phone speaks. */
+  const [phoneAlone, setPhoneAlone] = useState(false);
   const mic = useMicRecorder();
   const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
 
@@ -150,7 +152,10 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   // Speech and answers come from the dashboard, so the phone sends none of its own.
   const cameraOnPhone = useEffectEvent(() => {
     if (bench) return;
-    device.current = matchMedia("(pointer: coarse)").matches ? DEVICES.phone : DEVICES.webcam;
+    const phone = matchMedia("(pointer: coarse)").matches;
+    device.current = phone ? DEVICES.phone : DEVICES.webcam;
+    setPhoneAlone(phone);
+    setSpeakHere(phone); // the phone is the speaker in the real product; the dashboard stays quiet (D-026)
     setLens(true);
     setSpeech("");
     selectSource("webcam");
@@ -252,6 +257,15 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
     setFlash(true);
     setTimeout(() => setFlash(false), 180);
   };
+
+  // Phone alone: a finished recording goes straight out with the current frame.
+  const sendPhoneTalk = useEffectEvent(() => {
+    capture(true);
+    mic.clear();
+  });
+  useEffect(() => {
+    if (phoneAlone && mic.recording) sendPhoneTalk();
+  }, [phoneAlone, mic.recording]);
 
   // ─── Head gestures: camera motion or synthetic gyro → local detector → /api/confirm ─
 
@@ -415,6 +429,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   };
 
   const target = marker && source !== "webcam" ? nearestItem(source, marker) : null;
+  const canTalk = !session || ["idle", "error"].includes(session.phase) || (session.phase === "confirming" && session.exhausted);
 
   // Kept outside both layouts so switching to the lens view doesn't swap the element the stream plays in.
   const video = <video ref={videoRef} muted playsInline className="pointer-events-none absolute size-px opacity-0" />;
@@ -422,13 +437,18 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   if (lens)
     return (
       <div
-        className="fixed inset-0 overflow-hidden bg-black select-none"
+        className="fixed inset-0 touch-none overflow-hidden bg-black select-none"
         onClick={() => {
           setLensTapped(true);
           // iPhone Safari has no page fullscreen; Add to Home Screen opens it without the browser bars.
           document.documentElement.requestFullscreen?.().catch(() => {});
           navigator.wakeLock?.request("screen").catch(() => {});
         }}
+        // Hold anywhere to talk; a short tap is too short to record and just goes full screen.
+        onPointerDown={() => phoneAlone && canTalk && void mic.start()}
+        onPointerUp={() => phoneAlone && mic.stop()}
+        onPointerCancel={() => phoneAlone && mic.stop()}
+        onContextMenu={(e) => e.preventDefault()}
       >
         {video}
         <canvas
@@ -454,6 +474,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald-400" : "bg-amber-400")} />
           {connected ? "Voca glasses" : "Connecting to Voca…"}
         </p>
+        {phoneAlone && <LensPrompt session={session} listening={mic.status === "recording"} needsSound={speaker.needsSound} />}
         {detected ? (
           <p className="absolute inset-x-0 bottom-4 text-center text-base font-medium text-white" aria-live="polite">
             {detected.kind === "nod" ? "Nod: yes" : "Shake: no"}
@@ -461,9 +482,11 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           </p>
         ) : (
           !lensTapped &&
-          cam === "live" && (
+          cam === "live" &&
+          session?.phase !== "confirming" && (
             <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
-              Tap for full screen. Hold the phone sideways at eye level. Nod or shake it to answer.
+              Tap for full screen. Hold the phone sideways at eye level.{" "}
+              {phoneAlone ? "Point, then hold the screen and speak. Nod or shake to answer." : "Nod or shake it to answer."}
             </p>
           )
         )}
@@ -751,4 +774,35 @@ function GlassesFrame() {
       </g>
     </svg>
   );
+}
+
+/** Phone alone: what the earpiece would say privately, shown on screen in the mock-up (D-026). */
+function LensPrompt({ session, listening, needsSound }: { session: SessionState | null; listening: boolean; needsSound: boolean }) {
+  const s = session;
+  const c = s?.result?.candidates?.[s.index];
+  const box = (children: React.ReactNode, tone = "bg-black/70") => (
+    <div className="pointer-events-none absolute inset-x-0 bottom-10 flex justify-center px-6" aria-live="polite">
+      <div className={cn("max-w-xl rounded-2xl px-5 py-3 text-center text-white shadow-lg backdrop-blur", tone)}>{children}</div>
+    </div>
+  );
+  if (listening) return box(<p className="text-lg font-medium">Listening… let go to send</p>, "bg-red-600/80");
+  if (needsSound) return box(<p className="text-base">Tap once to turn on sound</p>);
+  if (!s) return null;
+  if (s.phase === "analysing" || s.phase === "capturing") return box(<p className="text-lg">Thinking…</p>);
+  if (s.phase === "speaking" && s.spoken) return box(<p className="text-lg">🔊 {s.spoken.text}</p>, "bg-emerald-700/80");
+  if (s.phase === "error") return box(<p className="text-lg">Sorry, try again. Hold to speak.</p>);
+  if (s.phase === "confirming" && s.exhausted) return box(<p className="text-lg">No match. Point again and hold to speak.</p>);
+  if (s.phase === "confirming" && c)
+    return box(
+      <>
+        <p className="text-xs tracking-wide text-white/70 uppercase">
+          Say this? {s.index + 1} / {s.result?.candidates?.length}
+        </p>
+        <p className="mt-1 text-2xl leading-snug font-semibold">
+          {c.icon} {c.text}
+        </p>
+        <p className="mt-1 text-sm text-white/80">{s.verdict === "no" ? "Next one…" : "Nod = yes · Shake = no"}</p>
+      </>,
+    );
+  return null;
 }
