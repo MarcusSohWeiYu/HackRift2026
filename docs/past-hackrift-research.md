@@ -4,16 +4,32 @@ Collected 2026-12-07. Sources are linked. Anything not confirmed is marked **unv
 
 ## The editions
 
-HackRift is SITech Developers Club's flagship hackathon at SIT. The club's own site lists these editions:
+HackRift is SITech Developers Club's flagship hackathon at SIT. Public records show these editions:
 
 | Edition | When | Notes | Source |
 | --- | --- | --- | --- |
-| HackRift 2023 (named "GovTech-SIT HackRift 2023") | 2023 | Co-run with GovTech. The only record found is a finalist's résumé. | [Joel Yee résumé](https://www.joelyee.com/documents/Resume.pdf) |
-| HackRift 2024 | 2024 | The club timeline says "HackRift Launch, our 2nd major hackathon, 150+ participants, $1k in prizes". It is unclear whether this is the same event as the 2023 one. | [sitech.sg/about](https://www.sitech.sg/about) |
-| HackRift 2025 | 8–12 Dec 2025, SIT Punggol | 106 participants on Devpost, 32 projects, $1,750 in prizes | [Devpost](https://hackrift2025.devpost.com/) |
+| HackRift 2022 | 14–16 Oct 2022, virtual, 48 hours | Run by SIT ICT SMC with GovTech. Cash prizes went to Champion, 1st and 2nd Runner-up, plus two special awards. The site shows S$1,500 and S$1,000 amounts. | [2022 site](https://sit-hackrift.netlify.app/), [Book to Play repo](https://github.com/luazhizhan/book-to-play) |
+| "GovTech-SIT HackRift 2023" | 2023? | Known only from one finalist's résumé. It may be the 2022 event mislabelled. | [Joel Yee résumé](https://www.joelyee.com/documents/Resume.pdf) |
+| HackRift 2024 | ~9–11 Dec 2024 | The club timeline says "HackRift Launch, 2nd major hackathon, 150+ participants, $1k in prizes". | [sitech.sg/about](https://www.sitech.sg/about) |
+| HackRift 2025 | 8–12 Dec 2025, SIT Punggol | 106 participants on Devpost, 32 projects on Devpost (41 teams per one finalist), $1,750 in prizes | [Devpost](https://hackrift2025.devpost.com/) |
 | HackRift 2026 (this one) | 7–11 Dec 2026 | Hybrid: kickoff on campus, build remotely, finals on campus | [sitech.sg events](https://www.sitech.sg/events), [HackRift 2026 site](https://sitxaws.vercel.app/) |
 
-No public project list or judge list turned up for 2023 or 2024.
+The two editions before this one, both run by SITech in December, are 2024 and 2025.
+
+## Known winners
+
+No official winners list is public. These placings come from the teams' own repos and portfolios:
+
+| Year | Project | Placing | What it is | Source |
+| --- | --- | --- | --- | --- |
+| 2024 | ScamSlayer | Won. The placing isn't stated. | A scam-message detector. It uses fine-tuned TinyBERT and DistilBERT text classifiers (scam vs not scam, with a confidence score), a React dashboard with QR-code login, and a Node backend. | [repo README](https://github.com/wnxii/scamslayer-hackrift-2024): "and we won … 11/12/24" |
+| 2025 | SgEASE ("Post-Life Admin Platform") | 2nd Runner-Up (3rd of 41 teams) | Guides Singapore families through intestacy and estate admin. Features include asset discovery, OCR on the "Schedule of Assets", auto-generated court-ready documents and an agentic AI chatbot. | [team member's portfolio](https://gnoyihzoen.github.io/), [Devpost](https://devpost.com/software/sgease) |
+
+**Still unknown:** the 2025 Champion and 1st Runner-up, and the rest of the 2024 podium.
+
+Both known winners solved a narrow, painful, Singapore-specific task, with AI doing the core work (classifying scams, reading and filling legal documents). Neither was a general-purpose app.
+
+Other 2024 entries found on GitHub include PhishnLearn (a phishing-awareness tool using transformers and Twilio) and J-TACS. 2022 entries include Book to Play (fair balloting for public sports facility bookings, with Singpass) and ActiveGO.
 
 ## HackRift 2025
 
@@ -43,7 +59,7 @@ The panel mixed sustainability, enterprise automation and professional services,
 
 ### 2025 winners
 
-**Unverified.** Devpost has no winner badges, and no winners post was found. The club's March 2026 post says the 2025 winners co-hosted a vibecoding workshop with GovTech ([sitech.sg events](https://www.sitech.sg/events)) but doesn't name them. The SITech [LinkedIn](https://www.linkedin.com/company/sitech-developers-club/) and [Instagram](https://instagram.com/sitech.developersclub) are the next places to check, but they need a login.
+Only the 2nd Runner-Up (SgEASE) is confirmed; see [Known winners](#known-winners). Devpost has no winner badges, and no winners post was found. The club's March 2026 post says the 2025 winners co-hosted a vibecoding workshop with GovTech ([sitech.sg events](https://www.sitech.sg/events)) but doesn't name them. The SITech [LinkedIn](https://www.linkedin.com/company/sitech-developers-club/) and [Instagram](https://instagram.com/sitech.developersclub) are the next places to check, but they need a login.
 
 ### What 2025 teams built
 
@@ -90,4 +106,4 @@ Sources: the kickoff slides, the [HackRift 2026 site](https://sitxaws.vercel.app
 1. Who are the 2026 judges?
 2. Which award list is final: six awards or seven?
 3. Is the deadline exactly 11:00 on Thu 10 Dec, and where do we submit?
-4. Who won in 2025 (and 2023/2024)?
+4. Who were the 2025 Champion and 1st Runner-up, and the 2024 podium?
