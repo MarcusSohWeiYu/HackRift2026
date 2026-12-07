@@ -73,6 +73,10 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   const [detected, setDetected] = useState<{ kind: Gesture; sent: "ok" | "failed" | "sending" } | null>(null);
   const [flash, setFlash] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
+  /** Debug strip (D-029): what the last capture sent and how the server answered. Hidden in the bench. */
+  const [dbg, setDbg] = useState<DebugSend | null>(null);
+  const [debugOn, setDebugOn] = useState(true);
+  const previews = useRef({ sent: 0, failed: 0 });
   // Off by default: the dashboard speaks. Turn on to test the phone or simulator alone.
   const [speakHere, setSpeakHere] = useState(false);
   const [lens, setLens] = useState(false);
@@ -247,12 +251,27 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
       device: device.current,
     };
     const what = rec ? "recording" : text ? `"${text}"` : "no speech";
+    const sent: DebugSend = {
+      at: new Date().toLocaleTimeString(),
+      imageKB: Math.round((image.length * 3) / 4 / 1024),
+      pointing: marker ? "marker" : pointingNow ? "finger" : "none",
+      audio: rec ? { ms: Math.round(rec.ms), kb: Math.round((rec.audio.length * 3) / 4 / 1024), mime: rec.mime } : null,
+      text: !rec && text ? text : null,
+      status: "sending",
+    };
+    setDbg(sent);
     const kb = Math.round((image.length * 3) / 4 / 1024);
     const label = `${tap ? "Tap + capture" : "Capture (server request)"} at ${new Date().toLocaleTimeString()} · ${kb} KB frame · ${what}`;
     setLastSent(`${label} · sending…`);
     post("/api/frame", body).then(
-      (r) => setLastSent(r.ok ? label : `${label} · server answered ${r.status}`),
-      () => setLastSent(`${label} · not sent, server unreachable`),
+      (r) => {
+        setLastSent(r.ok ? label : `${label} · server answered ${r.status}`);
+        setDbg({ ...sent, status: r.ok ? `sent (${r.status})` : `rejected (${r.status})` });
+      },
+      () => {
+        setLastSent(`${label} · not sent, server unreachable`);
+        setDbg({ ...sent, status: "server unreachable" });
+      },
     );
     setFlash(true);
     setTimeout(() => setFlash(false), 180);
@@ -341,7 +360,8 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
       motion: motionFrom(recentImu.current, config.imu),
       device: device.current,
     })
-      .catch(() => {}) // the SSE link shows whether the server is up
+      .then((r) => void (r.ok ? previews.current.sent++ : previews.current.failed++))
+      .catch(() => void previews.current.failed++) // the SSE link shows whether the server is up
       .finally(() => (previewBusy.current = false));
   });
 
@@ -468,12 +488,34 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
         />
         {cam !== "live" && <CameraOverlay cam={cam} onRetry={() => void startWebcam()} />}
         <p
+          hidden={debugOn}
           className="absolute inset-x-0 top-3 flex items-center justify-center gap-1.5 text-xs text-white/60"
           aria-live="polite"
         >
           <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald-400" : "bg-amber-400")} />
           {connected ? "Voca glasses" : "Connecting to Voca…"}
         </p>
+        {debugOn ? (
+          <DebugStrip
+            link={link}
+            cam={cam}
+            video={videoRef.current}
+            mic={mic.status}
+            micMs={mic.elapsed}
+            previews={previews.current}
+            sent={dbg}
+            session={session}
+            onHide={() => setDebugOn(false)}
+          />
+        ) : (
+          <button
+            className="absolute top-2 left-2 rounded bg-white/10 px-2 py-1 font-mono text-[10px] text-white/60"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => (e.stopPropagation(), setDebugOn(true))}
+          >
+            debug
+          </button>
+        )}
         {phoneAlone && <LensPrompt session={session} listening={mic.status === "recording"} needsSound={speaker.needsSound} />}
         {detected ? (
           <p className="absolute inset-x-0 bottom-4 text-center text-base font-medium text-white" aria-live="polite">
@@ -805,4 +847,111 @@ function LensPrompt({ session, listening, needsSound }: { session: SessionState 
       </>,
     );
   return null;
+}
+
+type DebugSend = {
+  at: string;
+  imageKB: number;
+  pointing: "marker" | "finger" | "none";
+  audio: { ms: number; kb: number; mime: string } | null;
+  text: string | null;
+  status: string;
+};
+
+/** Developer view (D-029): sits in the black band above the lenses, never on them. Tap "hide" to remove. */
+function DebugStrip(p: {
+  link: ServerLink;
+  cam: CamState;
+  video: HTMLVideoElement | null;
+  mic: string;
+  micMs: number;
+  previews: { sent: number; failed: number };
+  sent: DebugSend | null;
+  session: SessionState | null;
+  onHide: () => void;
+}) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 500); // previews and mic time are refs/fast-changing
+    return () => clearInterval(id);
+  }, []);
+  const s = p.session;
+  const r = s?.result;
+  const ok = (good: boolean) => (good ? "text-emerald-300" : "text-amber-300");
+  const v = p.video;
+  const dash = <span className="text-white/30"> · </span>;
+  return (
+    <div
+      className="absolute inset-x-0 top-0 z-10 max-h-[24%] overflow-y-auto bg-black/80 px-3 py-1.5 font-mono text-[10px] leading-snug text-white/80"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button className="float-right ml-2 rounded bg-white/15 px-1.5 text-white/70" onClick={p.onHide}>
+        hide
+      </button>
+      <p>
+        <span className={ok(p.link === "open")}>server {p.link}</span>
+        {dash}
+        <span className={ok(p.cam === "live")}>
+          camera {p.cam}
+          {v?.videoWidth ? ` ${v.videoWidth}×${v.videoHeight}` : ""}
+        </span>
+        {dash}previews {p.previews.sent} ok{p.previews.failed ? `, ${p.previews.failed} failed` : ""}
+        {dash}
+        <span className={ok(p.mic !== "denied" && p.mic !== "unavailable")}>
+          mic {p.mic}
+          {p.mic === "recording" ? ` ${(p.micMs / 1000).toFixed(1)}s` : ""}
+        </span>
+        {dash}phase {s?.phase ?? "?"} run {s?.run ?? "?"}
+      </p>
+      <p>
+        {p.sent ? (
+          <>
+            sent {p.sent.at}
+            {dash}
+            <span className={ok(p.sent.imageKB > 0)}>image {p.sent.imageKB} KB</span>
+            {dash}pointing {p.sent.pointing}
+            {dash}
+            <span className={ok(!!p.sent.audio || !!p.sent.text)}>
+              {p.sent.audio
+                ? `audio ${(p.sent.audio.ms / 1000).toFixed(1)}s ${p.sent.audio.kb} KB ${p.sent.audio.mime}`
+                : p.sent.text
+                  ? `text "${p.sent.text}"`
+                  : "NO audio"}
+            </span>
+            {dash}
+            <span className={ok(p.sent.status.startsWith("sent"))}>{p.sent.status}</span>
+          </>
+        ) : (
+          "nothing sent yet: hold the screen and speak"
+        )}
+      </p>
+      {r && (
+        <>
+          <p>
+            heard: <span className="text-white">&quot;{r.transcript_guess ?? "…"}&quot;</span>
+            {dash}finger seen {r.finger_seen === undefined ? "?" : r.finger_seen ? "yes" : "no"}
+            {dash}object {r.detected_object ?? "…"}
+            {r.source && (
+              <>
+                {dash}
+                <span className={ok(r.source === "gemini")}>{r.source}</span>
+              </>
+            )}
+            {r.latencyMs !== undefined && <>{dash}{(r.latencyMs / 1000).toFixed(1)}s</>}
+          </p>
+          <p>
+            {r.candidates?.map((c, i) => (
+              <span key={i} className={i === s?.index ? "text-white" : undefined}>
+                {i > 0 && dash}#{i + 1} {c.confidence.toFixed(2)} {c.text} [{s?.tts[i] ?? "-"}]
+              </span>
+            ))}
+            {s?.verdict && <>{dash}verdict {s.verdict}</>}
+            {s?.error && <span className="text-red-300">{dash}error {s.error}</span>}
+          </p>
+          {r.reasoning_short && <p className="text-white/50">why: {r.reasoning_short}</p>}
+        </>
+      )}
+    </div>
+  );
 }
