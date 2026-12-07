@@ -92,6 +92,10 @@ export function Header({
       <PipelineStepper phase={phase} connected={connected} />
 
       <div className="flex flex-wrap items-center gap-2">
+        <a href="/menus" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base", focus)}>
+          <ExternalLink data-icon="inline-start" />
+          Sample menus
+        </a>
         <a href="/glasses/test" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base", focus)}>
           <ExternalLink data-icon="inline-start" />
           Test bench
