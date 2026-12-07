@@ -12,7 +12,8 @@
     "reset-history": "node scripts/reset-history.mjs",
     "samples": "sh scripts/get-aprocsa.sh",
     "demo:clips": "node scripts/demo-clips.mjs",
-    "eval:clips": "node scripts/eval-clips.mjs"
+    "eval:clips": "node scripts/eval-clips.mjs",
+    "demo": "sh scripts/demo.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

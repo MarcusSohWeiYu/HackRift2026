@@ -38,7 +38,7 @@ export function SpokenPanel({
             </p>
           </StateSwap>
         ) : (
-          <p className="text-[1.75rem] text-muted-foreground">The confirmed sentence is spoken aloud and shown here.</p>
+          <p className="text-lg text-muted-foreground">The confirmed sentence is spoken aloud and shown here.</p>
         )}
       </div>
     </Panel>

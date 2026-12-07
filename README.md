@@ -4,6 +4,8 @@ AI smart glasses that help stroke survivors with aphasia speak. HackRift 2026. S
 
 ## Run (localhost only, D-012)
 
+**Quickest:** `npm run demo`. It stops any old server, builds, shares to your phone over Tailscale, prints the links and opens the dashboard. Ctrl+C stops everything.
+
 ```bash
 npm install
 cp .env.example .env.local   # optional: add GEMINI_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID

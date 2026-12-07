@@ -58,16 +58,13 @@ export function LivePanel({
     <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} className={className}>
       {!connected ? (
         <EmptyState icon={<Glasses />} title="No glasses connected">
-          <p>
-            Open <code>/glasses</code> on a phone (the glasses simulator, link from <code>npm run phone</code>) or here to
-            use this laptop&apos;s webcam. No camera? Use the test bench, or hold Space to speak into this computer&apos;s mic.
-          </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-lg")}>
+          <p>Open the camera on your phone or this laptop. No camera? Use the test bench, or hold Space to talk.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base")}>
               <ExternalLink data-icon="inline-start" />
               Use webcam
             </a>
-            <a href="/glasses/test" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-lg")}>
+            <a href="/glasses/test" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base")}>
               <ExternalLink data-icon="inline-start" />
               Test bench
             </a>

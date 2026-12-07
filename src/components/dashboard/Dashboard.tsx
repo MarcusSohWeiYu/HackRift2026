@@ -103,7 +103,7 @@ export function Dashboard() {
   const frozen = !!capture && ["analysing", "confirming", "speaking", "error"].includes(s.phase);
 
   return (
-    <div className="flex min-h-dvh flex-col gap-3 bg-muted/60 p-3 text-foreground selection:bg-primary selection:text-primary-foreground lg:h-dvh lg:overflow-hidden">
+    <div className="flex min-h-dvh flex-col gap-3 bg-muted/60 p-3 text-foreground selection:bg-primary selection:text-primary-foreground">
       <Header
         phase={s.phase}
         stream={status}
@@ -113,7 +113,7 @@ export function Dashboard() {
         listening={listening}
         onSpeak={onSpeak}
       />
-      <main className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto]">
+      <main className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(min-content,0.9fr)_minmax(min-content,1.1fr)_auto]">
         <LivePanel
           connected={glasses}
           device={s.glasses.device ?? null}
