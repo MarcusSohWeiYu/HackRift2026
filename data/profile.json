@@ -1,0 +1,9 @@
+{
+  "name": "Mr Lim",
+  "outputLanguage": "en",
+  "inputLanguages": ["en", "zh", "nan"],
+  "usualOrders": ["teh peng siew dai", "kopi O kosong"],
+  "commonNeeds": ["water", "toilet", "TV remote", "knee pain"],
+  "knownSubstitutions": { "telephone": "teh", "red": "hot" },
+  "notes": "Right hand weak; points with left hand."
+}

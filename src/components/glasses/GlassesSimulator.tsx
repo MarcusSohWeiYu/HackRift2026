@@ -1,0 +1,501 @@
+"use client";
+
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { Camera, CameraOff, ExternalLink, Hand, MoveHorizontal, MoveVertical, PointerOff, ScanLine } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Kbd } from "@/components/ui/kbd";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { config } from "@/config";
+import { openGlassesLink, type GlassesLink } from "@/lib/glasses/link";
+import { drawCover, drawMarker, encodeJpeg } from "@/lib/glasses/sim/frame";
+import { GESTURE_MS, gestureAngle, gestureRate, idleNoise } from "@/lib/glasses/sim/imuSynth";
+import { SCENARIOS, type Scenario } from "@/lib/glasses/sim/presets";
+import { drawScene, nearestItem, SCENE_H, SCENE_W, SCENES, type Point, type SceneId } from "@/lib/glasses/sim/scenes";
+import type { AppCommand, Gesture, GlassesInfo, GlassesSignal, ImuSample } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { EarpieceStatus, type AppStatus } from "./EarpieceStatus";
+import { useMicRecorder } from "./useMicRecorder";
+import { VoicePanel, type SpeechStyle } from "./VoicePanel";
+
+type Source = SceneId | "webcam";
+type CamState = "off" | "starting" | "live" | "denied" | "unavailable";
+
+const DEVICE: GlassesInfo = { id: "sim-1", name: "Voca glasses simulator", simulated: true };
+const CONNECTED_MS = 4000;
+const PREVIEW_QUALITY = 0.6;
+/** Head-motion preview: % of the viewport the scene shifts per degree of head rotation. */
+const SHIFT_PCT_PER_DEG = 0.3;
+const SOURCE_ITEMS = [...SCENES.map((s) => ({ value: s.id as Source, label: s.label })), { value: "webcam" as Source, label: "Laptop webcam" }];
+
+const isEditable = (el: EventTarget | null) =>
+  el instanceof HTMLElement &&
+  (el.isContentEditable ||
+    ["INPUT", "TEXTAREA", "SELECT", "AUDIO"].includes(el.tagName) ||
+    !!el.closest("[role=listbox],[role=combobox],[role=option]"));
+
+export function GlassesSimulator() {
+  const first = SCENARIOS[0];
+  const [source, setSource] = useState<Source>(first.scene);
+  const [cam, setCam] = useState<CamState>("off");
+  const [pointing, setPointing] = useState(true);
+  const [point, setPoint] = useState<Point | null>(first.point);
+  const [scenario, setScenario] = useState<Scenario | null>(first);
+  const [style, setStyle] = useState<SpeechStyle>("fluent");
+  const [speech, setSpeech] = useState(first.speech);
+  const [status, setStatus] = useState<AppStatus | null>(null);
+  const [lastCmdAt, setLastCmdAt] = useState(0);
+  const [now, setNow] = useState(0);
+  const [gesture, setGesture] = useState<Gesture | null>(null);
+  const [flash, setFlash] = useState(false);
+  const [lastSent, setLastSent] = useState<string | null>(null);
+  const mic = useMicRecorder();
+
+  const linkRef = useRef<GlassesLink | null>(null);
+  const sourceCanvas = useRef<HTMLCanvasElement | null>(null);
+  const drawnScene = useRef<Source | null>(null);
+  const displayRef = useRef<HTMLCanvasElement>(null);
+  const motionRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const gestureRef = useRef<{ kind: Gesture; start: number } | null>(null);
+
+  const connected = lastCmdAt > 0 && now - lastCmdAt < CONNECTED_MS;
+  const marker = pointing ? point : null;
+  const send = (msg: GlassesSignal) => linkRef.current?.send(msg);
+  const hello = () => send({ type: "hello", device: DEVICE, t: Date.now() });
+
+  // ─── Camera ────────────────────────────────────────────────────────────────
+
+  const stopWebcam = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+
+  const startWebcam = async () => {
+    setCam("starting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+      streamRef.current = stream;
+      const v = videoRef.current!;
+      v.srcObject = stream;
+      await v.play();
+      setCam("live");
+    } catch (e) {
+      stopWebcam();
+      setCam((e as DOMException).name === "NotAllowedError" ? "denied" : "unavailable");
+    }
+  };
+
+  const selectSource = (next: Source) => {
+    setSource(next);
+    setScenario(null);
+    if (next === "webcam") void startWebcam();
+    else {
+      stopWebcam();
+      setCam("off");
+    }
+  };
+
+  /** Draws the current source into the offscreen 1280×720 canvas, then the visible one with the marker. */
+  const renderFrame = useEffectEvent(() => {
+    const src = (sourceCanvas.current ??= Object.assign(document.createElement("canvas"), { width: SCENE_W, height: SCENE_H }));
+    const sc = src.getContext("2d")!;
+    if (source === "webcam") {
+      const v = videoRef.current;
+      if (!v || cam !== "live" || !drawCover(sc, v, SCENE_W, SCENE_H)) {
+        sc.fillStyle = "#111";
+        sc.fillRect(0, 0, SCENE_W, SCENE_H);
+      }
+      drawnScene.current = "webcam";
+    } else if (drawnScene.current !== source) {
+      drawScene(sc, source);
+      drawnScene.current = source;
+    }
+
+    const display = displayRef.current;
+    const dc = display?.getContext("2d");
+    if (dc) {
+      dc.drawImage(src, 0, 0);
+      if (marker) drawMarker(dc, marker, SCENE_W, SCENE_H);
+    }
+
+    // Head motion: nose down moves the scene up; turning right moves it left.
+    const g = gestureRef.current;
+    const a = g ? gestureAngle(g.kind, Date.now() - g.start) : null;
+    if (motionRef.current) {
+      motionRef.current.style.transform = a
+        ? `translate(${-a.yaw * SHIFT_PCT_PER_DEG}%, ${-a.pitch * SHIFT_PCT_PER_DEG}%) rotate(${-a.roll}deg)`
+        : "";
+    }
+  });
+
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      renderFrame();
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(raf);
+      stopWebcam();
+    };
+  }, []);
+
+  // ─── Capture ───────────────────────────────────────────────────────────────
+
+  const capture = (tap: boolean) => {
+    const src = sourceCanvas.current;
+    if (!src) return;
+    if (tap) send({ type: "tap", t: Date.now() });
+    const rec = mic.recording;
+    const text = speech.trim();
+    const frame = encodeJpeg(src, config.frameMaxPx, config.frameQuality, marker);
+    send({
+      type: "capture",
+      t: Date.now(),
+      frame,
+      pointing: !!marker,
+      ...(marker && { point: marker }),
+      ...(rec ? { audio: rec.audio, audioMime: rec.mime } : text ? { speechText: text } : {}),
+    });
+    const what = rec ? "recording" : text ? `"${text}"` : "no speech";
+    const kb = Math.round((frame.length * 3) / 4 / 1024);
+    setLastSent(`${tap ? "Tap + capture" : "Capture (app request)"} at ${new Date().toLocaleTimeString()} · ${kb} KB frame · ${what}`);
+    setFlash(true);
+    setTimeout(() => setFlash(false), 180);
+  };
+
+  // ─── Head gestures + IMU stream ────────────────────────────────────────────
+
+  const playGesture = (kind: Gesture) => {
+    if (gestureRef.current) return;
+    gestureRef.current = { kind, start: Date.now() };
+    setGesture(kind);
+    setTimeout(() => {
+      gestureRef.current = null;
+      setGesture(null);
+    }, GESTURE_MS[kind]);
+  };
+
+  useEffect(() => {
+    const step = 1000 / config.imu.sampleHz;
+    let next = Date.now();
+    const id = setInterval(() => {
+      const t = Date.now();
+      if (t - next > 2000) next = t - config.imu.batchMs; // tab was throttled: don't flood the app
+      const samples: ImuSample[] = [];
+      for (; next <= t; next += step) {
+        const g = gestureRef.current;
+        const r = idleNoise(next);
+        if (g) {
+          const d = gestureRate(g.kind, next - g.start);
+          r.pitch += d.pitch;
+          r.yaw += d.yaw;
+          r.roll += d.roll;
+        }
+        const round = (x: number) => Math.round(x * 10) / 10;
+        samples.push({ t: Math.round(next), pitch: round(r.pitch), yaw: round(r.yaw), roll: round(r.roll) });
+      }
+      if (samples.length) linkRef.current?.send({ type: "imu", samples });
+    }, config.imu.batchMs);
+    return () => clearInterval(id);
+  }, []);
+
+  // ─── Preview stream ────────────────────────────────────────────────────────
+
+  const sendPreview = useEffectEvent(() => {
+    const src = sourceCanvas.current;
+    if (src) send({ type: "preview", frame: encodeJpeg(src, config.previewMaxPx, PREVIEW_QUALITY, marker), t: Date.now() });
+  });
+
+  useEffect(() => {
+    const id = setInterval(() => sendPreview(), 1000 / config.previewFps);
+    return () => clearInterval(id);
+  }, []);
+
+  // ─── Link to the app ───────────────────────────────────────────────────────
+
+  const onCommand = useEffectEvent((cmd: AppCommand) => {
+    const t = Date.now();
+    setLastCmdAt(t);
+    setNow(t);
+    if (cmd.type === "ping") hello();
+    else if (cmd.type === "capture-request") capture(false);
+    else if (cmd.type === "status") setStatus({ state: cmd.state, text: cmd.text, t: cmd.t });
+  });
+
+  useEffect(() => {
+    const link = openGlassesLink();
+    linkRef.current = link;
+    const off = link.onCommand((cmd) => onCommand(cmd));
+    link.send({ type: "hello", device: DEVICE, t: Date.now() });
+    const bye = () => link.send({ type: "bye", t: Date.now() });
+    const back = (e: PageTransitionEvent) => e.persisted && link.send({ type: "hello", device: DEVICE, t: Date.now() });
+    window.addEventListener("pagehide", bye);
+    window.addEventListener("pageshow", back);
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      bye();
+      off();
+      link.close();
+      linkRef.current = null;
+      window.removeEventListener("pagehide", bye);
+      window.removeEventListener("pageshow", back);
+      clearInterval(tick);
+    };
+  }, []);
+
+  // ─── Keyboard: Space = tap, N = nod, S = shake ─────────────────────────────
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (isEditable(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === " ") {
+      e.preventDefault(); // also stops Space from pressing the focused button
+      if (e.type === "keydown" && !e.repeat) capture(true);
+    } else if (e.type === "keydown" && !e.repeat) {
+      if (e.key === "n" || e.key === "N") playGesture("nod");
+      if (e.key === "s" || e.key === "S") playGesture("shake");
+    }
+  });
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", h);
+    window.addEventListener("keyup", h);
+    return () => {
+      window.removeEventListener("keydown", h);
+      window.removeEventListener("keyup", h);
+    };
+  }, []);
+
+  // ─── UI handlers ───────────────────────────────────────────────────────────
+
+  const aimAt = (p: Point) => {
+    setPoint({ x: Math.min(1, Math.max(0, p.x)), y: Math.min(1, Math.max(0, p.y)) });
+    setPointing(true);
+  };
+
+  const applyScenario = (s: Scenario) => {
+    if (source === "webcam") {
+      stopWebcam();
+      setCam("off");
+    }
+    setSource(s.scene);
+    setScenario(s);
+    aimAt(s.point);
+    setSpeech(style === "fluent" ? s.speech : s.fragments);
+  };
+
+  const changeStyle = (next: SpeechStyle) => {
+    setStyle(next);
+    if (scenario) setSpeech(next === "fluent" ? scenario.speech : scenario.fragments);
+  };
+
+  const target = marker && source !== "webcam" ? nearestItem(source, marker) : null;
+
+  return (
+    <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-4 selection:bg-primary/15 lg:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Glasses simulator</h1>
+          <p className="text-sm text-muted-foreground">
+            Acts as the Voca glasses. Signals go to the dashboard open in another tab of this browser.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge variant={connected ? "secondary" : "outline"} className="h-7 gap-1.5 px-2.5 text-sm">
+            <span
+              className={cn(
+                "size-2 rounded-full transition-colors duration-200",
+                connected ? "bg-emerald-500" : "bg-muted-foreground/50",
+              )}
+            />
+            {connected ? "Dashboard connected" : "Dashboard not connected"}
+          </Badge>
+          <a href="/" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
+            Open dashboard
+            <ExternalLink data-icon="inline-end" />
+          </a>
+        </div>
+      </header>
+
+      <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <EarpieceStatus status={status} connected={connected} />
+
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-900">
+            <div ref={motionRef} className="size-full will-change-transform">
+              <canvas
+                ref={displayRef}
+                width={SCENE_W}
+                height={SCENE_H}
+                tabIndex={0}
+                aria-label="Glasses camera view. Click to point; arrow keys move the point."
+                className="block size-full cursor-crosshair rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:ring-inset"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  aimAt({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+                }}
+                onKeyDown={(e) => {
+                  const d = e.shiftKey ? 0.05 : 0.01;
+                  const k = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+                  if (!k) return;
+                  e.preventDefault();
+                  const p = point ?? { x: 0.5, y: 0.5 };
+                  aimAt({ x: p.x + k[0], y: p.y + k[1] });
+                }}
+              />
+            </div>
+            <div
+              aria-hidden
+              className={cn(
+                "pointer-events-none absolute inset-0 bg-white transition-opacity duration-150",
+                flash ? "opacity-40" : "opacity-0",
+              )}
+            />
+            {source === "webcam" && cam !== "live" && <CameraOverlay cam={cam} onRetry={() => void startWebcam()} />}
+          </div>
+          <video ref={videoRef} muted playsInline className="pointer-events-none absolute size-px opacity-0" />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              items={SOURCE_ITEMS}
+              value={source}
+              onValueChange={(v) => v && selectSource(v as Source)}
+            >
+              <SelectTrigger aria-label="Camera source" className="min-w-52">
+                {source === "webcam" ? <Camera /> : <ScanLine />}
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SOURCE_ITEMS.map((i) => (
+                  <SelectItem key={i.value} value={i.value}>
+                    {i.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              aria-pressed={!pointing}
+              disabled={!pointing}
+              onClick={() => setPointing(false)}
+            >
+              <PointerOff />
+              Not pointing
+            </Button>
+            <p className="min-w-0 text-sm text-muted-foreground tabular-nums">
+              {marker ? (
+                <>
+                  <Hand className="mr-1 inline size-4 align-[-3px]" aria-hidden />
+                  Pointing at {target ? <span className="font-medium text-foreground">{target.label}</span> : "a spot"} (
+                  {marker.x.toFixed(2)}, {marker.y.toFixed(2)})
+                </>
+              ) : (
+                "Not pointing. Click the scene to point."
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Scenarios</CardTitle>
+              <CardDescription>Sets the scene, the pointed item and the speech.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              {SCENARIOS.map((s) => (
+                <Button
+                  key={s.id}
+                  variant="outline"
+                  size="lg"
+                  aria-pressed={scenario?.id === s.id}
+                  onClick={() => applyScenario(s)}
+                  className="justify-between aria-pressed:border-primary aria-pressed:bg-primary/5"
+                >
+                  {s.label}
+                  {s.id === "knee" && <Badge variant="destructive">Urgent</Badge>}
+                </Button>
+              ))}
+            </CardContent>
+          </Card>
+
+          <VoicePanel
+            speech={speech}
+            onSpeech={(t) => {
+              setSpeech(t);
+              setScenario(null);
+            }}
+            style={style}
+            onStyle={changeStyle}
+            canStyle={!!scenario && !mic.recording}
+            mic={mic}
+          />
+
+          <div className="flex flex-col gap-2">
+            <Button className="h-14 text-base" onClick={() => capture(true)}>
+              <ScanLine className="size-5" />
+              Tap temple (capture)
+              <Kbd className="ml-1 bg-primary-foreground/15 text-primary-foreground">Space</Kbd>
+            </Button>
+            <p className="min-h-5 text-xs text-muted-foreground" aria-live="polite">
+              {lastSent ?? "Sends the frame, the pointed spot and the speech."}
+            </p>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Head</CardTitle>
+              <CardDescription>
+                Gyro streams at {config.imu.sampleHz} Hz. A gesture adds a nod or shake to it.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-2">
+              <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("nod")}>
+                <MoveVertical />
+                {gesture === "nod" ? "Nodding…" : "Nod"}
+                <Kbd>N</Kbd>
+              </Button>
+              <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("shake")}>
+                <MoveHorizontal />
+                {gesture === "shake" ? "Shaking…" : "Shake"}
+                <Kbd>S</Kbd>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CameraOverlay({ cam, onRetry }: { cam: CamState; onRetry: () => void }) {
+  const msg =
+    cam === "starting"
+      ? { title: "Starting camera…", body: "Allow camera access if the browser asks." }
+      : cam === "denied"
+        ? {
+            title: "Camera blocked",
+            body: "Click the site settings icon left of the address bar, set Camera to Allow, then retry.",
+          }
+        : { title: "No camera available", body: "Connect a webcam or pick a built-in scene." };
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
+      <CameraOff className="size-8 opacity-80" aria-hidden />
+      <div>
+        <p className="font-semibold">{msg.title}</p>
+        <p className="mt-1 max-w-sm text-sm text-white/75">{msg.body}</p>
+      </div>
+      {cam !== "starting" && (
+        <Button variant="secondary" onClick={onRetry}>
+          Retry
+        </Button>
+      )}
+    </div>
+  );
+}
