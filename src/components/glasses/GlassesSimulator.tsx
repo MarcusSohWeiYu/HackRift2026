@@ -858,7 +858,7 @@ type DebugSend = {
   status: string;
 };
 
-/** Developer view (D-029): sits in the black band above the lenses, never on them. Tap "hide" to remove. */
+/** Developer view (D-029): only what tells you if it's working, in the black band above the lenses. */
 function DebugStrip(p: {
   link: ServerLink;
   cam: CamState;
@@ -870,88 +870,50 @@ function DebugStrip(p: {
   session: SessionState | null;
   onHide: () => void;
 }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => tick((n) => n + 1), 500); // previews and mic time are refs/fast-changing
-    return () => clearInterval(id);
-  }, []);
-  const s = p.session;
-  const r = s?.result;
-  const ok = (good: boolean) => (good ? "text-emerald-300" : "text-amber-300");
-  const v = p.video;
-  const dash = <span className="text-white/30"> · </span>;
+  const r = p.session?.result;
+  const sent = p.sent;
+  const bad = "text-amber-300";
+  const good = "text-emerald-300";
+  // Problems only: a healthy link, camera and mic say nothing.
+  const warn = [
+    p.link !== "open" && `server ${p.link}`,
+    p.cam !== "live" && `camera ${p.cam}`,
+    (p.mic === "denied" || p.mic === "unavailable") && `mic ${p.mic}`,
+    r?.source === "mock" && "MOCK (no Gemini key)",
+    p.session?.error,
+  ].filter(Boolean);
   return (
     <div
-      className="absolute inset-x-0 top-0 z-10 max-h-[24%] overflow-y-auto bg-black/80 px-3 py-1.5 font-mono text-[10px] leading-snug text-white/80"
+      className="absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-4 px-3 py-1.5 font-mono text-[10px] leading-snug text-white/70"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
-      <button className="float-right ml-2 rounded bg-white/15 px-1.5 text-white/70" onClick={p.onHide}>
-        hide
-      </button>
-      <p>
-        <span className={ok(p.link === "open")}>server {p.link}</span>
-        {dash}
-        <span className={ok(p.cam === "live")}>
-          camera {p.cam}
-          {v?.videoWidth ? ` ${v.videoWidth}×${v.videoHeight}` : ""}
-        </span>
-        {dash}previews {p.previews.sent} ok{p.previews.failed ? `, ${p.previews.failed} failed` : ""}
-        {dash}
-        <span className={ok(p.mic !== "denied" && p.mic !== "unavailable")}>
-          mic {p.mic}
-          {p.mic === "recording" ? ` ${(p.micMs / 1000).toFixed(1)}s` : ""}
-        </span>
-        {dash}phase {s?.phase ?? "?"} run {s?.run ?? "?"}
-      </p>
-      <p>
-        {p.sent ? (
-          <>
-            sent {p.sent.at}
-            {dash}
-            <span className={ok(p.sent.imageKB > 0)}>image {p.sent.imageKB} KB</span>
-            {dash}pointing {p.sent.pointing}
-            {dash}
-            <span className={ok(!!p.sent.audio || !!p.sent.text)}>
-              {p.sent.audio
-                ? `audio ${(p.sent.audio.ms / 1000).toFixed(1)}s ${p.sent.audio.kb} KB ${p.sent.audio.mime}`
-                : p.sent.text
-                  ? `text "${p.sent.text}"`
-                  : "NO audio"}
-            </span>
-            {dash}
-            <span className={ok(p.sent.status.startsWith("sent"))}>{p.sent.status}</span>
-          </>
+      <div>
+        {sent ? (
+          <p>
+            <span className={sent.imageKB > 0 ? good : bad}>image {sent.imageKB > 0 ? "✓" : "✗"}</span>{" "}
+            <span className={sent.audio || sent.text ? good : bad}>
+              {sent.audio ? `audio ✓ ${(sent.audio.ms / 1000).toFixed(1)}s` : sent.text ? "text ✓" : "audio ✗"}
+            </span>{" "}
+            <span className={sent.status.startsWith("sent") ? "text-white/50" : bad}>{sent.status.startsWith("sent") ? sent.at : sent.status}</span>
+          </p>
         ) : (
-          "nothing sent yet: hold the screen and speak"
+          <p className="text-white/50">{p.mic === "recording" ? `recording ${(p.micMs / 1000).toFixed(1)}s` : "hold the screen to talk"}</p>
         )}
-      </p>
-      {r && (
-        <>
-          <p>
-            heard: <span className="text-white">&quot;{r.transcript_guess ?? "…"}&quot;</span>
-            {dash}finger seen {r.finger_seen === undefined ? "?" : r.finger_seen ? "yes" : "no"}
-            {dash}object {r.detected_object ?? "…"}
-            {r.source && (
-              <>
-                {dash}
-                <span className={ok(r.source === "gemini")}>{r.source}</span>
-              </>
-            )}
-            {r.latencyMs !== undefined && <>{dash}{(r.latencyMs / 1000).toFixed(1)}s</>}
+        {warn.length > 0 && <p className={bad}>{warn.join(" · ")}</p>}
+      </div>
+      <div className="flex min-w-0 items-start gap-2 text-right">
+        {r?.transcript_guess !== undefined && (
+          <p className="min-w-0">
+            heard <span className="text-white">&quot;{r.transcript_guess}&quot;</span>
+            {r.finger_seen !== undefined && <> · finger {r.finger_seen ? "yes" : "no"}</>}
+            {r.latencyMs !== undefined && <> · {(r.latencyMs / 1000).toFixed(1)}s</>}
           </p>
-          <p>
-            {r.candidates?.map((c, i) => (
-              <span key={i} className={i === s?.index ? "text-white" : undefined}>
-                {i > 0 && dash}#{i + 1} {c.confidence.toFixed(2)} {c.text} [{s?.tts[i] ?? "-"}]
-              </span>
-            ))}
-            {s?.verdict && <>{dash}verdict {s.verdict}</>}
-            {s?.error && <span className="text-red-300">{dash}error {s.error}</span>}
-          </p>
-          {r.reasoning_short && <p className="text-white/50">why: {r.reasoning_short}</p>}
-        </>
-      )}
+        )}
+        <button className="shrink-0 rounded bg-white/15 px-1.5 text-white/70" onClick={p.onHide}>
+          hide
+        </button>
+      </div>
     </div>
   );
 }
