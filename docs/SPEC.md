@@ -53,12 +53,22 @@ People with aphasia already communicate with **two partial signals at once**: th
 
 ## 2. Target users
 
+### 2.0 Why we built this
+Dom's girlfriend's grandfather had a stroke some years ago. He now uses a wheelchair and is physically weak. He still tries to speak, but it comes out mumbled and hard to understand. He can still **point**, for example at a menu. Pointing tells us *what* he means; his mumbled words tell us *what he wants about it*. Voca combines the two (plus what the camera sees and his profile), turns them into a clear sentence, and the phone says it for him once he confirms.
+
+What this means for the product:
+- **Hands-free:** he can't comfortably hold up a phone or tablet, so the camera sits on his glasses.
+- **Seated view:** the camera sees the world from wheelchair height, often looking up at a counter or menu.
+- **Speech is a weak signal:** expect mumbled, slurred speech (dysarthria), not just wrong words. Pointing and context carry more of the weight.
+- **Low effort to confirm:** a small nod or one tap, not a long interaction.
+
 ### 2.1 Primary user: a stroke survivor with aphasia
-**Persona: Mr Lim, 68**
-- Retired. Had a stroke 18 months ago and now has expressive aphasia with mild dysarthria.
-- Understands most of what's said to him. Can point, nod and shake his head.
+**Persona: Mr Lim, 68** (based on the person above)
+- Retired. Had a stroke and now has expressive aphasia with dysarthria: his speech is mumbled and slurred.
+- Uses a wheelchair and is physically weak, but can still point, nod and shake his head.
+- Understands most of what's said to him.
 - Uses Singlish and Mandarin, plus Hokkien food terms. Says fragments like "teh... peng... siew..."
-- Wants independence: to order his own kopi without his daughter speaking for him.
+- Wants independence: to order his own kopi without his family speaking for him.
 
 **Who it suits:**
 - **Best fit:** mild-to-moderate expressive aphasia, where comprehension is mostly intact.

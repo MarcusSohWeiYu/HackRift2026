@@ -12,7 +12,7 @@ web
 Next.js App Router + TypeScript + Tailwind + shadcn/ui (DECISIONS D-007). Must build on Vercel; demo runs on localhost.
 
 ## Users
-- **Wearer:** a stroke survivor with aphasia (persona: Mr Lim, 68). Understands well, can point, nod and shake, but speech comes out fragmented. Uses Singlish, Mandarin, Hokkien food terms.
+- **Wearer:** a stroke survivor with aphasia (persona: Mr Lim, 68, based on Dom's girlfriend's grandfather; SPEC §2.0). Uses a wheelchair and is physically weak. Understands well, can point, nod and shake, but speech comes out mumbled and fragmented. Uses Singlish, Mandarin, Hokkien food terms.
 - **Room:** HackRift 2026 judges watching the dashboard on a projector during a 5-minute live pitch, and the team operating it. (inferred: the dashboard's real audience is the judges, not the wearer.)
 
 ## Product Purpose

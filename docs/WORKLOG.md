@@ -38,3 +38,7 @@ Template:
 - Not done / next: not tried on a real iPhone. A quick Space tap (<250 ms) with the desktop simulator no longer captures; hold it, or use the simulator's own Space.
 - Gotchas: `ControlBody` `capture-request` gains optional `audio`/`audioMime` (additive). The glasses' own speech wins over the dashboard audio.
 - Files touched: src/lib/types.ts, src/lib/server/{validate,session}.ts, src/components/dashboard/Dashboard.tsx, HeardPanel.tsx, src/components/glasses/GlassesSimulator.tsx, src/app/glasses/page.tsx, README.md, DECISIONS.md.
+
+### 2026-12-07 23:10 · Jeff (via Kiro) · user story · main
+- Done: SPEC §2.0 "Why we built this": Dom's girlfriend's grandfather (stroke, wheelchair, physically weak, mumbled speech, can still point). Persona Mr Lim updated to match; PRODUCT.md Users updated.
+- Files touched: docs/SPEC.md, PRODUCT.md.
