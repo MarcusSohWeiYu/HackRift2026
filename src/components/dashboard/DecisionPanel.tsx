@@ -27,8 +27,8 @@ function Fact({ icon, label, value, pending }: { icon: React.ReactNode; label: s
 /** Patient's-voice audio for this candidate: loading dot, speaker when ready, nothing otherwise. */
 function VoiceReady({ status }: { status?: TtsStatus }) {
   if (status === "pending")
-    return <span role="img" aria-label="Preparing patient's voice" className="size-2.5 shrink-0 animate-pulse rounded-full bg-muted-foreground/60 motion-reduce:animate-none" />;
-  if (status === "ready") return <Volume2 className={cn("size-5 shrink-0 text-muted-foreground", FILL_IN)} aria-label="Patient's voice ready" />;
+    return <span role="img" aria-label="Preparing voice" className="size-2.5 shrink-0 animate-pulse rounded-full bg-muted-foreground/60 motion-reduce:animate-none" />;
+  if (status === "ready") return <Volume2 className={cn("size-5 shrink-0 text-muted-foreground", FILL_IN)} aria-label="Voice ready" />;
   return null;
 }
 
@@ -42,7 +42,7 @@ function CandidateSkeleton() {
 }
 
 export function DecisionPanel({ state, className }: { state: SessionState; className?: string }) {
-  const { phase, result, index, verdict, language: lang, tts } = state;
+  const { phase, result, index, verdict, tts } = state;
   const analysing = phase === "analysing";
   const live = phase === "confirming" || phase === "speaking";
   const candidates = result?.candidates ?? [];
@@ -81,7 +81,7 @@ export function DecisionPanel({ state, className }: { state: SessionState; class
           <ol className="flex min-w-0 flex-col gap-2" aria-label="Candidate sentences" aria-busy={analysing}>
             {[0, 1, 2].map((i) => {
               const c: Partial<Candidate> | undefined = candidates[i];
-              const text = lang === "zh" ? c?.text_zh || c?.text : c?.text;
+              const text = c?.text;
               if (!text) return analysing ? <CandidateSkeleton key={i} /> : null;
               const current = live && i === index;
               const rejected = live && i < index;

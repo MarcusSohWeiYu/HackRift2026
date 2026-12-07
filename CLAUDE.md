@@ -35,7 +35,7 @@ Check [docs/DECISIONS.md](docs/DECISIONS.md) before changing any of these, the f
 - Runs on localhost. No login, sessions or modes.
 - Dashboard = **exactly 5 panels**: Live view, Heard, AI decision, Confirmation, Spoken.
 - Nod/shake = glasses camera motion (tilts down then up = yes; swings left and right = no).
-- TTS = browser `speechSynthesis` (English / Mandarin).
+- Output is English only (D-020). Voice = browser `speechSynthesis` by default; optional Gemini or ElevenLabs via `TTS_PROVIDER` (D-019).
 
 ## Commands (planned: none exist until F00 creates package.json)
 ```

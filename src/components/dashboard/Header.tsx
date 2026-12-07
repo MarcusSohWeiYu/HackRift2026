@@ -2,7 +2,7 @@ import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Mic, Pointer, Th
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import type { StreamStatus } from "@/hooks/useSession";
-import type { Lang, PipelineState } from "@/lib/types";
+import type { PipelineState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -58,8 +58,6 @@ export function Header({
   stream,
   connected,
   profileName,
-  lang,
-  onLang,
   canCapture,
   onSpeak,
 }: {
@@ -67,8 +65,6 @@ export function Header({
   stream: StreamStatus;
   connected: boolean;
   profileName: string | null;
-  lang: Lang;
-  onLang: (l: Lang) => void;
   canCapture: boolean;
   onSpeak: () => void;
 }) {
@@ -98,19 +94,6 @@ export function Header({
           <span className="2xl:hidden">Simulator</span>
           <span className="hidden 2xl:inline">Open glasses simulator</span>
         </a>
-        <div role="group" aria-label="Output language" className="inline-flex rounded-lg border p-0.5">
-          {(["en", "zh"] as const).map((l) => (
-            <Button
-              key={l}
-              variant={lang === l ? "default" : "ghost"}
-              aria-pressed={lang === l}
-              onClick={() => onLang(l)}
-              className={cn("h-9 px-3 text-base", focus)}
-            >
-              {l === "en" ? "EN" : "中文"}
-            </Button>
-          ))}
-        </div>
         <Button onClick={onSpeak} disabled={!canCapture} className={cn("h-10 gap-2 px-4 text-base", focus)}>
           <Mic data-icon="inline-start" />
           Speak

@@ -19,13 +19,13 @@ export async function POST(request: Request) {
     typeof b.text !== "string" ||
     !b.text.trim() ||
     b.text.length > 500 ||
-    (b.language !== "en" && b.language !== "zh") ||
+    b.language !== "en" ||
     (b.urgency !== "none" && b.urgency !== "discomfort" && b.urgency !== "help") ||
     !isInt(b.candidateRank, 0, 10) ||
     !isInt(b.attempts, 0, 100)
   )
     return Response.json(
-      { error: "Expected { text (≤500 chars), language: en|zh, urgency: none|discomfort|help, candidateRank, attempts }" },
+      { error: "Expected { text (≤500 chars), language: en, urgency: none|discomfort|help, candidateRank, attempts }" },
       { status: 400 },
     );
 

@@ -26,7 +26,7 @@ function speakAhead(run: number, candidates: InterpretResult["candidates"], lang
     const s = getState();
     if (s.run === run) dispatch({ type: "tts", run, tts: ttsStatuses(run, s.language, candidates.length) });
   };
-  pregenerate(run, candidates.map((c) => (lang === "zh" ? c.text_zh : c.text)), lang, sync);
+  pregenerate(run, candidates.map((c) => c.text), lang, sync);
   return ttsStatuses(run, lang, candidates.length);
 }
 
@@ -138,13 +138,5 @@ export function control(body: ControlBody): boolean {
       return dispatch({ type: "spoken" }) !== before;
     case "browse":
       return dispatch({ type: "browse", delta: body.delta }) !== before;
-    case "set-language": {
-      const { language } = body;
-      // Re-point the audio choices: generate the candidates in the new language.
-      const complete = before.phase === "confirming" || before.phase === "speaking";
-      const candidates = complete ? (before.result?.candidates ?? []) : [];
-      const tts = speakAhead(before.run, candidates, language);
-      return dispatch({ type: "set-language", language, tts }) !== before;
-    }
   }
 }

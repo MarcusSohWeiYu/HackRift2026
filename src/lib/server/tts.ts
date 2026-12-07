@@ -1,15 +1,14 @@
-// Server only. Patient's-voice audio (D-016): ElevenLabs, pre-generated for every candidate as soon as
-// a result arrives, so a nod plays instantly. Without keys everything stays "none" and the dashboard
-// falls back to speechSynthesis. Never logs the key or the text.
+// Server only. Optional cloud voice (D-019): pre-generated for every candidate as soon as a result
+// arrives, so a nod plays instantly. TTS_PROVIDER picks it; without it (or its key) everything stays
+// "none" and the dashboard speaks with the browser voice. Never logs keys or text.
+import { GoogleGenAI } from "@google/genai";
 import type { Lang, TtsStatus } from "@/lib/types";
 
-// Lowest-latency REST TTS model (~100 ms median, 32 languages incl. zh): elevenlabs.io/docs/overview/models, 2026-12-07.
-const DEFAULT_MODEL = "eleven_flash_v2_5";
-const OUTPUT_FORMAT = "mp3_44100_64";
 const REQUEST_TIMEOUT_MS = 8000;
 export const AUDIO_WAIT_MS = 3000;
 
-type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<ArrayBuffer | null> };
+type Audio = { data: ArrayBuffer; mime: string };
+type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null> };
 
 const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry> };
 // One run's audio at a time; older runs are dropped when a new one starts.
@@ -17,36 +16,86 @@ const cache = (g.__vocaTts ??= new Map());
 
 const keyOf = (run: number, index: number, lang: Lang) => `${run}:${index}:${lang}`;
 
-export const ttsEnabled = () => !!(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID);
+type Provider = "gemini" | "elevenlabs";
+function provider(): Provider | null {
+  const p = process.env.TTS_PROVIDER;
+  if (p === "gemini" && process.env.GEMINI_API_KEY) return "gemini";
+  if (p === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
+  return null;
+}
 
 export function audioUrl(run: number, index: number, lang: Lang) {
   return `/api/tts?run=${run}&i=${index}&lang=${lang}`;
 }
 
-async function generate(text: string): Promise<ArrayBuffer> {
+// ElevenLabs: lowest-latency REST model, built-in voice, plain fetch (no SDK).
+async function elevenlabs(text: string): Promise<Audio> {
   const voice = encodeURIComponent(process.env.ELEVENLABS_VOICE_ID!);
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=${OUTPUT_FORMAT}`, {
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
     method: "POST",
     headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL || DEFAULT_MODEL }),
+    body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL || "eleven_flash_v2_5" }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`ElevenLabs HTTP ${res.status}`);
-  return res.arrayBuffer();
+  return { data: await res.arrayBuffer(), mime: "audio/mpeg" };
+}
+
+// Gemini TTS via the Interactions API (aistudio.google.com/docs/speech-generation, 2026-12-07).
+let genai: GoogleGenAI | undefined;
+async function gemini(text: string): Promise<Audio> {
+  genai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { apiVersion: "v1beta" } });
+  const interaction = await genai.interactions.create(
+    {
+      model: process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts",
+      input: [{ type: "user_input", content: [{ type: "text", text }] }],
+      response_format: { type: "audio" },
+      generation_config: { speech_config: [{ voice: process.env.GEMINI_TTS_VOICE || "Kore" }] },
+    } as Parameters<GoogleGenAI["interactions"]["create"]>[0],
+    { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
+  );
+  const out = (interaction as { output_audio?: { data?: string; mime_type?: string; sample_rate?: number } }).output_audio;
+  if (!out?.data) throw new Error("Gemini TTS returned no audio");
+  const bytes = Buffer.from(out.data, "base64");
+  const mime = out.mime_type ?? "audio/wav";
+  // Raw PCM (audio/l16) needs a WAV header before a browser can play it.
+  if (/l16|pcm/i.test(mime)) return { data: wav(bytes, out.sample_rate ?? 24000), mime: "audio/wav" };
+  return { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, mime };
+}
+
+/** 16-bit mono PCM → WAV. */
+function wav(pcm: Buffer, rate: number): ArrayBuffer {
+  const h = Buffer.alloc(44);
+  h.write("RIFF", 0);
+  h.writeUInt32LE(36 + pcm.length, 4);
+  h.write("WAVEfmt ", 8);
+  h.writeUInt32LE(16, 16);
+  h.writeUInt16LE(1, 20);
+  h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24);
+  h.writeUInt32LE(rate * 2, 28);
+  h.writeUInt16LE(2, 32);
+  h.writeUInt16LE(16, 34);
+  h.write("data", 36);
+  h.writeUInt32LE(pcm.length, 40);
+  const out = Buffer.concat([h, pcm]);
+  return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
 }
 
 /** Starts generating any missing audio for `texts`, in parallel. `onChange` fires as each one settles. */
 export function pregenerate(run: number, texts: string[], lang: Lang, onChange: () => void) {
-  if (!ttsEnabled()) return;
+  const p = provider();
+  if (!p) return;
+  const generate = p === "gemini" ? gemini : elevenlabs;
   for (const key of cache.keys()) if (Number(key.split(":")[0]) < run) cache.delete(key);
   texts.forEach((text, i) => {
     const key = keyOf(run, i, lang);
     if (cache.has(key)) return;
     const entry: Entry = { status: "pending", audio: Promise.resolve(null) };
     entry.audio = generate(text).then(
-      (buf) => ((entry.status = "ready"), onChange(), buf),
+      (a) => ((entry.status = "ready"), onChange(), a),
       (e) => {
-        console.error("tts:", e instanceof Error ? e.message : String(e));
+        console.error(`tts (${p}):`, e instanceof Error ? e.message : String(e));
         entry.status = "failed";
         onChange();
         return null;
@@ -61,7 +110,7 @@ export function ttsStatuses(run: number, lang: Lang, count: number): TtsStatus[]
 }
 
 /** The audio, waiting up to AUDIO_WAIT_MS for one still in flight; null when missing or failed. */
-export async function getAudio(run: number, index: number, lang: Lang): Promise<ArrayBuffer | null> {
+export async function getAudio(run: number, index: number, lang: Lang): Promise<Audio | null> {
   const entry = cache.get(keyOf(run, index, lang));
   if (!entry) return null;
   let timer: ReturnType<typeof setTimeout> | undefined;

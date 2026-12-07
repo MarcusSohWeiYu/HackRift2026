@@ -26,9 +26,9 @@ const RESPONSE_SCHEMA = {
       maxItems: 3,
       items: {
         type: "object",
-        properties: { text: str, text_zh: str, icon: str, confidence: { type: "number", minimum: 0, maximum: 1 } },
-        required: ["text", "text_zh", "icon", "confidence"],
-        propertyOrdering: ["text", "text_zh", "icon", "confidence"],
+        properties: { text: str, icon: str, confidence: { type: "number", minimum: 0, maximum: 1 } },
+        required: ["text", "icon", "confidence"],
+        propertyOrdering: ["text", "icon", "confidence"],
       },
     },
     urgency: { type: "string", enum: URGENCIES },
@@ -56,7 +56,6 @@ export function parseResult(json: string | undefined): InterpretResult | null {
     c.every(
       (x) =>
         typeof x?.text === "string" &&
-        typeof x.text_zh === "string" &&
         typeof x.icon === "string" &&
         typeof x.confidence === "number" &&
         Number.isFinite(x.confidence),
@@ -78,7 +77,6 @@ export function toPartialResult(value: unknown): Partial<InterpretResult> | null
       .map(
         (x): Candidate => ({
           text: x.text as string,
-          text_zh: typeof x.text_zh === "string" ? x.text_zh : "",
           icon: typeof x.icon === "string" ? x.icon : "",
           confidence: typeof x.confidence === "number" ? x.confidence : 0,
         }),

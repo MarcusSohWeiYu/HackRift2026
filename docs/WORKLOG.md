@@ -20,3 +20,9 @@ Template:
 - Not done / next: real Gemini + ElevenLabs keys (Marcus / Jeff) and latency timing; F01–F03 real camera/mic/pointing; F08 camera-motion detector if the glasses have no gyro; F11 upload backup; F12–F16.
 - Gotchas: ⚠ BREAKING `types.ts`: BroadcastChannel `GlassesSignal`/`AppCommand` removed, HTTP + SSE types added (`FrameUpload`, `ConfirmBody`, `ControlBody`, `SessionState`, `StreamEvents`); `InterpretRequest.speechText` added. The server writes history on Yes; don't also POST `/api/history`. Gemini may reject webm audio; untested without a key. Only one `next dev` per folder.
 - Files touched: everything under `src/`, `data/`, `scripts/`, README.md, PRODUCT.md, docs/DECISIONS.md (D-012..D-018).
+
+### 2026-12-07 19:50 · Jeff (via Claude) · F07 English only + voice order · main
+- Done: English only (D-020): EN/中文 toggle, `text_zh` and `set-language` removed. Voice (D-019): browser voice by default (picks macOS Premium/Enhanced); optional `TTS_PROVIDER=gemini|elevenlabs` pre-generates cloud audio, falling back to the browser voice. One `speak()` in `src/lib/tts/speak.ts`. E2E rerun passes.
+- Not done / next: Gemini TTS untested without a key. SPEC.md §2/§8/§15 still mention Mandarin output; D-020 supersedes them.
+- Gotchas: ⚠ BREAKING `types.ts`: `Lang` is now `"en"` only, `Candidate.text_zh` and `ControlBody` `set-language` removed.
+- Files touched: src/lib/types.ts, src/lib/tts/*, src/lib/server/tts.ts, src/app/api/tts, src/lib/ai/*, dashboard panels, EarpieceStatus, .env.example, CLAUDE.md, DECISIONS.md.

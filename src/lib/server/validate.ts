@@ -95,9 +95,7 @@ export function validateControl(b: unknown): ControlBody | string {
       return { action: b.action };
     case "browse":
       return b.delta === 1 || b.delta === -1 ? { action: "browse", delta: b.delta } : "delta must be 1 or -1";
-    case "set-language":
-      return b.language === "en" || b.language === "zh" ? { action: "set-language", language: b.language } : "language must be en or zh";
     default:
-      return "action must be capture-request, retry, reset, spoken, browse or set-language";
+      return "action must be capture-request, retry, reset, spoken or browse";
   }
 }

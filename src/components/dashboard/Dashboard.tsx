@@ -68,8 +68,6 @@ export function Dashboard() {
         stream={status}
         connected={glasses}
         profileName={profileName}
-        lang={s.language}
-        onLang={(language) => language !== s.language && control({ action: "set-language", language })}
         canCapture={canCapture}
         onSpeak={startCapture}
       />
@@ -94,7 +92,7 @@ export function Dashboard() {
           onCapture={startCapture}
           className="lg:order-3"
         />
-        <SpokenPanel state={s} voice={speaker.voice} needsSound={speaker.needsSound} onEnableSound={speaker.enableSound} className="lg:order-5 lg:col-span-2" />
+        <SpokenPanel state={s} needsSound={speaker.needsSound} onEnableSound={speaker.enableSound} className="lg:order-5 lg:col-span-2" />
       </main>
     </div>
   );

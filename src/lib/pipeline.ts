@@ -17,7 +17,6 @@ export type Action =
   | { type: "browse"; delta: 1 | -1 }
   | { type: "spoken" }
   | { type: "reset" }
-  | { type: "set-language"; language: Lang; tts: TtsStatus[] }
   | { type: "tts"; run: number; tts: TtsStatus[] }
   | { type: "glasses"; connected: boolean; device?: GlassesInfo };
 
@@ -64,8 +63,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
     case "yes": {
       const c = s.phase === "confirming" && !s.verdict ? s.result?.candidates?.[s.index] : undefined;
       if (!c) return s;
-      const text = s.language === "zh" ? c.text_zh : c.text;
-      return { ...s, phase: "speaking", verdict: "yes", spoken: { text, lang: s.language, audioUrl: a.audioUrl } };
+      return { ...s, phase: "speaking", verdict: "yes", spoken: { text: c.text, lang: s.language, audioUrl: a.audioUrl } };
     }
     case "no":
       if (s.phase !== "confirming" || s.verdict) return s;
@@ -86,8 +84,6 @@ export function reducer(s: SessionState, a: Action): SessionState {
     case "reset":
       // Bump run so answers still in flight for the old capture are dropped.
       return { ...initialState(s.language), glasses: s.glasses, run: s.run + 1 };
-    case "set-language":
-      return { ...s, language: a.language, tts: a.tts };
     case "tts":
       if (a.run !== s.run) return s;
       return { ...s, tts: a.tts };

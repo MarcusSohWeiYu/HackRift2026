@@ -12,7 +12,7 @@ type Look = { label: string; hint: string; icon: LucideIcon; led: string; spin?:
 /** What the earpiece would say for the server's session state. */
 function lookFor(s: SessionState): Look {
   const c = s.result?.candidates?.[s.index];
-  const said = c && (s.language === "zh" ? c.text_zh || c.text : c.text);
+  const said = c?.text;
   switch (s.phase) {
     case "idle":
       return { label: "Ready", hint: "Tap the temple to capture.", icon: CircleDot, led: "bg-muted-foreground" };

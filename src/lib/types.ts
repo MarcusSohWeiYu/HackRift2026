@@ -1,9 +1,10 @@
 // Shared contract. Single source of truth for data shapes (CLAUDE.md).
 // Any change here gets a ⚠ BREAKING note in docs/WORKLOG.md.
 
-export type Lang = "en" | "zh";
+/** English only for now (D-020). Add languages here when the product needs them. */
+export type Lang = "en";
 
-export type Candidate = { text: string; text_zh: string; icon: string; confidence: number };
+export type Candidate = { text: string; icon: string; confidence: number };
 export type Urgency = "none" | "discomfort" | "help";
 
 export type InterpretResult = {
@@ -96,8 +97,7 @@ export type ControlBody =
   | { action: "retry" } // re-run the last capture
   | { action: "reset" }
   | { action: "spoken" } // dashboard finished playing the sentence
-  | { action: "browse"; delta: 1 | -1 }
-  | { action: "set-language"; language: Lang };
+  | { action: "browse"; delta: 1 | -1 };
 
 export type TtsStatus = "none" | "pending" | "ready" | "failed";
 
@@ -114,7 +114,7 @@ export type SessionState = {
   attempts: number;
   verdict: "yes" | "no" | null;
   exhausted: boolean;
-  /** Patient's-voice audio per candidate index (ElevenLabs, pre-generated). */
+  /** Cloud-voice audio per candidate index, pre-generated (D-019). "none" = browser voice. */
   tts: TtsStatus[];
   spoken: { text: string; lang: Lang; audioUrl?: string } | null;
   error: string | null;

@@ -25,7 +25,7 @@ export function ConfirmPanel({
   onCapture: () => void;
   className?: string;
 }) {
-  const { phase, result, index, verdict, language: lang } = state;
+  const { phase, result, index, verdict } = state;
   const total = Math.min(3, result?.candidates?.length ?? 0);
   const c = result?.candidates?.[index];
   const showCandidate = c && !state.exhausted && (phase === "confirming" || phase === "speaking");
@@ -50,8 +50,7 @@ export function ConfirmPanel({
               {c.icon}
             </span>
             <div className="min-w-0">
-              <p className="line-clamp-3 text-[2.5rem] [@media(max-height:1000px)]:line-clamp-2 leading-[1.1] font-semibold tracking-tight text-balance">{lang === "zh" ? c.text_zh : c.text}</p>
-              <p className="mt-1 line-clamp-1 text-[1.75rem] leading-tight text-muted-foreground">{lang === "zh" ? c.text : c.text_zh}</p>
+              <p className="line-clamp-3 text-[2.5rem] [@media(max-height:1000px)]:line-clamp-2 leading-[1.1] font-semibold tracking-tight text-balance">{c.text}</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">

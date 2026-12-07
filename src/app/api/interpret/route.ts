@@ -16,7 +16,7 @@ function validate(body: unknown): InterpretRequest | string {
   if (audioMime === null) return "audioMime must be an audio/* type";
   if (b.speechText !== undefined && (typeof b.speechText !== "string" || b.speechText.length > MAX_SPEECH_CHARS))
     return `speechText must be a string up to ${MAX_SPEECH_CHARS} characters`;
-  if (b.outputLanguage !== "en" && b.outputLanguage !== "zh") return "outputLanguage must be en or zh";
+  if (b.outputLanguage !== "en") return "outputLanguage must be en";
   if (b.pointing !== undefined && typeof b.pointing !== "boolean") return "pointing must be a boolean";
   const localTime = typeof b.localTime === "string" && b.localTime.length <= 64 ? b.localTime : new Date().toISOString();
   return {

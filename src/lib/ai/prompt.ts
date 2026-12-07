@@ -25,7 +25,6 @@ evidence wins.
 
 Return up to 3 candidate sentences ranked by likelihood:
 - first person, short, polite, natural Singapore English (e.g. "One kopi O kosong, please.")
-- a Simplified Chinese version in text_zh
 - one emoji icon
 - confidence values summing to <= 1
 Also return transcript_guess, detected_object, and profile_hint (one short line on how the profile

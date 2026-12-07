@@ -1,22 +1,16 @@
 import { Volume2, VolumeX } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Voice } from "@/hooks/useSpeaker";
 import type { SessionState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Panel, StateSwap } from "./Panel";
 
-const VOICE: Record<Voice, string> = { patient: "Patient's voice", browser: "Browser voice" };
-
 export function SpokenPanel({
   state,
-  voice,
   needsSound,
   onEnableSound,
   className,
 }: {
   state: SessionState;
-  voice: Voice | null;
   needsSound: boolean;
   onEnableSound: () => void;
   className?: string;
@@ -27,16 +21,7 @@ export function SpokenPanel({
       <Volume2 data-icon="inline-start" /> Enable sound
     </Button>
   ) : (
-    (speaking || (state.spoken && voice)) && (
-      <span className="flex items-center gap-3">
-        {speaking && <span className="text-lg font-medium">Speaking…</span>}
-        {voice && (
-          <Badge variant="outline" className="h-7 px-2.5 text-sm animate-in fade-in-0 duration-200 motion-reduce:animate-none">
-            {VOICE[voice]}
-          </Badge>
-        )}
-      </span>
-    )
+    speaking && <span className="text-lg font-medium">Speaking…</span>
   );
   const Icon = needsSound ? VolumeX : Volume2;
   return (
@@ -48,7 +33,7 @@ export function SpokenPanel({
         />
         {state.spoken ? (
           <StateSwap key={`${state.run}:${state.spoken.text}`}>
-            <p lang={state.spoken.lang === "zh" ? "zh-CN" : "en-SG"} aria-live="polite" className="line-clamp-2 text-[4rem] leading-[1.1] font-semibold tracking-tight text-balance">
+            <p lang="en-SG" aria-live="polite" className="line-clamp-2 text-[4rem] leading-[1.1] font-semibold tracking-tight text-balance">
               {state.spoken.text}
             </p>
           </StateSwap>

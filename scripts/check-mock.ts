@@ -17,7 +17,6 @@ function check(r: InterpretResult) {
 const teh = mockInterpret({ speechText: "teh... peng... siew", pointing: true, profile });
 check(teh);
 assert.equal(teh.candidates[0].text, "One teh peng, less sweet, please.");
-assert.equal(teh.candidates[0].text_zh, "一杯冰奶茶，少糖，谢谢。");
 assert.equal(teh.urgency, "none");
 
 const knee = mockInterpret({ speechText: "knee... pain", pointing: false, profile });
