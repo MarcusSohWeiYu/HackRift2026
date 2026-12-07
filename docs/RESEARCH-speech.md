@@ -4,7 +4,7 @@
 Vanderbilt Language Neuroscience Lab. 6 stroke survivors with aphasia (ages 46–72), long conversations with an investigator, rated by experts on 27 speech features (anomia, pauses, apraxia, dysarthria...).
 - **Transcripts:** 6 CHAT files (`/files/aprocsa/dataset/aprocsa<ID>a.cha`), word-level timestamps, coded word errors (`said [: target] [* code]`).
 - **Videos:** `https://lnl.app.vumc.org/aprocsa-dataset/<ID>.mp4` for IDs 1554, 1713, 1731, 1738, 1833, 1944. 0.5–1.2 GB each (4.5 GB total), not downloaded.
-- **Local copy (git-ignored, not redistributed):** `data/datasets/aprocsa/`. Rebuild with the curl lines below, then `python3 scripts/parse-aprocsa.py`.
+- **License:** free for research, clinical and educational use with credit; **no commercial use and no redistribution** ([Ezzes et al. 2022](https://www.mdpi.com/2306-5729/7/11/148)). So the audio and transcripts are not committed. `npm run samples` rebuilds everything in `data/datasets/aprocsa/` (git-ignored) in about a minute.
   - `utterances.json`: 1,486 participant utterances with start/end ms.
   - `errors.json`: 177 coded word errors, e.g. "ʌnbrɛlə → umbrella", "he → she", "catched → caught".
 - **Limits for Voca:** American English, chronic aphasia, mostly word-finding and grammar problems. Only 1 of 6 has (mild) dysarthria, so it under-represents Grandpa's mumbled speech. The participants gesture (`points:picture` in transcripts), which supports the pointing idea.
@@ -42,3 +42,20 @@ Output voice (text-to-speech) is not the hard part: the patient doesn't speak th
 `node scripts/eval-clips.mjs` sends each clip (audio only, no image) to `/api/interpret` and prints what Voca heard and suggested. It needs `GEMINI_API_KEY`; it stops if it gets the mock.
 
 The prompt now treats a clear second voice in the clip as the conversation partner and ranks the wearer's likely answers to what they said.
+
+## Longer conversations + live demo (2026-12-08)
+`scripts/make-aprocsa-long.py` cuts 6 clips of 25–40 s (5–16 turns), each ending on a participant reply. Review them in `data/datasets/aprocsa/review-long.html`.
+
+Watch it run: `npm start`, then `npm run demo:clips -- 1731 --open` (any ids, none = all, `--short` for the 6 s clips). It plays the clip aloud, sends it to the server as a capture, and the dashboard fills in live; the terminal prints the real reply next to Voca's suggestion.
+
+Results with Gemini (audio only, no picture):
+| Clip | Real last reply | Voca's top suggestion |
+| --- | --- | --- |
+| 1554 | so that's great (after "I can drive now") | I can drive now. (0.95) |
+| 1713 | well the main thing is my speech | The main thing I want to improve is my speech. (0.95) |
+| 1731 | it's good (severe aphasia, gestures "wheelchair") | I do not need a wheelchair now. (0.85) on the second run; first run guessed "I need my wheelchair" |
+| 1738 | I couldn't walk for three or four months | I feel very blessed by my recovery and I can walk now. (0.7) |
+| 1833 | not spelling... word phrase (struggles to text) | It is harder for me to type and spell words. (0.85) |
+| 1944 | p uh Pi Beta (name of a clinic) | I came here for therapy after my stroke. (0.65) |
+
+Partner vs wearer was separated correctly in all 6. Meaning: 1713 and 1833 right; 1554 and 1944 fit the conversation but summarise earlier turns instead of the last reply; 1731 unstable between runs; 1738 got "couldn't walk" backwards.

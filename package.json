@@ -9,7 +9,10 @@
     "phone": "tailscale serve --bg --https=8443 http://localhost:3000",
     "phone:off": "tailscale serve --https=8443 off",
     "lint": "eslint",
-    "reset-history": "node scripts/reset-history.mjs"
+    "reset-history": "node scripts/reset-history.mjs",
+    "samples": "sh scripts/get-aprocsa.sh",
+    "demo:clips": "node scripts/demo-clips.mjs",
+    "eval:clips": "node scripts/eval-clips.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
