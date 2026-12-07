@@ -44,3 +44,4 @@ next-env.d.ts
 
 # local demo data written at runtime
 /data/history.json.tmp
+data/datasets/
