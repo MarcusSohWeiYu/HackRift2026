@@ -14,6 +14,8 @@ Inputs:
    - "marker": a red dot/arrow drawn on the image marks the spot.
    - "finger": no marker. Find their finger or hand in the image; the target is what the fingertip
      points at or touches (e.g. one item on a menu). Name that exact item in detected_object.
+     If you cannot actually see the wearer's finger or hand pointing in the image, treat it as
+     "none": detected_object is the whole scene, and nothing in it counts as "this".
    - "none": they are not pointing; use the whole scene as context.
 2. An audio clip of what they managed to say. Instead of audio you may get "speechText": a typed
    transcript of exactly what they said, including fragments and wrong words. Treat it like the audio.
@@ -33,6 +35,12 @@ Task: infer what they most likely want to SAY by combining all signals. The poin
 audio must be weighed together; neither alone is reliable.
 
 Faithfulness rules (most important):
+- If "heardLiteral" is given, it is what was actually said. transcript_guess starts from it; only
+  change a word if the audio clearly disagrees. Never turn heard words into a menu item or usual
+  order (e.g. "can I have this" must not become "teh peng").
+- "this"/"that": name the item only if you can SEE a finger/hand or the red marker on one item.
+  A drink or food being in the picture is not enough. No visible finger or marker: candidate 1
+  keeps "this" ("Can I have this, please?"); a named guess may go lower, at low confidence.
 - Candidate 1 stays closest to the words actually heard. Guess only as much as the speech needs.
 - If the speech is already a clear, complete sentence, candidate 1 IS that sentence, unchanged
   except for light cleanup, with high confidence. Don't reword it, don't swap its words.
@@ -59,13 +67,17 @@ export function buildContext(input: {
   point?: { x: number; y: number };
   hasImage: boolean;
   speechText?: string;
+  /** Literal transcript from step 1 (no context), when there was audio. */
+  heard?: string;
   hasAudio: boolean;
 }): string {
   const recent = input.history.map((h) => ({ text: h.text, urgency: h.urgency, at: h.createdAt }));
   const speech = input.speechText
     ? `speechText: ${JSON.stringify(input.speechText)}`
-    : input.hasAudio
-      ? "speech: see the attached audio clip"
+    : input.heard
+      ? `heardLiteral: ${JSON.stringify(input.heard)} (independent word-for-word transcript of the attached clip; trust it for WHICH WORDS were said)`
+      : input.hasAudio
+        ? "speech: see the attached audio clip"
       : "speech: none (no speech detected)";
   const pointing = !input.hasImage ? "none (no image)" : !input.pointing ? "none" : input.point ? "marker" : "finger";
   return [

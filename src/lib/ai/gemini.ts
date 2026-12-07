@@ -33,9 +33,10 @@ const RESPONSE_SCHEMA = {
     },
     urgency: { type: "string", enum: URGENCIES },
     reasoning_short: str,
+    finger_seen: { type: "boolean", description: "true only if the wearer's finger/hand or the red marker is visibly on one item" },
   },
   required: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
-  propertyOrdering: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
+  propertyOrdering: ["transcript_guess", "finger_seen", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
 };
 
 /** Returns the result if it has the InterpretResult shape, else null. */
@@ -92,6 +93,31 @@ function thinkingConfig(): GenerateContentConfig["thinkingConfig"] {
     return undefined;
   }
   return { thinkingLevel: level as ThinkingLevel };
+}
+
+const TRANSCRIBE_PROMPT = `Transcribe exactly what is said in this audio clip, word for word.
+Do not guess, correct, complete or interpret. No context is given on purpose.
+If a word is unclear, write the sounds you hear (e.g. "teh... pe..."). Keep fillers and repeats.
+If two people speak, write "Partner: ... / Wearer: ..." (the wearer is usually the slower, less clear voice, and usually last).
+If nothing is said, return an empty string. Return only the transcript.`;
+
+/**
+ * Step 1 (D-028): hear the words with no profile, menu or vocabulary in view, so context can't
+ * change what was heard. Returns "" on failure; step 2 still has the audio.
+ */
+export async function transcribeAudio(input: { apiKey: string; audio: string; audioMime: string }): Promise<string> {
+  const ai = new GoogleGenAI({ apiKey: input.apiKey });
+  try {
+    const res = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+      contents: [{ role: "user", parts: [{ inlineData: { mimeType: input.audioMime, data: input.audio } }] }],
+      config: { systemInstruction: TRANSCRIBE_PROMPT, abortSignal: AbortSignal.timeout(config.interpret.timeoutMs) },
+    });
+    return (res.text ?? "").trim().slice(0, 500);
+  } catch (e) {
+    console.error("transcribe: failed:", e instanceof Error ? e.message : String(e));
+    return "";
+  }
 }
 
 /** Streams the answer, calling onPartial as fields arrive. Retries once (SPEC §9.8); throws on the second failure. */

@@ -2,7 +2,7 @@
 import { config } from "@/config";
 import { getStore } from "@/lib/store/Store";
 import type { InterpretRequest, InterpretResult } from "@/lib/types";
-import { interpretWithGemini } from "./gemini";
+import { interpretWithGemini, transcribeAudio } from "./gemini";
 import { mockInterpret } from "./mock";
 import { buildContext } from "./prompt";
 
@@ -25,6 +25,18 @@ async function streamMock(result: InterpretResult, onPartial: (p: Partial<Interp
   }
 }
 
+const norm = (t: string) => t.toLowerCase().replace(/\b(please|uh|um)\b|[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+
+/** Moves the candidate that matches the heard words to #1 (taking #1's confidence). Mutates. */
+export function keepHeardFirst(result: InterpretResult, heard: string) {
+  const i = result.candidates.findIndex((c) => norm(c.text) === norm(heard));
+  if (i <= 0) return;
+  const [c] = result.candidates.splice(i, 1);
+  const top = result.candidates[0].confidence;
+  result.candidates[0].confidence = c.confidence;
+  result.candidates.unshift({ ...c, confidence: top });
+}
+
 /** Throws Error(INTERPRET_FAILED) when Gemini fails twice. Never logs the key or payloads. */
 export async function interpret(
   req: InterpretRequest,
@@ -41,9 +53,14 @@ export async function interpret(
     return { ...result, latencyMs: Date.now() - started };
   }
   try {
-    const context = buildContext({ ...req, profile, history, hasAudio: !!req.audio, hasImage: !!req.image });
-    const result = await interpretWithGemini({ ...req, apiKey, context }, onPartial);
-    return { ...result, source: "gemini", latencyMs: Date.now() - started };
+    const heard = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    if (heard) onPartial?.({ transcript_guess: heard });
+    const context = buildContext({ ...req, heard, profile, history, hasAudio: !!req.audio, hasImage: !!req.image });
+    const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard } : p));
+    // Small models still name "this" from whatever is in view. With no finger seen, the plain reading goes first.
+    if (heard && result.finger_seen === false) keepHeardFirst(result, heard);
+    // Panel ② shows what was literally heard, never the interpreted version.
+    return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {
     console.error("interpret: Gemini failed:", e instanceof Error ? e.message : String(e));
     throw new Error(INTERPRET_FAILED);

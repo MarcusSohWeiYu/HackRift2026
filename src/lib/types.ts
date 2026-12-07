@@ -14,6 +14,8 @@ export type InterpretResult = {
   candidates: Candidate[];
   urgency: Urgency;
   reasoning_short: string;
+  /** Gemini saw the finger/marker on one item. false: "this" can't be named from the picture. */
+  finger_seen?: boolean;
   /** "gemini" when a real model answered, "mock" when GEMINI_API_KEY is unset. */
   source?: "gemini" | "mock";
   latencyMs?: number;
