@@ -16,7 +16,7 @@
 | F01 Live glasses view · Marcus | | F04 AI interpreter · Jeff (needs real key) | F00 Scaffold + contract · Jeff |
 | F02 Voice capture · Marcus | | F07 Speak out · Jeff (ElevenLabs needs key) | F05 AI decision panel · Jeff |
 | F03 Pointing detection · Marcus | | | F06 Confirm flow · Jeff |
-| F08 Nod / shake · Marcus (IMU detector done in `src/lib/gesture/`; camera-motion if no gyro) | | | F09 Personal memory · Jeff |
+| F08 Nod / shake · Marcus (IMU detector and camera-motion version done in `src/lib/gesture/`, D-024) | | | F09 Personal memory · Jeff |
 | F10 Glasses hookup + calibration · Marcus | | | Glasses simulator `/glasses` · Jeff |
 | F11 Upload backup · Marcus | | | |
 | F12 Eval harness + chart · Dom | | | |

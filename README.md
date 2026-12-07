@@ -22,7 +22,7 @@ Every part works without the others, so each can be tested alone.
 
 - **Dashboard alone (no glasses):** hold **Space** (or click **Speak**) and talk into this computer's mic. Release to send. Answer with **Y/N**.
 - **Glasses simulator alone (no dashboard):** turn on **Play the voice on this device**. Even with no screen playing the voice, the server leaves "speaking" after 12 s.
-- **Phone as the glasses (mock-up):** on a phone, `/glasses` shows only the rear camera behind a glasses frame. It has no buttons. Everything else happens on the dashboard: hold **Space** and speak into the laptop mic, and the phone sends its frame with that speech. Answer with **Y/N**. Point at a menu item with your finger, and the AI finds the finger in the picture. Phones only allow the camera over https, so:
+- **Phone as the glasses (mock-up):** on a phone, `/glasses` shows only the rear camera behind a glasses frame. It has no buttons. Everything else happens on the dashboard: hold **Space** and speak into the laptop mic, and the phone sends its frame with that speech. Nod or shake the phone to answer (the camera sees the picture move, D-024), or press **Y/N**. Point at a menu item with your finger, and the AI finds the finger in the picture. Phones only allow the camera over https, so:
   1. Install Tailscale on the laptop and the phone, signed in to the same account.
   2. Run `npm start`, then `npm run phone`. It prints `https://<laptop>.<tailnet>.ts.net:8443/`.
   3. Open that link plus `/glasses` on the phone, hold it sideways and tap once for full screen. iPhone Safari has no page full screen, so use Share → **Add to Home Screen** and open it from there.
@@ -45,4 +45,4 @@ Shapes live in [src/lib/types.ts](src/lib/types.ts). Real glasses must speak the
 ## Scripts
 
 - `npm run reset-history`: empty `data/history.json` before a demo.
-- `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types src/lib/gesture/imu.check.ts`: self-checks.
+- `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types src/lib/gesture/imu.check.ts`, `node --experimental-strip-types src/lib/gesture/camera.check.ts`: self-checks.

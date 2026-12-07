@@ -9,6 +9,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { config } from "@/config";
 import { createImuGestureDetector } from "@/lib/gesture";
+import { estimateShift, shiftToRates, toGray } from "@/lib/gesture/camera";
 import { drawCover, drawMarker, encodeJpeg } from "@/lib/glasses/sim/frame";
 import { GESTURE_MS, gestureAngle, gestureRate, idleNoise, motionFrom } from "@/lib/glasses/sim/imuSynth";
 import { SCENARIOS, type Scenario } from "@/lib/glasses/sim/presets";
@@ -31,6 +32,13 @@ const MOTION_WINDOW_MS = 200;
 /** How long the detected gesture stays on screen. */
 const DETECTED_MS = 2500;
 const RECONNECT_MS = 2000;
+/** Camera head tracking (D-024): small grey copy of the view, max slide per frame, lens field of view. */
+const CAM_W = 96;
+const CAM_H = 54;
+const CAM_MAX_SHIFT = 10;
+const CAM_HFOV_DEG = 65;
+/** Camera rates older than this count as no reading (camera off or stalled). */
+const CAM_STALE_MS = 250;
 
 const post = (path: string, body: FrameUpload | ConfirmBody) =>
   fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -77,6 +85,10 @@ export function GlassesSimulator() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const gestureRef = useRef<{ kind: Gesture; start: number } | null>(null);
+  const camCanvas = useRef<HTMLCanvasElement | null>(null);
+  const camPrev = useRef<{ gray: Uint8Array; t: number } | null>(null);
+  /** Head rates the camera saw over the last moment, each for the time up to its `t`. Stands in for a gyroscope. */
+  const camRates = useRef<{ pitch: number; yaw: number; t: number }[]>([]);
 
   const connected = link === "open";
   const marker = pointing ? point : null;
@@ -140,6 +152,23 @@ export function GlassesSimulator() {
     return () => clearTimeout(id);
   }, []);
 
+  /** No gyroscope (D-024): head rates come from how far the camera picture slides between frames. */
+  const trackCamera = (src: HTMLCanvasElement) => {
+    const c = (camCanvas.current ??= Object.assign(document.createElement("canvas"), { width: CAM_W, height: CAM_H }));
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(src, 0, 0, CAM_W, CAM_H);
+    const gray = toGray(ctx.getImageData(0, 0, CAM_W, CAM_H).data);
+    const now = performance.now();
+    const prev = camPrev.current;
+    if (prev && now - prev.t < CAM_STALE_MS) {
+      const shift = estimateShift(prev.gray, gray, CAM_W, CAM_H, CAM_MAX_SHIFT);
+      if (!shift) return; // same camera frame drawn again
+      const t = Date.now();
+      camRates.current = [...camRates.current.filter((r) => r.t > t - 2 * CAM_STALE_MS), { ...shiftToRates(shift, now - prev.t, CAM_W, CAM_HFOV_DEG), t }];
+    }
+    camPrev.current = { gray, t: now };
+  };
+
   /** Draws the current source into the offscreen 1280×720 canvas, then the visible one with the marker. */
   const renderFrame = useEffectEvent(() => {
     const src = (sourceCanvas.current ??= Object.assign(document.createElement("canvas"), { width: SCENE_W, height: SCENE_H }));
@@ -151,6 +180,7 @@ export function GlassesSimulator() {
         sc.fillRect(0, 0, SCENE_W, SCENE_H);
       }
       drawnScene.current = "webcam";
+      if (cam === "live") trackCamera(src);
     } else if (drawnScene.current !== source) {
       drawScene(sc, source);
       drawnScene.current = source;
@@ -215,7 +245,7 @@ export function GlassesSimulator() {
     setTimeout(() => setFlash(false), 180);
   };
 
-  // ─── Head gestures: synthetic gyro → local detector → /api/confirm ─────────
+  // ─── Head gestures: camera motion or synthetic gyro → local detector → /api/confirm ─
 
   const playGesture = (kind: Gesture) => {
     if (gestureRef.current) return;
@@ -255,7 +285,10 @@ export function GlassesSimulator() {
       const samples: ImuSample[] = [];
       for (; next <= t; next += step) {
         const g = gestureRef.current;
-        const r = idleNoise(next);
+        // Camera on: the reading covering this moment stands in for the gyro. Otherwise a made-up resting head.
+        const cams = camRates.current;
+        const c = cams.find((x) => x.t >= next) ?? cams.at(-1);
+        const r = c && t - c.t < CAM_STALE_MS ? { pitch: c.pitch, yaw: c.yaw, roll: 0 } : idleNoise(next);
         if (g) {
           const d = gestureRate(g.kind, next - g.start);
           r.pitch += d.pitch;
@@ -413,10 +446,18 @@ export function GlassesSimulator() {
           <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald-400" : "bg-amber-400")} />
           {connected ? "Voca glasses" : "Connecting to Voca…"}
         </p>
-        {!lensTapped && cam === "live" && (
-          <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
-            Tap for full screen. Hold the phone sideways at eye level.
+        {detected ? (
+          <p className="absolute inset-x-0 bottom-4 text-center text-base font-medium text-white" aria-live="polite">
+            {detected.kind === "nod" ? "Nod: yes" : "Shake: no"}
+            {detected.sent === "failed" && ", not sent"}
           </p>
+        ) : (
+          !lensTapped &&
+          cam === "live" && (
+            <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
+              Tap for full screen. Hold the phone sideways at eye level. Nod or shake it to answer.
+            </p>
+          )
         )}
       </div>
     );
