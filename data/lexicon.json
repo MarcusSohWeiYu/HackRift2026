@@ -1,0 +1,55 @@
+{
+  "drinks": [
+    { "term": "kopi", "meaning": "Coffee with condensed milk", "zh": "咖啡", "icon": "☕", "aliases": ["kopi", "coffee", "咖啡"] },
+    { "term": "kopi O", "meaning": "Black coffee with sugar", "zh": "黑咖啡", "icon": "☕", "aliases": ["kopi o", "kopi oh", "black coffee"] },
+    { "term": "kopi C", "meaning": "Coffee with evaporated milk and sugar", "zh": "咖啡C", "icon": "☕", "aliases": ["kopi c", "kopi see"] },
+    { "term": "teh", "meaning": "Tea with condensed milk", "zh": "奶茶", "icon": "🧋", "aliases": ["teh", "tea", "奶茶"] },
+    { "term": "teh O", "meaning": "Black tea with sugar", "zh": "红茶", "icon": "🍹", "aliases": ["teh o", "teh oh", "black tea", "红茶"] },
+    { "term": "teh C", "meaning": "Tea with evaporated milk and sugar", "zh": "茶C", "icon": "🧋", "aliases": ["teh c", "teh see"] },
+    { "term": "teh tarik", "meaning": "Pulled milk tea", "zh": "拉茶", "icon": "🧋", "aliases": ["teh tarik", "tarik", "拉茶"] },
+    { "term": "Milo dinosaur", "meaning": "Iced Milo topped with Milo powder", "zh": "美禄恐龙", "icon": "🥤", "aliases": ["milo dinosaur", "dinosaur"] },
+    { "term": "Milo", "meaning": "Malted chocolate drink", "zh": "美禄", "icon": "🥤", "aliases": ["milo", "美禄"] }
+  ],
+  "modifiers": [
+    { "term": "peng", "meaning": "Iced", "en": "iced", "zh": "冰", "partOfName": true, "aliases": ["peng", "ice", "iced", "cold drink", "冰"] },
+    { "term": "kosong", "meaning": "No sugar", "en": "no sugar", "zh": "无糖", "partOfName": true, "aliases": ["kosong", "no sugar", "无糖"] },
+    { "term": "gao", "meaning": "Strong", "en": "strong", "zh": "浓", "partOfName": true, "aliases": ["gao", "gau", "strong"] },
+    { "term": "po", "meaning": "Weak", "en": "weak", "zh": "淡", "partOfName": true, "aliases": ["po", "weak"] },
+    { "term": "siew dai", "meaning": "Less sweet", "en": "less sweet", "zh": "少糖", "partOfName": false, "aliases": ["siew dai", "siu dai", "siew", "siu", "less sweet", "少糖"] },
+    { "term": "gah dai", "meaning": "More sweet", "en": "more sweet", "zh": "多糖", "partOfName": false, "aliases": ["gah dai", "ga dai", "more sweet", "多糖"] },
+    { "term": "da bao", "meaning": "Takeaway", "en": "to take away", "zh": "打包", "partOfName": false, "aliases": ["da bao", "ta pau", "dabao", "tapau", "takeaway", "打包"] }
+  ],
+  "foods": [
+    { "term": "chicken rice", "zh": "鸡饭", "icon": "🍗", "aliases": ["chicken rice", "chicken", "鸡饭"] },
+    { "term": "char kway teow", "zh": "炒粿条", "icon": "🍝", "aliases": ["char kway teow", "kway teow", "炒粿条"] },
+    { "term": "laksa", "zh": "叻沙", "icon": "🍜", "aliases": ["laksa", "叻沙"] },
+    { "term": "wonton mee", "zh": "云吞面", "icon": "🍜", "aliases": ["wonton mee", "wonton", "云吞面"] },
+    { "term": "nasi lemak", "zh": "椰浆饭", "icon": "🍛", "aliases": ["nasi lemak", "lemak", "椰浆饭"] },
+    { "term": "kaya toast", "zh": "咖椰吐司", "icon": "🍞", "aliases": ["kaya toast", "kaya", "toast"] },
+    { "term": "half-boiled eggs", "zh": "半生熟蛋", "icon": "🥚", "aliases": ["half boiled eggs", "half boiled", "eggs", "egg"] }
+  ],
+  "dailyNeeds": [
+    { "term": "water", "zh": "水", "icon": "💧", "aliases": ["water", "cup", "thirsty", "drink", "水"] },
+    { "term": "hungry", "zh": "饿", "icon": "🍚", "aliases": ["hungry", "eat", "food", "饿", "吃"] },
+    { "term": "toilet", "zh": "厕所", "icon": "🚻", "aliases": ["toilet", "bathroom", "pee", "厕所"] },
+    { "term": "pain", "zh": "痛", "icon": "🤕", "aliases": ["pain", "hurt", "hurts", "ache", "sore", "痛"], "urgency": "discomfort" },
+    { "term": "cold", "zh": "冷", "icon": "🥶", "aliases": ["cold", "冷"] },
+    { "term": "hot", "zh": "热", "icon": "🥵", "aliases": ["hot", "热"] },
+    { "term": "fan / aircon", "zh": "风扇 / 冷气", "icon": "🌀", "aliases": ["fan", "aircon", "风扇", "冷气"] },
+    { "term": "TV / remote", "zh": "电视 / 遥控器", "icon": "📺", "aliases": ["tv", "remote", "television", "电视", "遥控"] },
+    { "term": "phone / call someone", "zh": "电话 / 打电话", "icon": "📱", "aliases": ["phone", "call", "电话"] },
+    { "term": "medicine", "zh": "药", "icon": "💊", "aliases": ["medicine", "pill", "pills", "药"] },
+    { "term": "tired / sleep", "zh": "累 / 睡觉", "icon": "😴", "aliases": ["tired", "sleep", "bed", "累", "睡"] },
+    { "term": "go out", "zh": "出去", "icon": "🚶", "aliases": ["go out", "outside", "walk", "出去"] },
+    { "term": "help", "zh": "帮忙", "icon": "🆘", "aliases": ["help", "救命", "帮忙"], "urgency": "help" }
+  ],
+  "bodyParts": [
+    { "term": "knee", "zh": "膝盖", "aliases": ["knee", "膝盖"] },
+    { "term": "head", "zh": "头", "aliases": ["head", "头"] },
+    { "term": "stomach", "zh": "肚子", "aliases": ["stomach", "tummy", "肚子"] },
+    { "term": "back", "zh": "背", "aliases": ["back", "背"] },
+    { "term": "leg", "zh": "腿", "aliases": ["leg", "腿"] },
+    { "term": "arm", "zh": "手臂", "aliases": ["arm", "hand", "手"] },
+    { "term": "chest", "zh": "胸口", "aliases": ["chest", "胸"] }
+  ]
+}
