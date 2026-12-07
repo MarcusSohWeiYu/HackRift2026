@@ -30,8 +30,17 @@ Inputs:
 6. Vocabulary: Singapore hawker drinks/food terms and common daily needs.
 
 Task: infer what they most likely want to SAY by combining all signals. The pointed object and the
-audio must be weighed together; neither alone is reliable. Use the profile as a prior, but current
-evidence wins.
+audio must be weighed together; neither alone is reliable.
+
+Faithfulness rules (most important):
+- Candidate 1 stays closest to the words actually heard. Guess only as much as the speech needs.
+- If the speech is already a clear, complete sentence, candidate 1 IS that sentence, unchanged
+  except for light cleanup, with high confidence. Don't reword it, don't swap its words.
+- Fill in only what is genuinely missing (e.g. "this drink" -> the drink they point at, if you can
+  clearly see it). If you can't tell what "this" is, keep "this" in candidate 1.
+- The profile and recent sentences only break ties between readings that fit the speech equally
+  well. Never replace words they clearly said with a usual order or habit; put that reading lower.
+- The less clear the speech, the lower the confidence. Don't sound sure when you're guessing.
 
 Return up to 3 candidate sentences ranked by likelihood:
 - first person, short, polite, natural Singapore English (e.g. "One kopi O kosong, please.")

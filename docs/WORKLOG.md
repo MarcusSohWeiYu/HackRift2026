@@ -47,3 +47,8 @@ Template:
 - Done: prompt uses the conversation partner's words in the clip as context for the wearer's reply. `/api/interpret` accepts audio without an image. 6 APROCSA question→reply clips + review page + `scripts/eval-clips.mjs`.
 - Not done / next: not run against Gemini (no key yet). No live "keep listening" mode: hold Space before the partner speaks so the clip contains both voices.
 - Files touched: src/lib/ai/prompt.ts, src/app/api/interpret/route.ts, scripts/{make-aprocsa-clips.py,eval-clips.mjs}, docs/RESEARCH-speech.md.
+
+### 2026-12-08 01:50 · Jeff (via Kiro) · prompt faithfulness · main
+- Bug: a clear "Can I get this drink, please?" (audio arrived, transcript_guess was right) came out as "One teh peng siew dai, please." because the prompt used the profile as a prior and Gemini replaced the words with a usual order.
+- Fix: faithfulness rules in SYSTEM_PROMPT: candidate 1 stays closest to the words heard; clear speech is kept as is; profile only breaks ties; low confidence when unclear.
+- Results: clear sentences now come back unchanged (0.95). APROCSA short clips: 1554, 1713 now right at #1; 1738 garble now 0.45 instead of a confident wrong guess; 1731 still wrong.
