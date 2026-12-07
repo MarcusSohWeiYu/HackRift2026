@@ -9,7 +9,7 @@ import type { InterpretRequest } from "@/lib/types";
 function validate(body: unknown): InterpretRequest | string {
   if (typeof body !== "object" || body === null) return "Body must be a JSON object";
   const b = body as Record<string, unknown>;
-  if (!isBase64(b.image, MAX_IMAGE_CHARS)) return "image must be a base64 JPEG string up to ~3 MB";
+  if (b.image !== undefined && !isBase64(b.image, MAX_IMAGE_CHARS)) return "image must be a base64 JPEG string up to ~3 MB";
   const audio = b.audio ?? "";
   if (audio !== "" && !isBase64(audio, MAX_AUDIO_CHARS)) return "audio must be a base64 string up to ~2 MB";
   const audioMime = audio ? audioMimeOf(b.audioMime) : "";
@@ -23,7 +23,7 @@ function validate(body: unknown): InterpretRequest | string {
   if (p !== undefined && !(typeof p === "object" && p && inUnit(p.x) && inUnit(p.y))) return "point must be { x, y } in 0..1";
   const localTime = typeof b.localTime === "string" && b.localTime.length <= 64 ? b.localTime : new Date().toISOString();
   return {
-    image: b.image as string,
+    image: b.image as string | undefined, // optional: audio-only tests (D-022)
     pointing: b.pointing === true,
     // With `point` the image has a red marker; pointing without it means "find the finger".
     ...(p && { point: { x: p.x as number, y: p.y as number } }),

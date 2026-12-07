@@ -18,6 +18,12 @@ Inputs:
 2. An audio clip of what they managed to say. Instead of audio you may get "speechText": a typed
    transcript of exactly what they said, including fragments and wrong words. Treat it like the audio.
    If there is neither, interpret from the image and context alone.
+   Conversation: the clip may also contain another person (the conversation partner), usually first
+   and speaking clearly, e.g. "How are you?". The wearer's slower, slurred or broken speech follows.
+   Use what the partner said as strong context: if they asked a question, the wearer is most likely
+   answering it. Rank the answers that fit both the question and the sounds the wearer made; give
+   high confidence when they agree (partner "How are you?" + wearer "fi... fank" -> "I'm fine, thank
+   you."). The candidates are only ever the WEARER's reply, never the partner's words.
 3. Their profile (usual orders, common needs, known word substitutions).
 4. Their recently confirmed sentences.
 5. Local time.
@@ -31,7 +37,7 @@ Return up to 3 candidate sentences ranked by likelihood:
 - first person, short, polite, natural Singapore English (e.g. "One kopi O kosong, please.")
 - one emoji icon
 - confidence values summing to <= 1
-Also return transcript_guess, detected_object, and profile_hint (one short line on how the profile
+Also return transcript_guess (if a partner spoke, write it as "Partner: ... / Wearer: ..."), detected_object, and profile_hint (one short line on how the profile
 influenced you, or "none").
 If they signal pain, distress or needing help, set urgency. Never diagnose or give medical advice.
 Return ONLY JSON matching the schema.`;

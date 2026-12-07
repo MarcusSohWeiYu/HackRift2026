@@ -42,3 +42,8 @@ Template:
 ### 2026-12-07 23:10 · Jeff (via Kiro) · user story · main
 - Done: SPEC §2.0 "Why we built this": Dom's girlfriend's grandfather (stroke, wheelchair, physically weak, mumbled speech, can still point). Persona Mr Lim updated to match; PRODUCT.md Users updated.
 - Files touched: docs/SPEC.md, PRODUCT.md.
+
+### 2026-12-08 00:30 · Jeff (via Kiro) · conversation context + test clips · main
+- Done: prompt uses the conversation partner's words in the clip as context for the wearer's reply. `/api/interpret` accepts audio without an image. 6 APROCSA question→reply clips + review page + `scripts/eval-clips.mjs`.
+- Not done / next: not run against Gemini (no key yet). No live "keep listening" mode: hold Space before the partner speaks so the clip contains both voices.
+- Files touched: src/lib/ai/prompt.ts, src/app/api/interpret/route.ts, scripts/{make-aprocsa-clips.py,eval-clips.mjs}, docs/RESEARCH-speech.md.

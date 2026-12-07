@@ -35,3 +35,10 @@ done
 **Recommendation:** keep Gemini as the interpreter (speech + pointing + scene + profile). Use APROCSA errors as eval cases and prompt examples. Stretch: try Voiceitt's API or the Whisper dysarthria LoRA as a transcript hint.
 
 Output voice (text-to-speech) is not the hard part: the patient doesn't speak the output, Voca does (D-019). Personal-voice cloning is a later option.
+
+## Test clips: conversation context (2026-12-08)
+`python3 scripts/make-aprocsa-clips.py` cuts 6 short clips (one per participant, 5–9 s): the investigator asks "How do you think your speech is these days?" and the participant answers. Only those seconds are streamed from the videos. Output in `data/datasets/aprocsa/clips/` (WAV), `clips.json`, and `review.html` to check them by ear. A local Whisper pass matched all 6 cuts to their transcripts.
+
+`node scripts/eval-clips.mjs` sends each clip (audio only, no image) to `/api/interpret` and prints what Voca heard and suggested. It needs `GEMINI_API_KEY`; it stops if it gets the mock.
+
+The prompt now treats a clear second voice in the clip as the conversation partner and ranks the wearer's likely answers to what they said.
