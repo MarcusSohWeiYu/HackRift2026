@@ -41,7 +41,12 @@ export async function speak(text: string, lang: Lang): Promise<void> {
     u.onerror = (e) => {
       clearTimeout(guard);
       if (e.error === "interrupted" || e.error === "canceled") resolve();
-      else reject(new Error(`Speech failed: ${e.error}`));
+      else {
+        const err = new Error(`Speech failed: ${e.error}`);
+        // Autoplay policy: speech needs a user gesture first, same as audio.
+        if (e.error === "not-allowed") err.name = "NotAllowedError";
+        reject(err);
+      }
     };
     speechSynthesis.speak(u);
   });

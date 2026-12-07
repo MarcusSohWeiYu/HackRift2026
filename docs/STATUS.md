@@ -13,17 +13,11 @@
 ## 🗂 Board
 | ⬜ To do | 🟡 In progress | 👀 Review / testing | ✅ Done |
 | --- | --- | --- | --- |
-| F00 Scaffold + contract · Jeff | | | |
-| F01 Live glasses view · Marcus | | | |
-| F02 Voice capture · Marcus | | | |
-| F03 Pointing detection · Marcus | | | |
-| F04 AI interpreter · Jeff | | | |
-| F05 AI decision panel · Jeff | | | |
-| F06 Confirm flow (buttons) · Jeff | | | |
-| F07 Speak out · Jeff | | | |
-| F08 Nod / shake · Marcus | | | |
-| F09 Personal memory · Jeff | | | |
-| F10 Glasses hookup + calibration · Marcus | | | |
+| F01 Live glasses view · Marcus | | F04 AI interpreter · Jeff (needs real key) | F00 Scaffold + contract · Jeff |
+| F02 Voice capture · Marcus | | F07 Speak out · Jeff (ElevenLabs needs key) | F05 AI decision panel · Jeff |
+| F03 Pointing detection · Marcus | | | F06 Confirm flow · Jeff |
+| F08 Nod / shake · Marcus (IMU detector done in `src/lib/gesture/`; camera-motion if no gyro) | | | F09 Personal memory · Jeff |
+| F10 Glasses hookup + calibration · Marcus | | | Glasses simulator `/glasses` · Jeff |
 | F11 Upload backup · Marcus | | | |
 | F12 Eval harness + chart · Dom | | | |
 | F13 Eval dataset · Dom leads, all record | | | |

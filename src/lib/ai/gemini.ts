@@ -1,15 +1,19 @@
-// Server only: imported from src/app/api/* route handlers, never from client components.
-import { GoogleGenAI, type Part } from "@google/genai";
+// Server only: imported from route handlers and src/lib/server, never from client components.
+import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig, type Part } from "@google/genai";
 import { config } from "@/config";
-import type { InterpretResult, Urgency } from "@/lib/types";
+import type { Candidate, InterpretResult, Urgency } from "@/lib/types";
+import { parsePartialJson } from "./partialJson";
 import { SYSTEM_PROMPT } from "./prompt";
 
-// Current stable Flash model per ai.google.dev/gemini-api/docs/models (checked 2026-12).
-export const DEFAULT_MODEL = "gemini-3.8-flash";
+// Fastest current model (DECISIONS D-015; ai.google.dev models page, checked 2026-12-07).
+// For more accuracy: GEMINI_MODEL=gemini-4-hydrogen with GEMINI_THINKING_LEVEL=low.
+export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
 const URGENCIES: Urgency[] = ["none", "discomfort", "help"];
+const STRING_KEYS = ["transcript_guess", "detected_object", "profile_hint", "reasoning_short"] as const;
 const str = { type: "string" };
 
+// propertyOrdering = display order, so the streamed fields fill panels ② and ③ top to bottom.
 const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
@@ -24,12 +28,14 @@ const RESPONSE_SCHEMA = {
         type: "object",
         properties: { text: str, text_zh: str, icon: str, confidence: { type: "number", minimum: 0, maximum: 1 } },
         required: ["text", "text_zh", "icon", "confidence"],
+        propertyOrdering: ["text", "text_zh", "icon", "confidence"],
       },
     },
     urgency: { type: "string", enum: URGENCIES },
     reasoning_short: str,
   },
   required: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
+  propertyOrdering: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
 };
 
 /** Returns the result if it has the InterpretResult shape, else null. */
@@ -40,10 +46,9 @@ export function parseResult(json: string | undefined): InterpretResult | null {
   } catch {
     return null;
   }
-  const strings = ["transcript_guess", "detected_object", "profile_hint", "reasoning_short"] as const;
   const c = r?.candidates;
   const ok =
-    strings.every((k) => typeof r[k] === "string") &&
+    STRING_KEYS.every((k) => typeof r[k] === "string") &&
     URGENCIES.includes(r.urgency as Urgency) &&
     Array.isArray(c) &&
     c.length >= 1 &&
@@ -59,33 +64,73 @@ export function parseResult(json: string | undefined): InterpretResult | null {
   return ok ? (r as InterpretResult) : null;
 }
 
-export async function interpretWithGemini(input: {
-  apiKey: string;
-  image: string;
-  audio: string;
-  audioMime: string;
-  context: string;
-}): Promise<InterpretResult> {
+/** The well-typed fields of a streaming answer. Candidates appear once their English text has started. */
+export function toPartialResult(value: unknown): Partial<InterpretResult> | null {
+  if (typeof value !== "object" || value === null) return null;
+  const r = value as Record<string, unknown>;
+  const out: Partial<InterpretResult> = {};
+  for (const k of STRING_KEYS) if (typeof r[k] === "string") out[k] = r[k] as string;
+  if (URGENCIES.includes(r.urgency as Urgency)) out.urgency = r.urgency as Urgency;
+  if (Array.isArray(r.candidates))
+    out.candidates = r.candidates
+      .filter((x): x is Record<string, unknown> => typeof x?.text === "string")
+      .slice(0, 3)
+      .map(
+        (x): Candidate => ({
+          text: x.text as string,
+          text_zh: typeof x.text_zh === "string" ? x.text_zh : "",
+          icon: typeof x.icon === "string" ? x.icon : "",
+          confidence: typeof x.confidence === "number" ? x.confidence : 0,
+        }),
+      );
+  return out;
+}
+
+function thinkingConfig(): GenerateContentConfig["thinkingConfig"] {
+  const level = process.env.GEMINI_THINKING_LEVEL?.trim().toUpperCase();
+  if (!level) return undefined;
+  if (!Object.values(ThinkingLevel).includes(level as ThinkingLevel)) {
+    console.warn(`interpret: ignoring unknown GEMINI_THINKING_LEVEL "${level}"`);
+    return undefined;
+  }
+  return { thinkingLevel: level as ThinkingLevel };
+}
+
+/** Streams the answer, calling onPartial as fields arrive. Retries once (SPEC §9.8); throws on the second failure. */
+export async function interpretWithGemini(
+  input: { apiKey: string; image: string; audio: string; audioMime: string; context: string },
+  onPartial?: (partial: Partial<InterpretResult>) => void,
+): Promise<InterpretResult> {
   const ai = new GoogleGenAI({ apiKey: input.apiKey });
   const parts: Part[] = [{ inlineData: { mimeType: "image/jpeg", data: input.image } }];
+  // webm/opus goes as-is (D-015).
   if (input.audio) parts.push({ inlineData: { mimeType: input.audioMime, data: input.audio } });
   parts.push({ text: input.context });
+  const thinking = thinkingConfig();
 
   let lastError: unknown;
-  // Retry once on timeout, API error or invalid JSON (SPEC §9.8).
   for (let attempt = 0; attempt < 2; attempt++) {
+    const signal = AbortSignal.timeout(config.interpret.timeoutMs);
     try {
-      const res = await ai.models.generateContent({
+      const stream = await ai.models.generateContentStream({
         model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
         contents: [{ role: "user", parts }],
         config: {
           systemInstruction: SYSTEM_PROMPT,
           responseMimeType: "application/json",
           responseJsonSchema: RESPONSE_SCHEMA,
-          abortSignal: AbortSignal.timeout(config.interpret.timeoutMs),
+          abortSignal: signal,
+          ...(thinking && { thinkingConfig: thinking }),
         },
       });
-      const result = parseResult(res.text);
+      let text = "";
+      for await (const chunk of stream) {
+        signal.throwIfAborted();
+        text += chunk.text ?? "";
+        const partial = onPartial && toPartialResult(parsePartialJson(text));
+        if (partial) onPartial(partial);
+      }
+      const result = parseResult(text);
       if (result) return result;
       lastError = new Error("Gemini returned invalid JSON");
     } catch (e) {

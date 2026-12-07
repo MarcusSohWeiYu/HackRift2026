@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, ExternalLink, Glasses } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import type { TracePoint } from "@/hooks/useGlasses";
+import type { TracePoint } from "@/hooks/useSession";
 import type { GlassesInfo, Motion } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EmptyState, Panel, Skeleton } from "./Panel";
@@ -58,7 +58,7 @@ export function LivePanel({
     <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} className={className}>
       {!connected ? (
         <EmptyState icon={<Glasses />} title="No glasses connected">
-          <p>Open the glasses simulator in a new tab of this browser. It connects by itself.</p>
+          <p>Open the glasses simulator on this computer or another device on the same network. It connects by itself.</p>
           <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-11 px-4 text-lg")}>
             <ExternalLink data-icon="inline-start" />
             Open glasses simulator

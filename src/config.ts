@@ -3,8 +3,8 @@
 export const config = {
   /** Max recording length (SPEC §5). */
   maxRecordMs: 6000,
-  /** Capture frame long edge and JPEG quality (SPEC §9.7). */
-  frameMaxPx: 1024,
+  /** Capture frame long edge and JPEG quality (SPEC §9.7; ~768px for speed, D-015). */
+  frameMaxPx: 768,
   frameQuality: 0.7,
   previewMaxPx: 640,
   previewFps: 4,
@@ -33,4 +33,7 @@ export const config = {
     timeoutMs: 10000,
     historyLimit: 20,
   },
+
+  /** Glasses count as connected if they posted a frame this recently. */
+  glassesTimeoutMs: 3000,
 } as const;

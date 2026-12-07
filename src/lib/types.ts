@@ -55,9 +55,8 @@ export type Motion = { dx: number; dy: number; direction: "up" | "down" | "left"
 export type Gesture = "nod" | "shake";
 
 // ─── Glasses protocol ────────────────────────────────────────────────────────
-// What a pair of smart glasses sends to the Voca app. The simulator at /glasses
-// speaks this protocol today; real glasses (or Marcus's webcam/IMU adapters)
-// must emit the same messages. Transport: src/lib/glasses/link.ts.
+// Real glasses (or Marcus's adapters) must speak the HTTP + SSE API below,
+// as the simulator at /glasses does today.
 
 /**
  * One gyroscope reading. Angular velocity in degrees per second.
@@ -68,35 +67,69 @@ export type ImuSample = { t: number; pitch: number; yaw: number; roll: number };
 
 export type GlassesInfo = { id: string; name: string; simulated: boolean };
 
-/** Glasses → app */
-export type GlassesSignal =
-  /** Sent on connect and in reply to "ping". */
-  | { type: "hello"; device: GlassesInfo; t: number }
-  /** Low-rate live view (~4 fps), base64 JPEG ≤ 640px, no marker drawn. */
-  | { type: "preview"; frame: string; t: number }
-  /** Gyroscope batch, ~50 Hz sampled, sent every ~100 ms. */
-  | { type: "imu"; samples: ImuSample[] }
-  /** Wearer tapped the temple (or pressed the capture button). */
-  | { type: "tap"; t: number }
-  /** One capture: frame + what was said. Sent after "tap" or a "capture-request". */
-  | {
-      type: "capture";
-      t: number;
-      /** base64 JPEG ≤ 1024px, pointing marker already drawn when pointing. */
-      frame: string;
-      pointing: boolean;
-      /** Normalised 0..1 target point, when pointing. */
-      point?: { x: number; y: number };
-      audio?: string;
-      audioMime?: string;
-      speechText?: string;
-    }
-  | { type: "bye"; t: number };
+// ─── HTTP + SSE API (DECISIONS D-012..D-018) ──────────────────────────────────
+// One Node process owns the pipeline state. Glasses POST, everyone listens on
+// GET /api/stream (Server-Sent Events).
 
-/** App → glasses */
-export type AppCommand =
-  | { type: "ping"; t: number }
-  /** Ask the glasses for a capture now (Spacebar / Speak button on the dashboard). */
-  | { type: "capture-request"; t: number }
-  /** Pipeline state, so the glasses can give feedback (LED, haptics, earpiece). */
-  | { type: "status"; state: PipelineState; text?: string; t: number };
+/** POST /api/frame — glasses → server. `preview` ~4 fps, `capture` once per tap. */
+export type FrameUpload = {
+  kind: "preview" | "capture";
+  /** base64 JPEG (no data: prefix), long edge ≤ config.frameMaxPx, marker drawn when pointing. */
+  image: string;
+  pointing: boolean;
+  point?: { x: number; y: number };
+  /** Head motion at the time of the frame, for the dashboard arrow. */
+  motion?: Motion;
+  /** capture only */
+  audio?: string;
+  audioMime?: string;
+  speechText?: string;
+  device?: GlassesInfo;
+};
+
+/** POST /api/confirm — glasses gesture or dashboard Yes/No button. */
+export type ConfirmBody = { gesture: Gesture; source: "glasses" | "dashboard" };
+
+/** POST /api/control — dashboard actions. */
+export type ControlBody =
+  | { action: "capture-request" } // Spacebar / Speak: server tells the glasses to capture
+  | { action: "retry" } // re-run the last capture
+  | { action: "reset" }
+  | { action: "spoken" } // dashboard finished playing the sentence
+  | { action: "browse"; delta: 1 | -1 }
+  | { action: "set-language"; language: Lang };
+
+export type TtsStatus = "none" | "pending" | "ready" | "failed";
+
+/** Small, sent whole on every change. Heavy payloads go in their own events. */
+export type SessionState = {
+  phase: PipelineState;
+  /** Bumped per capture; stale async results for older runs are dropped. */
+  run: number;
+  language: Lang;
+  glasses: { connected: boolean; device?: GlassesInfo };
+  /** Filled in live while Gemini streams; complete once phase is "confirming". */
+  result: Partial<InterpretResult> | null;
+  index: number;
+  attempts: number;
+  verdict: "yes" | "no" | null;
+  exhausted: boolean;
+  /** Patient's-voice audio per candidate index (ElevenLabs, pre-generated). */
+  tts: TtsStatus[];
+  spoken: { text: string; lang: Lang; audioUrl?: string } | null;
+  error: string | null;
+};
+
+/** The capture as the dashboard shows it (panel ① frame, panel ② waveform). */
+export type CaptureView = Pick<FrameUpload, "image" | "pointing" | "point" | "audio" | "audioMime" | "speechText"> & {
+  run: number;
+};
+
+/** SSE events on GET /api/stream. `event:` name → `data:` JSON. */
+export type StreamEvents = {
+  state: SessionState;
+  preview: { image: string; pointing: boolean; point?: { x: number; y: number }; motion?: Motion; t: number };
+  capture: CaptureView;
+  /** For the glasses: do something now. */
+  command: { type: "capture-request"; t: number };
+};

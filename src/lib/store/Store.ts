@@ -1,7 +1,6 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { HistoryEntry, Profile } from "@/lib/types";
-// Bundled at build time so it works on Vercel's read-only filesystem.
 import profileJson from "../../../data/profile.json";
 
 const profile = profileJson as Profile;
@@ -13,7 +12,7 @@ export interface Store {
   appendHistory(entry: HistoryEntry): Promise<void>;
 }
 
-/** Local demo store: history lives in data/history.json. */
+/** Localhost only (D-012): history lives in data/history.json. */
 export class JsonFileStore implements Store {
   private file = path.join(process.cwd(), "data", "history.json");
   private writes = Promise.resolve();
@@ -48,26 +47,8 @@ export class JsonFileStore implements Store {
   }
 }
 
-// shortcut: in-memory history resets on every cold start, upgrade to Upstash/Vercel KV if persistent history is needed on Vercel.
-const memoryHistory: HistoryEntry[] = [];
-
-export class MemoryStore implements Store {
-  async getProfile() {
-    return profile;
-  }
-
-  async getHistory(limit: number) {
-    return memoryHistory.slice(-limit);
-  }
-
-  async appendHistory(entry: HistoryEntry) {
-    memoryHistory.push(entry);
-  }
-}
-
 let store: Store | undefined;
 
-/** Vercel's filesystem is read-only, so history is kept in memory there. */
 export function getStore(): Store {
-  return (store ??= process.env.VERCEL ? new MemoryStore() : new JsonFileStore());
+  return (store ??= new JsonFileStore());
 }

@@ -1,9 +1,9 @@
-// Self-check: node --experimental-strip-types src/lib/glasses/imuGesture.check.ts
+// Self-check: node --experimental-strip-types src/lib/gesture/imu.check.ts
 import assert from "node:assert/strict";
 import type { ImuSample } from "../types";
 
 // The ".ts" suffix is needed by node but rejected by tsc, so import it dynamically and type it.
-const { classifyGesture, createGestureDetector }: typeof import("./imuGesture") = await import("./imuGesture" + ".ts");
+const { classifyGesture, createGestureDetector }: typeof import("./imu") = await import("./imu" + ".ts");
 
 // Same numbers as config.imu (kept literal so this file runs without the @/ alias).
 const th = {

@@ -1,24 +1,39 @@
 "use client";
 
-import { TriangleAlert, CircleDot, Ear, LoaderCircle, MessageCircleQuestionMark, Unplug, Volume2 } from "lucide-react";
+import { TriangleAlert, CircleDot, Ear, LoaderCircle, MessageCircleQuestionMark, RotateCcw, Unplug, Volume2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { PipelineState } from "@/lib/types";
+import type { SessionState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export type AppStatus = { state: PipelineState; text?: string; t: number };
+export type ServerLink = "connecting" | "open" | "reconnecting";
 
-const LOOK: Record<PipelineState, { label: string; hint: string; icon: LucideIcon; led: string; spin?: boolean }> = {
-  idle: { label: "Ready", hint: "Waiting for a capture.", icon: CircleDot, led: "bg-muted-foreground" },
-  capturing: { label: "Listening", hint: "The app is taking a capture.", icon: Ear, led: "bg-sky-500" },
-  analysing: { label: "Thinking", hint: "The app is interpreting the frame and speech.", icon: LoaderCircle, led: "bg-amber-500", spin: true },
-  confirming: { label: "Nod yes, shake no", hint: "A candidate sentence is waiting for an answer.", icon: MessageCircleQuestionMark, led: "bg-blue-600" },
-  speaking: { label: "Speaking", hint: "The confirmed sentence is being spoken aloud.", icon: Volume2, led: "bg-emerald-500" },
-  error: { label: "Error", hint: "The app reported a problem.", icon: TriangleAlert, led: "bg-destructive" },
-};
+type Look = { label: string; hint: string; icon: LucideIcon; led: string; spin?: boolean; alert?: boolean };
 
-/** The glasses' earpiece / LED: the last "status" command from the app. */
-export function EarpieceStatus({ status, connected }: { status: AppStatus | null; connected: boolean }) {
-  const look = status ? LOOK[status.state] : null;
+/** What the earpiece would say for the server's session state. */
+function lookFor(s: SessionState): Look {
+  const c = s.result?.candidates?.[s.index];
+  const said = c && (s.language === "zh" ? c.text_zh || c.text : c.text);
+  switch (s.phase) {
+    case "idle":
+      return { label: "Ready", hint: "Tap the temple to capture.", icon: CircleDot, led: "bg-muted-foreground" };
+    case "capturing":
+      return { label: "Listening…", hint: "Taking a capture.", icon: Ear, led: "bg-sky-500" };
+    case "analysing":
+      return { label: "Thinking…", hint: "Interpreting the frame and speech.", icon: LoaderCircle, led: "bg-amber-500", spin: true };
+    case "confirming":
+      return s.exhausted || !said
+        ? { label: "Try again", hint: "No sentence left to offer. Tap to capture again.", icon: RotateCcw, led: "bg-amber-500" }
+        : { label: `Nod to say: “${said}”`, hint: "Shake for the next suggestion.", icon: MessageCircleQuestionMark, led: "bg-blue-600" };
+    case "speaking":
+      return { label: "Speaking", hint: s.spoken?.text ?? "Saying the confirmed sentence.", icon: Volume2, led: "bg-emerald-500" };
+    case "error":
+      return { label: "Error", hint: s.error ?? "The server reported a problem.", icon: TriangleAlert, led: "bg-destructive", alert: true };
+  }
+}
+
+/** The glasses' earpiece / LED, driven by the server's `state` events. */
+export function EarpieceStatus({ state, link }: { state: SessionState | null; link: ServerLink }) {
+  const look = state && link === "open" ? lookFor(state) : null;
   const Icon = look?.icon ?? Unplug;
   return (
     <section
@@ -26,7 +41,7 @@ export function EarpieceStatus({ status, connected }: { status: AppStatus | null
       aria-label="Earpiece"
       className={cn(
         "flex items-center gap-4 rounded-xl border p-4 transition-colors duration-200",
-        status?.state === "error" ? "border-destructive/40 bg-destructive/5" : "bg-muted/40",
+        look?.alert ? "border-destructive/40 bg-destructive/5" : "bg-muted/40",
       )}
     >
       <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-background ring-1 ring-foreground/10">
@@ -39,13 +54,13 @@ export function EarpieceStatus({ status, connected }: { status: AppStatus | null
         />
       </span>
       <div className="min-w-0">
-        <p className="text-lg leading-tight font-semibold">{look ? look.label : "No status from the app"}</p>
+        <p className="text-lg leading-tight font-semibold text-balance">{look ? look.label : "No status from the server"}</p>
         <p className="mt-0.5 text-sm text-pretty text-muted-foreground">
-          {status
-            ? status.text || look?.hint
-            : connected
-              ? "The dashboard is connected but hasn't sent a pipeline state yet."
-              : "Open the dashboard in another tab of this browser. Its pipeline state shows here."}
+          {look
+            ? look.hint
+            : link === "open"
+              ? "Connected. Waiting for the first pipeline state."
+              : "Start the Voca server (npm run dev or npm start). Its pipeline state shows here."}
         </p>
       </div>
     </section>

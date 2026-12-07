@@ -1,0 +1,103 @@
+// Trust-boundary checks shared by the API routes.
+import type { ConfirmBody, ControlBody, FrameUpload, GlassesInfo, Motion } from "@/lib/types";
+
+export const MAX_IMAGE_CHARS = 4_000_000; // ~3 MB decoded
+export const MAX_AUDIO_CHARS = 2_800_000; // ~2 MB decoded
+export const MAX_SPEECH_CHARS = 500;
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+const DIRECTIONS = ["up", "down", "left", "right", "still"];
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+export const isBase64 = (v: unknown, maxChars: number): v is string =>
+  typeof v === "string" && v.length > 0 && v.length <= maxChars && BASE64.test(v);
+
+/** "audio/webm;codecs=opus" → "audio/webm", or null if not an audio type. */
+export function audioMimeOf(v: unknown): string | null {
+  const mime = typeof v === "string" ? v.split(";")[0].trim() : "";
+  return /^audio\/[\w.+-]+$/.test(mime) ? mime : null;
+}
+
+/** Parses the JSON body; a validator returns the value or an error message. */
+export async function readBody<T>(request: Request, validate: (b: unknown) => T | string): Promise<T | Response> {
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Body must be valid JSON" }, { status: 400 });
+  }
+  const v = validate(body);
+  return typeof v === "string" ? Response.json({ error: v }, { status: 400 }) : v;
+}
+
+function point(v: unknown) {
+  return isObj(v) && isNum(v.x) && isNum(v.y) && v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1 ? { x: v.x, y: v.y } : null;
+}
+
+function motion(v: unknown): Motion | null {
+  return isObj(v) && isNum(v.dx) && isNum(v.dy) && DIRECTIONS.includes(v.direction as string)
+    ? { dx: v.dx, dy: v.dy, direction: v.direction as Motion["direction"] }
+    : null;
+}
+
+function device(v: unknown): GlassesInfo | null {
+  const short = (s: unknown) => typeof s === "string" && s.length > 0 && s.length <= 100;
+  return isObj(v) && short(v.id) && short(v.name) && typeof v.simulated === "boolean"
+    ? { id: v.id as string, name: v.name as string, simulated: v.simulated }
+    : null;
+}
+
+export function validateFrame(b: unknown): FrameUpload | string {
+  if (!isObj(b)) return "Body must be a JSON object";
+  if (b.kind !== "preview" && b.kind !== "capture") return "kind must be preview or capture";
+  if (!isBase64(b.image, MAX_IMAGE_CHARS)) return "image must be a base64 JPEG string up to ~3 MB";
+  if (typeof b.pointing !== "boolean") return "pointing must be a boolean";
+  if (b.point !== undefined && !point(b.point)) return "point must be { x, y } in 0..1";
+  if (b.motion !== undefined && !motion(b.motion)) return "motion must be { dx, dy, direction }";
+  if (b.device !== undefined && !device(b.device)) return "device must be { id, name, simulated }";
+  const frame: FrameUpload = {
+    kind: b.kind,
+    image: b.image,
+    pointing: b.pointing,
+    point: point(b.point) ?? undefined,
+    motion: motion(b.motion) ?? undefined,
+    device: device(b.device) ?? undefined,
+  };
+  if (b.kind === "preview") return frame;
+
+  if (b.audio !== undefined && b.audio !== "") {
+    if (!isBase64(b.audio, MAX_AUDIO_CHARS)) return "audio must be a base64 string up to ~2 MB";
+    const mime = audioMimeOf(b.audioMime);
+    if (!mime) return "audioMime must be an audio/* type";
+    [frame.audio, frame.audioMime] = [b.audio, mime];
+  }
+  if (b.speechText !== undefined && (typeof b.speechText !== "string" || b.speechText.length > MAX_SPEECH_CHARS))
+    return `speechText must be a string up to ${MAX_SPEECH_CHARS} characters`;
+  frame.speechText = (b.speechText as string | undefined)?.trim() || undefined;
+  return frame;
+}
+
+export function validateConfirm(b: unknown): ConfirmBody | string {
+  if (!isObj(b) || (b.gesture !== "nod" && b.gesture !== "shake")) return "gesture must be nod or shake";
+  if (b.source !== "glasses" && b.source !== "dashboard") return "source must be glasses or dashboard";
+  return { gesture: b.gesture, source: b.source };
+}
+
+export function validateControl(b: unknown): ControlBody | string {
+  if (!isObj(b)) return "Body must be a JSON object";
+  switch (b.action) {
+    case "capture-request":
+    case "retry":
+    case "reset":
+    case "spoken":
+      return { action: b.action };
+    case "browse":
+      return b.delta === 1 || b.delta === -1 ? { action: "browse", delta: b.delta } : "delta must be 1 or -1";
+    case "set-language":
+      return b.language === "en" || b.language === "zh" ? { action: "set-language", language: b.language } : "language must be en or zh";
+    default:
+      return "action must be capture-request, retry, reset, spoken, browse or set-language";
+  }
+}

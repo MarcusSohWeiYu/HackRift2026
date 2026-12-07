@@ -1,6 +1,7 @@
 import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Mic, Pointer, ThumbsUp, Volume2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
+import type { StreamStatus } from "@/hooks/useSession";
 import type { Lang, PipelineState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ export function PipelineStepper({ phase, connected }: { phase: PipelineState; co
 
 export function Header({
   phase,
+  stream,
   connected,
   profileName,
   lang,
@@ -62,6 +64,7 @@ export function Header({
   onSpeak,
 }: {
   phase: PipelineState;
+  stream: StreamStatus;
   connected: boolean;
   profileName: string | null;
   lang: Lang;
@@ -76,8 +79,14 @@ export function Header({
         <h1 className="text-3xl font-bold tracking-tight">Voca</h1>
         {profileName && <span className="text-lg text-muted-foreground">for {profileName}</span>}
         <span className="inline-flex items-center gap-1.5 self-center text-base font-medium">
-          <span aria-hidden className={cn("size-2.5 rounded-full", connected ? "bg-green-600" : "bg-muted-foreground/50")} />
-          {connected ? "Connected" : "No glasses"}
+          <span
+            aria-hidden
+            className={cn(
+              "size-2.5 rounded-full",
+              stream !== "open" ? "animate-pulse bg-amber-500 motion-reduce:animate-none" : connected ? "bg-green-600" : "bg-muted-foreground/50",
+            )}
+          />
+          <span aria-live="polite">{stream === "connecting" ? "Connecting…" : stream === "reconnecting" ? "Reconnecting…" : connected ? "Connected" : "No glasses"}</span>
         </span>
       </div>
 

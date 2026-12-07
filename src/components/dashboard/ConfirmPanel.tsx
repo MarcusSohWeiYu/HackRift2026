@@ -2,8 +2,7 @@ import { ArrowDownUp, ArrowLeftRight, Check, CircleAlert, Mic, Pointer, RotateCc
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import type { DashState } from "@/lib/state";
-import type { Lang } from "@/lib/types";
+import type { SessionState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EmptyState, Panel, Skeleton, StateSwap } from "./Panel";
 
@@ -11,7 +10,6 @@ const BIG_BUTTON = "h-14 gap-2 px-6 text-xl focus-visible:ring-foreground/40 [&_
 
 export function ConfirmPanel({
   state,
-  lang,
   canCapture,
   onYes,
   onNo,
@@ -19,8 +17,7 @@ export function ConfirmPanel({
   onCapture,
   className,
 }: {
-  state: DashState;
-  lang: Lang;
+  state: SessionState;
   canCapture: boolean;
   onYes: () => void;
   onNo: () => void;
@@ -28,10 +25,10 @@ export function ConfirmPanel({
   onCapture: () => void;
   className?: string;
 }) {
-  const { phase, result, index, verdict } = state;
-  const total = Math.min(3, result?.candidates.length ?? 0);
-  const c = result?.candidates[index];
-  const showCandidate = c && (phase === "confirming" || phase === "speaking");
+  const { phase, result, index, verdict, language: lang } = state;
+  const total = Math.min(3, result?.candidates?.length ?? 0);
+  const c = result?.candidates?.[index];
+  const showCandidate = c && !state.exhausted && (phase === "confirming" || phase === "speaking");
 
   return (
     <Panel

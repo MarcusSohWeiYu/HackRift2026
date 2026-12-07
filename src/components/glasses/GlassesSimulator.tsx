@@ -8,14 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Kbd } from "@/components/ui/kbd";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { config } from "@/config";
-import { openGlassesLink, type GlassesLink } from "@/lib/glasses/link";
+import { createImuGestureDetector } from "@/lib/gesture";
 import { drawCover, drawMarker, encodeJpeg } from "@/lib/glasses/sim/frame";
-import { GESTURE_MS, gestureAngle, gestureRate, idleNoise } from "@/lib/glasses/sim/imuSynth";
+import { GESTURE_MS, gestureAngle, gestureRate, idleNoise, motionFrom } from "@/lib/glasses/sim/imuSynth";
 import { SCENARIOS, type Scenario } from "@/lib/glasses/sim/presets";
 import { drawScene, nearestItem, SCENE_H, SCENE_W, SCENES, type Point, type SceneId } from "@/lib/glasses/sim/scenes";
-import type { AppCommand, Gesture, GlassesInfo, GlassesSignal, ImuSample } from "@/lib/types";
+import type { ConfirmBody, FrameUpload, Gesture, GlassesInfo, ImuSample, SessionState, StreamEvents } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { EarpieceStatus, type AppStatus } from "./EarpieceStatus";
+import { EarpieceStatus, type ServerLink } from "./EarpieceStatus";
 import { useMicRecorder } from "./useMicRecorder";
 import { VoicePanel, type SpeechStyle } from "./VoicePanel";
 
@@ -23,8 +23,15 @@ type Source = SceneId | "webcam";
 type CamState = "off" | "starting" | "live" | "denied" | "unavailable";
 
 const DEVICE: GlassesInfo = { id: "sim-1", name: "Voca glasses simulator", simulated: true };
-const CONNECTED_MS = 4000;
 const PREVIEW_QUALITY = 0.6;
+/** FrameUpload.motion averages the gyro over this window. */
+const MOTION_WINDOW_MS = 200;
+/** How long the detected gesture stays on screen. */
+const DETECTED_MS = 2500;
+const RECONNECT_MS = 2000;
+
+const post = (path: string, body: FrameUpload | ConfirmBody) =>
+  fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 /** Head-motion preview: % of the viewport the scene shifts per degree of head rotation. */
 const SHIFT_PCT_PER_DEG = 0.3;
 const SOURCE_ITEMS = [...SCENES.map((s) => ({ value: s.id as Source, label: s.label })), { value: "webcam" as Source, label: "Laptop webcam" }];
@@ -44,15 +51,18 @@ export function GlassesSimulator() {
   const [scenario, setScenario] = useState<Scenario | null>(first);
   const [style, setStyle] = useState<SpeechStyle>("fluent");
   const [speech, setSpeech] = useState(first.speech);
-  const [status, setStatus] = useState<AppStatus | null>(null);
-  const [lastCmdAt, setLastCmdAt] = useState(0);
-  const [now, setNow] = useState(0);
+  const [session, setSession] = useState<SessionState | null>(null);
+  const [link, setLink] = useState<ServerLink>("connecting");
   const [gesture, setGesture] = useState<Gesture | null>(null);
+  const [detected, setDetected] = useState<{ kind: Gesture; sent: "ok" | "failed" | "sending" } | null>(null);
   const [flash, setFlash] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
   const mic = useMicRecorder();
 
-  const linkRef = useRef<GlassesLink | null>(null);
+  const detector = useRef(createImuGestureDetector(config.imu));
+  const recentImu = useRef<ImuSample[]>([]);
+  const previewBusy = useRef(false);
+  const detectedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sourceCanvas = useRef<HTMLCanvasElement | null>(null);
   const drawnScene = useRef<Source | null>(null);
   const displayRef = useRef<HTMLCanvasElement>(null);
@@ -61,10 +71,9 @@ export function GlassesSimulator() {
   const streamRef = useRef<MediaStream | null>(null);
   const gestureRef = useRef<{ kind: Gesture; start: number } | null>(null);
 
-  const connected = lastCmdAt > 0 && now - lastCmdAt < CONNECTED_MS;
+  const connected = link === "open";
   const marker = pointing ? point : null;
-  const send = (msg: GlassesSignal) => linkRef.current?.send(msg);
-  const hello = () => send({ type: "hello", device: DEVICE, t: Date.now() });
+  const armKey = session?.phase === "confirming" && !session.exhausted ? `${session.run}:${session.index}` : null;
 
   // ─── Camera ────────────────────────────────────────────────────────────────
 
@@ -150,26 +159,31 @@ export function GlassesSimulator() {
   const capture = (tap: boolean) => {
     const src = sourceCanvas.current;
     if (!src) return;
-    if (tap) send({ type: "tap", t: Date.now() });
     const rec = mic.recording;
     const text = speech.trim();
-    const frame = encodeJpeg(src, config.frameMaxPx, config.frameQuality, marker);
-    send({
-      type: "capture",
-      t: Date.now(),
-      frame,
+    const image = encodeJpeg(src, config.frameMaxPx, config.frameQuality, marker);
+    const body: FrameUpload = {
+      kind: "capture",
+      image,
       pointing: !!marker,
       ...(marker && { point: marker }),
+      motion: motionFrom(recentImu.current, config.imu),
       ...(rec ? { audio: rec.audio, audioMime: rec.mime } : text ? { speechText: text } : {}),
-    });
+      device: DEVICE,
+    };
     const what = rec ? "recording" : text ? `"${text}"` : "no speech";
-    const kb = Math.round((frame.length * 3) / 4 / 1024);
-    setLastSent(`${tap ? "Tap + capture" : "Capture (app request)"} at ${new Date().toLocaleTimeString()} · ${kb} KB frame · ${what}`);
+    const kb = Math.round((image.length * 3) / 4 / 1024);
+    const label = `${tap ? "Tap + capture" : "Capture (server request)"} at ${new Date().toLocaleTimeString()} · ${kb} KB frame · ${what}`;
+    setLastSent(`${label} · sending…`);
+    post("/api/frame", body).then(
+      (r) => setLastSent(r.ok ? label : `${label} · server answered ${r.status}`),
+      () => setLastSent(`${label} · not sent, server unreachable`),
+    );
     setFlash(true);
     setTimeout(() => setFlash(false), 180);
   };
 
-  // ─── Head gestures + IMU stream ────────────────────────────────────────────
+  // ─── Head gestures: synthetic gyro → local detector → /api/confirm ─────────
 
   const playGesture = (kind: Gesture) => {
     if (gestureRef.current) return;
@@ -181,12 +195,31 @@ export function GlassesSimulator() {
     }, GESTURE_MS[kind]);
   };
 
+  const onDetected = useEffectEvent((kind: Gesture) => {
+    setDetected({ kind, sent: "sending" });
+    clearTimeout(detectedTimer.current);
+    const done = (sent: "ok" | "failed") => {
+      setDetected({ kind, sent });
+      detectedTimer.current = setTimeout(() => setDetected(null), DETECTED_MS);
+    };
+    post("/api/confirm", { gesture: kind, source: "glasses" }).then(
+      (r) => done(r.ok ? "ok" : "failed"),
+      () => done("failed"),
+    );
+  });
+
+  // Re-arm for every new candidate; motion is ignored for candidateDebounceMs after it appears.
+  useEffect(() => {
+    if (armKey) detector.current.arm(Date.now());
+    else detector.current.disarm();
+  }, [armKey]);
+
   useEffect(() => {
     const step = 1000 / config.imu.sampleHz;
     let next = Date.now();
     const id = setInterval(() => {
       const t = Date.now();
-      if (t - next > 2000) next = t - config.imu.batchMs; // tab was throttled: don't flood the app
+      if (t - next > 2000) next = t - config.imu.batchMs; // tab was throttled: skip the gap
       const samples: ImuSample[] = [];
       for (; next <= t; next += step) {
         const g = gestureRef.current;
@@ -200,16 +233,29 @@ export function GlassesSimulator() {
         const round = (x: number) => Math.round(x * 10) / 10;
         samples.push({ t: Math.round(next), pitch: round(r.pitch), yaw: round(r.yaw), roll: round(r.roll) });
       }
-      if (samples.length) linkRef.current?.send({ type: "imu", samples });
+      recentImu.current = [...recentImu.current, ...samples].filter((s) => s.t > t - MOTION_WINDOW_MS);
+      const g = detector.current.push(samples, t);
+      if (g) onDetected(g);
     }, config.imu.batchMs);
     return () => clearInterval(id);
   }, []);
 
-  // ─── Preview stream ────────────────────────────────────────────────────────
+  // ─── Preview stream: one POST in flight at most ────────────────────────────
 
   const sendPreview = useEffectEvent(() => {
     const src = sourceCanvas.current;
-    if (src) send({ type: "preview", frame: encodeJpeg(src, config.previewMaxPx, PREVIEW_QUALITY, marker), t: Date.now() });
+    if (!src || previewBusy.current) return;
+    previewBusy.current = true;
+    post("/api/frame", {
+      kind: "preview",
+      image: encodeJpeg(src, config.previewMaxPx, PREVIEW_QUALITY, marker),
+      pointing: !!marker,
+      ...(marker && { point: marker }),
+      motion: motionFrom(recentImu.current, config.imu),
+      device: DEVICE,
+    })
+      .catch(() => {}) // the SSE link shows whether the server is up
+      .finally(() => (previewBusy.current = false));
   });
 
   useEffect(() => {
@@ -217,35 +263,30 @@ export function GlassesSimulator() {
     return () => clearInterval(id);
   }, []);
 
-  // ─── Link to the app ───────────────────────────────────────────────────────
+  // ─── Downlink: Server-Sent Events ──────────────────────────────────────────
 
-  const onCommand = useEffectEvent((cmd: AppCommand) => {
-    const t = Date.now();
-    setLastCmdAt(t);
-    setNow(t);
-    if (cmd.type === "ping") hello();
-    else if (cmd.type === "capture-request") capture(false);
-    else if (cmd.type === "status") setStatus({ state: cmd.state, text: cmd.text, t: cmd.t });
+  const onCommand = useEffectEvent((cmd: StreamEvents["command"]) => {
+    if (cmd.type === "capture-request") capture(false);
   });
 
   useEffect(() => {
-    const link = openGlassesLink();
-    linkRef.current = link;
-    const off = link.onCommand((cmd) => onCommand(cmd));
-    link.send({ type: "hello", device: DEVICE, t: Date.now() });
-    const bye = () => link.send({ type: "bye", t: Date.now() });
-    const back = (e: PageTransitionEvent) => e.persisted && link.send({ type: "hello", device: DEVICE, t: Date.now() });
-    window.addEventListener("pagehide", bye);
-    window.addEventListener("pageshow", back);
-    const tick = setInterval(() => setNow(Date.now()), 1000);
+    let es: EventSource | null = null;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const connect = () => {
+      es = new EventSource("/api/stream?role=glasses");
+      es.onopen = () => setLink("open");
+      es.onerror = () => {
+        setLink("reconnecting");
+        // The browser retries by itself unless the server answered with an error status.
+        if (es?.readyState === EventSource.CLOSED) retry = setTimeout(connect, RECONNECT_MS);
+      };
+      es.addEventListener("state", (e) => setSession(JSON.parse(e.data) as SessionState));
+      es.addEventListener("command", (e) => onCommand(JSON.parse(e.data) as StreamEvents["command"]));
+    };
+    connect();
     return () => {
-      bye();
-      off();
-      link.close();
-      linkRef.current = null;
-      window.removeEventListener("pagehide", bye);
-      window.removeEventListener("pageshow", back);
-      clearInterval(tick);
+      clearTimeout(retry);
+      es?.close();
     };
   }, []);
 
@@ -303,18 +344,18 @@ export function GlassesSimulator() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Glasses simulator</h1>
           <p className="text-sm text-muted-foreground">
-            Acts as the Voca glasses. Signals go to the dashboard open in another tab of this browser.
+            Acts as the Voca glasses. Sends frames, speech and nod/shake answers to the local Voca server.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={connected ? "secondary" : "outline"} className="h-7 gap-1.5 px-2.5 text-sm">
+          <Badge variant={connected ? "secondary" : "outline"} className="h-7 gap-1.5 px-2.5 text-sm" aria-live="polite">
             <span
               className={cn(
                 "size-2 rounded-full transition-colors duration-200",
-                connected ? "bg-emerald-500" : "bg-muted-foreground/50",
+                connected ? "bg-emerald-500" : link === "reconnecting" ? "bg-amber-500" : "bg-muted-foreground/50",
               )}
             />
-            {connected ? "Dashboard connected" : "Dashboard not connected"}
+            {connected ? "Server connected" : link === "reconnecting" ? "Reconnecting…" : "Connecting…"}
           </Badge>
           <a href="/" target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
             Open dashboard
@@ -325,7 +366,7 @@ export function GlassesSimulator() {
 
       <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-3">
-          <EarpieceStatus status={status} connected={connected} />
+          <EarpieceStatus state={session} link={link} />
 
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-900">
             <div ref={motionRef} className="size-full will-change-transform">
@@ -452,20 +493,38 @@ export function GlassesSimulator() {
             <CardHeader>
               <CardTitle>Head</CardTitle>
               <CardDescription>
-                Gyro streams at {config.imu.sampleHz} Hz. A gesture adds a nod or shake to it.
+                Plays a nod or shake on the {config.imu.sampleHz} Hz gyro. The glasses detect it and send the answer.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2">
-              <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("nod")}>
-                <MoveVertical />
-                {gesture === "nod" ? "Nodding…" : "Nod"}
-                <Kbd>N</Kbd>
-              </Button>
-              <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("shake")}>
-                <MoveHorizontal />
-                {gesture === "shake" ? "Shaking…" : "Shake"}
-                <Kbd>S</Kbd>
-              </Button>
+            <CardContent className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("nod")}>
+                  <MoveVertical />
+                  {gesture === "nod" ? "Nodding…" : "Nod"}
+                  <Kbd>N</Kbd>
+                </Button>
+                <Button variant="outline" size="lg" disabled={!!gesture} onClick={() => playGesture("shake")}>
+                  <MoveHorizontal />
+                  {gesture === "shake" ? "Shaking…" : "Shake"}
+                  <Kbd>S</Kbd>
+                </Button>
+              </div>
+              <p className="min-h-5 text-xs text-muted-foreground" aria-live="polite">
+                {detected ? (
+                  <>
+                    Detected <span className="font-medium text-foreground">{detected.kind}</span>
+                    {detected.sent === "sending"
+                      ? ", sending…"
+                      : detected.sent === "ok"
+                        ? `, sent as ${detected.kind === "nod" ? "yes" : "no"}.`
+                        : ", but the server didn't accept it."}
+                  </>
+                ) : armKey ? (
+                  "Listening for a nod or shake."
+                ) : (
+                  "Answers only count while a sentence is waiting."
+                )}
+              </p>
             </CardContent>
           </Card>
         </div>

@@ -1,7 +1,6 @@
 import { Ear, Keyboard, MicOff, Mic } from "lucide-react";
 import { useWaveform } from "@/hooks/useWaveform";
-import type { Capture } from "@/lib/state";
-import type { InterpretResult, PipelineState } from "@/lib/types";
+import type { CaptureView, InterpretResult, PipelineState } from "@/lib/types";
 import { EmptyState, Label, Panel, Skeleton, StateSwap } from "./Panel";
 
 function Waveform({ audio }: { audio: string }) {
@@ -27,8 +26,8 @@ export function HeardPanel({
   className,
 }: {
   phase: PipelineState;
-  capture: Capture | null;
-  result: InterpretResult | null;
+  capture: CaptureView | null;
+  result: Partial<InterpretResult> | null;
   className?: string;
 }) {
   const heardNothing = capture && !capture.audio && !capture.speechText?.trim();
@@ -46,7 +45,7 @@ export function HeardPanel({
           <p>Point at something, press Space or tap the glasses, then say what you can.</p>
         </EmptyState>
       ) : (
-        <StateSwap key={capture.t} className="justify-center gap-5">
+        <StateSwap key={capture.run} className="justify-center gap-5">
           {capture.audio ? (
             <Waveform audio={capture.audio} />
           ) : capture.speechText?.trim() ? (
@@ -67,10 +66,12 @@ export function HeardPanel({
           {!heardNothing && (
             <div className="flex flex-col gap-1">
               <Label icon={<Ear />}>Rough transcript</Label>
-              {phase === "analysing" ? (
-                <Skeleton className="h-9 w-2/3" />
-              ) : result?.transcript_guess ? (
-                <p className="line-clamp-2 text-[2rem] leading-tight font-semibold">{result.transcript_guess}</p>
+              {result?.transcript_guess ? (
+                <p className="line-clamp-2 animate-in text-[2rem] leading-tight font-semibold fade-in-0 duration-200 ease-out motion-reduce:animate-none">
+                  {result.transcript_guess}
+                </p>
+              ) : phase === "analysing" ? (
+                <Skeleton className="h-10 w-2/3" />
               ) : (
                 <p className="text-[1.75rem] leading-tight text-muted-foreground">—</p>
               )}

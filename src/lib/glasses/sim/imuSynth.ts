@@ -2,7 +2,7 @@
 // (imuSynth.check.ts runs this file directly under node --experimental-strip-types).
 // Sign conventions follow ImuSample in src/lib/types.ts:
 // pitch > 0 nose down, yaw > 0 turning right, roll > 0 right ear to right shoulder.
-import type { Gesture } from "../../types";
+import type { Gesture, Motion } from "../../types";
 
 export type Rates = { pitch: number; yaw: number; roll: number };
 
@@ -45,4 +45,25 @@ export function idleNoise(t: number, rand: () => number = Math.random): Rates {
     yaw: 1.5 * S(t / 910 + 1) + j(),
     roll: 1.0 * S(t / 1300 + 2) + j(),
   };
+}
+
+/**
+ * Head-motion summary for FrameUpload.motion: mean rates (deg/s) over `samples` (the last ~200 ms).
+ * dx = yaw, dy = pitch × pitchSign (> 0 head down); direction from the dominant axis.
+ */
+export function motionFrom(
+  samples: { pitch: number; yaw: number }[],
+  imu: { stillDps: number; pitchSign: number },
+): Motion {
+  const n = samples.length || 1;
+  const dx = samples.reduce((a, s) => a + s.yaw, 0) / n;
+  const dy = (samples.reduce((a, s) => a + s.pitch, 0) / n) * imu.pitchSign;
+  const r = (x: number) => Math.round(x * 10) / 10;
+  const direction: Motion["direction"] =
+    Math.max(Math.abs(dx), Math.abs(dy)) < imu.stillDps
+      ? "still"
+      : Math.abs(dx) >= Math.abs(dy)
+        ? dx > 0 ? "right" : "left"
+        : dy > 0 ? "down" : "up";
+  return { dx: r(dx), dy: r(dy), direction };
 }
