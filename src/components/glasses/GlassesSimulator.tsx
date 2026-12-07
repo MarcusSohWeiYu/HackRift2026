@@ -25,7 +25,12 @@ import { VoicePanel, type SpeechStyle } from "./VoicePanel";
 type Source = SceneId | "webcam";
 type CamState = "off" | "starting" | "live" | "denied" | "unavailable" | "insecure";
 
-const DEVICE: GlassesInfo = { id: "sim-1", name: "Voca glasses simulator", simulated: true };
+/** Who this page is to the dashboard. The phone simulates the glasses; a laptop webcam is a real camera. */
+const DEVICES = {
+  bench: { id: "bench", name: "Test bench", simulated: true },
+  phone: { id: "phone", name: "Phone", simulated: true },
+  webcam: { id: "webcam", name: "Laptop webcam", simulated: false },
+} satisfies Record<string, GlassesInfo>;
 const PREVIEW_QUALITY = 0.6;
 /** FrameUpload.motion averages the gyro over this window. */
 const MOTION_WINDOW_MS = 200;
@@ -52,7 +57,8 @@ const isEditable = (el: EventTarget | null) =>
     ["INPUT", "TEXTAREA", "SELECT", "AUDIO"].includes(el.tagName) ||
     !!el.closest("[role=listbox],[role=combobox],[role=option]"));
 
-export function GlassesSimulator() {
+/** `bench`: the desktop test bench (drawn scenes, typed speech, Nod/Shake). Otherwise the camera-only lens view. */
+export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   const first = SCENARIOS[0];
   const [source, setSource] = useState<Source>(first.scene);
   const [cam, setCam] = useState<CamState>("off");
@@ -70,6 +76,7 @@ export function GlassesSimulator() {
   // Off by default: the dashboard speaks. Turn on to test the phone or simulator alone.
   const [speakHere, setSpeakHere] = useState(false);
   const [lens, setLens] = useState(false);
+  const device = useRef<GlassesInfo>(DEVICES.bench);
   const [lensTapped, setLensTapped] = useState(false);
   const mic = useMicRecorder();
   const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
@@ -139,10 +146,11 @@ export function GlassesSimulator() {
     }
   };
 
-  // On a phone the simulator is the glasses: only the camera behind a glasses frame (`?lens` forces it).
+  // /glasses: only the camera behind a glasses frame. A phone is the glasses simulator; a laptop sends its webcam.
   // Speech and answers come from the dashboard, so the phone sends none of its own.
   const cameraOnPhone = useEffectEvent(() => {
-    if (!matchMedia("(pointer: coarse)").matches && !new URLSearchParams(location.search).has("lens")) return;
+    if (bench) return;
+    device.current = matchMedia("(pointer: coarse)").matches ? DEVICES.phone : DEVICES.webcam;
     setLens(true);
     setSpeech("");
     selectSource("webcam");
@@ -231,7 +239,7 @@ export function GlassesSimulator() {
       ...(marker && { point: marker }),
       motion: motionFrom(recentImu.current, config.imu),
       ...(rec ? { audio: rec.audio, audioMime: rec.mime } : text ? { speechText: text } : {}),
-      device: DEVICE,
+      device: device.current,
     };
     const what = rec ? "recording" : text ? `"${text}"` : "no speech";
     const kb = Math.round((image.length * 3) / 4 / 1024);
@@ -317,7 +325,7 @@ export function GlassesSimulator() {
       pointing: pointingNow,
       ...(marker && { point: marker }),
       motion: motionFrom(recentImu.current, config.imu),
-      device: DEVICE,
+      device: device.current,
     })
       .catch(() => {}) // the SSE link shows whether the server is up
       .finally(() => (previewBusy.current = false));
@@ -467,7 +475,7 @@ export function GlassesSimulator() {
       {video}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">Glasses simulator</h1>
+          <h1 className="text-xl font-semibold tracking-tight">Test bench</h1>
           <p className="text-sm text-muted-foreground">
             Acts as the Voca glasses. Sends frames, speech and nod/shake answers to the local Voca server.
           </p>

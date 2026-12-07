@@ -59,13 +59,19 @@ export function LivePanel({
       {!connected ? (
         <EmptyState icon={<Glasses />} title="No glasses connected">
           <p>
-            Open the glasses simulator here, or on a phone to use its camera (run <code>npm run phone</code> for the link).
-            Without glasses, hold Space to speak into this computer&apos;s mic.
+            Open <code>/glasses</code> on a phone (the glasses simulator, link from <code>npm run phone</code>) or here to
+            use this laptop&apos;s webcam. No camera? Use the test bench, or hold Space to speak into this computer&apos;s mic.
           </p>
-          <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-11 px-4 text-lg")}>
-            <ExternalLink data-icon="inline-start" />
-            Open glasses simulator
-          </a>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-lg")}>
+              <ExternalLink data-icon="inline-start" />
+              Use webcam
+            </a>
+            <a href="/glasses/test" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-lg")}>
+              <ExternalLink data-icon="inline-start" />
+              Test bench
+            </a>
+          </div>
         </EmptyState>
       ) : (
         <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-neutral-900">
