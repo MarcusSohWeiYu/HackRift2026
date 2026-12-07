@@ -51,7 +51,7 @@ export function HeardPanel({
         <EmptyState icon={<Ear />} title="Nothing heard yet">
           <p>
             {source === "glasses"
-              ? "Point at something, press Space or tap the glasses, then say what you can."
+              ? "Point at something with the glasses, then hold Space and say what you can."
               : "No glasses? Hold Space and speak into this computer's mic."}
           </p>
         </EmptyState>

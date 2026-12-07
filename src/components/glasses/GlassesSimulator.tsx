@@ -61,6 +61,8 @@ export function GlassesSimulator() {
   const [lastSent, setLastSent] = useState<string | null>(null);
   // Off by default: the dashboard speaks. Turn on to test the phone or simulator alone.
   const [speakHere, setSpeakHere] = useState(false);
+  const [lens, setLens] = useState(false);
+  const [lensTapped, setLensTapped] = useState(false);
   const mic = useMicRecorder();
   const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
 
@@ -125,9 +127,13 @@ export function GlassesSimulator() {
     }
   };
 
-  // On a phone the simulator is the glasses: use its camera straight away.
+  // On a phone the simulator is the glasses: only the camera behind a glasses frame (`?lens` forces it).
+  // Speech and answers come from the dashboard, so the phone sends none of its own.
   const cameraOnPhone = useEffectEvent(() => {
-    if (matchMedia("(pointer: coarse)").matches) selectSource("webcam");
+    if (!matchMedia("(pointer: coarse)").matches && !new URLSearchParams(location.search).has("lens")) return;
+    setLens(true);
+    setSpeech("");
+    selectSource("webcam");
   });
   useEffect(() => {
     const id = setTimeout(cameraOnPhone, 0); // after hydration, so server and client render the same first frame
@@ -369,8 +375,55 @@ export function GlassesSimulator() {
 
   const target = marker && source !== "webcam" ? nearestItem(source, marker) : null;
 
+  // Kept outside both layouts so switching to the lens view doesn't swap the element the stream plays in.
+  const video = <video ref={videoRef} muted playsInline className="pointer-events-none absolute size-px opacity-0" />;
+
+  if (lens)
+    return (
+      <div
+        className="fixed inset-0 overflow-hidden bg-black select-none"
+        onClick={() => {
+          setLensTapped(true);
+          // iPhone Safari has no page fullscreen; Add to Home Screen opens it without the browser bars.
+          document.documentElement.requestFullscreen?.().catch(() => {});
+          navigator.wakeLock?.request("screen").catch(() => {});
+        }}
+      >
+        {video}
+        <canvas
+          ref={displayRef}
+          width={SCENE_W}
+          height={SCENE_H}
+          aria-label="Glasses camera view"
+          className="block size-full object-cover"
+        />
+        <GlassesFrame />
+        <div
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-white transition-opacity duration-150",
+            flash ? "opacity-40" : "opacity-0",
+          )}
+        />
+        {cam !== "live" && <CameraOverlay cam={cam} onRetry={() => void startWebcam()} />}
+        <p
+          className="absolute inset-x-0 top-3 flex items-center justify-center gap-1.5 text-xs text-white/60"
+          aria-live="polite"
+        >
+          <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald-400" : "bg-amber-400")} />
+          {connected ? "Voca glasses" : "Connecting to Voca…"}
+        </p>
+        {!lensTapped && cam === "live" && (
+          <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
+            Tap for full screen. Hold the phone sideways at eye level.
+          </p>
+        )}
+      </div>
+    );
+
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-4 selection:bg-primary/15 lg:p-6">
+      {video}
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Glasses simulator</h1>
@@ -442,7 +495,6 @@ export function GlassesSimulator() {
             />
             {source === "webcam" && cam !== "live" && <CameraOverlay cam={cam} onRetry={() => void startWebcam()} />}
           </div>
-          <video ref={videoRef} muted playsInline className="pointer-events-none absolute size-px opacity-0" />
 
           <div className="flex flex-wrap items-center gap-2">
             <Select
@@ -617,5 +669,37 @@ function CameraOverlay({ cam, onRetry }: { cam: CamState; onRetry: () => void })
         </Button>
       )}
     </div>
+  );
+}
+
+const LENS_L = "M130 240 Q440 205 760 240 Q790 470 690 640 Q440 760 220 650 Q100 470 130 240 Z";
+const LENS_R = "M1470 240 Q1160 205 840 240 Q810 470 910 640 Q1160 760 1380 650 Q1500 470 1470 240 Z";
+
+/** Mock-up only: darkens everything outside two lenses, like looking through the glasses. */
+function GlassesFrame() {
+  // The dark rect reaches far past the viewBox so "meet" scaling leaves no gaps in any orientation.
+  const outside = { x: -4000, y: -4000, width: 9600, height: 8900 };
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1600 900"
+      preserveAspectRatio="xMidYMid meet"
+      className="pointer-events-none absolute inset-0 size-full"
+    >
+      <defs>
+        <mask id="voca-lenses" maskUnits="userSpaceOnUse" {...outside}>
+          <rect {...outside} fill="white" />
+          <path d={LENS_L} fill="black" />
+          <path d={LENS_R} fill="black" />
+        </mask>
+      </defs>
+      <rect {...outside} fill="black" fillOpacity={0.9} mask="url(#voca-lenses)" />
+      <g fill="none" stroke="#1f1f1f" strokeWidth={30} strokeLinejoin="round" strokeLinecap="round">
+        <path d={LENS_L} />
+        <path d={LENS_R} />
+        <path d="M760 285 Q800 250 840 285" />
+        <path d="M130 250 L-60 225 M1470 250 L1660 225" />
+      </g>
+    </svg>
   );
 }

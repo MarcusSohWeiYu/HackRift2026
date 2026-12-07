@@ -22,11 +22,12 @@ Every part works without the others, so each can be tested alone.
 
 - **Dashboard alone (no glasses):** hold **Space** (or click **Speak**) and talk into this computer's mic. Release to send. Answer with **Y/N**.
 - **Glasses simulator alone (no dashboard):** turn on **Play the voice on this device**. Even with no screen playing the voice, the server leaves "speaking" after 12 s.
-- **Phone as the glasses:** the phone's rear camera streams live, and you point at a menu item with your finger. The AI finds the finger in the picture; tapping the view marks a spot instead. Phones only allow the camera over https, so:
+- **Phone as the glasses (mock-up):** on a phone, `/glasses` shows only the rear camera behind a glasses frame. It has no buttons. Everything else happens on the dashboard: hold **Space** and speak into the laptop mic, and the phone sends its frame with that speech. Answer with **Y/N**. Point at a menu item with your finger, and the AI finds the finger in the picture. Phones only allow the camera over https, so:
   1. Install Tailscale on the laptop and the phone, signed in to the same account.
   2. Run `npm start`, then `npm run phone`. It prints `https://<laptop>.<tailnet>.ts.net:8443/`.
-  3. Open that link plus `/glasses` on the phone. Hold the phone sideways.
+  3. Open that link plus `/glasses` on the phone, hold it sideways and tap once for full screen. iPhone Safari has no page full screen, so use Share → **Add to Home Screen** and open it from there.
   4. `npm run phone:off` stops sharing.
+  On a laptop, `/glasses?lens` shows the same view with the webcam.
   Cloudflare quick tunnels don't work here: they hold back Server-Sent Events (D-021).
 - **Server alone:** `curl -X POST localhost:3000/api/frame -H 'content-type: application/json' -d '{"kind":"capture","pointing":false,"speechText":"teh peng"}'`, then watch `curl -N localhost:3000/api/stream`.
 

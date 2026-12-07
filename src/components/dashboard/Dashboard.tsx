@@ -26,19 +26,22 @@ export function Dashboard() {
   const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!s.result?.candidates?.[s.index];
   const ready = s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted);
   const canCapture = glasses && ready;
-  // No glasses: this computer's mic is the ear, so the dashboard works on its own.
-  const canListen = connected && !glasses && ready;
+  // This computer's mic is the ear: alone it sends a capture with no picture; with glasses it
+  // rides along with the capture request (the phone-as-glasses has no mic of its own).
+  const micOk = mic.status !== "denied" && mic.status !== "unavailable";
+  const canListen = connected && ready && (micOk || !glasses);
   const listening = mic.status === "requesting" || mic.status === "recording";
 
   const startCapture = () => canCapture && control({ action: "capture-request" });
   const toggleListen = () => (listening ? mic.stop() : canListen && void mic.start());
-  const onSpeak = () => (canCapture ? startCapture() : toggleListen());
+  const onSpeak = () => (canCapture && !micOk ? startCapture() : toggleListen());
   const yes = () => confirmable && confirm("nod");
   const no = () => confirmable && confirm("shake");
 
-  // A finished recording goes to the server as a capture with no picture and no device.
+  // A finished recording goes with a capture request to the glasses, or alone as a capture with no picture.
   const sendRecording = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
-    sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
+    if (glasses) control({ action: "capture-request", audio: r.audio, audioMime: r.mime });
+    else sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
     mic.clear();
   });
   useEffect(() => {
@@ -60,12 +63,13 @@ export function Dashboard() {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === " ") {
       e.preventDefault();
-      // Glasses: Space asks them to capture. Laptop mic: hold Space to talk, release to send.
+      // Hold Space to talk into this computer's mic, release to send (with the glasses' frame when connected).
+      // Mic blocked: Space just asks the glasses to capture.
       if (e.type === "keyup") {
         if (listening) mic.stop();
       } else if (e.repeat) {
         // held key: keep recording
-      } else if (canCapture) startCapture();
+      } else if (canCapture && !micOk) startCapture();
       else if (canListen) void mic.start();
       return;
     }
@@ -118,7 +122,7 @@ export function Dashboard() {
           trace={trace}
           className="min-h-80 lg:min-h-0"
         />
-        <HeardPanel phase={listening ? "capturing" : s.phase} source={glasses ? "glasses" : "laptop"} capture={capture} result={s.result} />
+        <HeardPanel phase={listening ? "capturing" : s.phase} source={listening || !glasses ? "laptop" : "glasses"} capture={capture} result={s.result} />
         <DecisionPanel state={s} className="lg:order-4" />
         <ConfirmPanel
           state={s}

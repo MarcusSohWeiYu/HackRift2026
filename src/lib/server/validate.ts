@@ -90,7 +90,12 @@ export function validateConfirm(b: unknown): ConfirmBody | string {
 export function validateControl(b: unknown): ControlBody | string {
   if (!isObj(b)) return "Body must be a JSON object";
   switch (b.action) {
-    case "capture-request":
+    case "capture-request": {
+      if (b.audio === undefined || b.audio === "") return { action: b.action };
+      if (!isBase64(b.audio, MAX_AUDIO_CHARS)) return "audio must be a base64 string up to ~2 MB";
+      const mime = audioMimeOf(b.audioMime);
+      return mime ? { action: b.action, audio: b.audio, audioMime: mime } : "audioMime must be an audio/* type";
+    }
     case "retry":
     case "reset":
     case "spoken":

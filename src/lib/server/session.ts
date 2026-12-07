@@ -73,12 +73,21 @@ async function runInterpret(capture: CaptureView) {
   }
 }
 
+// Dashboard-mic speech sent with a capture-request, waiting for the glasses' frame.
+// On globalThis because each API route may get its own copy of this module.
+const g = globalThis as typeof globalThis & { __vocaPendingSpeech?: { audio: string; audioMime: string } | null };
+
 /** Returns the new run, or null when the pipeline is busy (analysing or speaking). */
 export function startCapture(frame: FrameUpload): number | null {
   const before = getState().run;
   const { run } = dispatch({ type: "captured" });
   if (run === before) return null;
-  const { image, pointing, point, audio, audioMime, speechText } = frame;
+  const pending = g.__vocaPendingSpeech;
+  g.__vocaPendingSpeech = null;
+  // The glasses' own speech wins; the dashboard mic fills in when they sent none.
+  const own = frame.audio || frame.speechText;
+  const { image, pointing, point, speechText } = frame;
+  const { audio, audioMime } = own || !pending ? frame : pending;
   const capture: CaptureView = { image, pointing, point, audio, audioMime, speechText, run };
   setCapture(capture);
   void runInterpret(capture); // background: the frame request answers 202 straight away
@@ -125,6 +134,7 @@ export function control(body: ControlBody): boolean {
     case "capture-request": {
       const s = dispatch({ type: "capture-start" });
       if (s.phase !== "capturing") return false;
+      g.__vocaPendingSpeech = body.audio ? { audio: body.audio, audioMime: body.audioMime ?? "" } : null;
       broadcast("command", { type: "capture-request", t: Date.now() });
       return true;
     }
@@ -139,6 +149,7 @@ export function control(body: ControlBody): boolean {
     }
     case "reset":
       setCapture(null);
+      g.__vocaPendingSpeech = null;
       return dispatch({ type: "reset" }) !== before;
     case "spoken":
       return dispatch({ type: "spoken" }) !== before;

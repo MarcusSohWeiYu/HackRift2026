@@ -99,7 +99,9 @@ export type ConfirmBody = { gesture: Gesture; source: "glasses" | "dashboard" };
 
 /** POST /api/control — dashboard actions. */
 export type ControlBody =
-  | { action: "capture-request" } // Spacebar / Speak: server tells the glasses to capture
+  // Spacebar / Speak: server tells the glasses to capture. Optional dashboard-mic audio is used
+  // when the glasses' capture has no speech of its own (phone as the glasses).
+  | { action: "capture-request"; audio?: string; audioMime?: string }
   | { action: "retry" } // re-run the last capture
   | { action: "reset" }
   | { action: "spoken" } // dashboard finished playing the sentence
