@@ -14,7 +14,7 @@ npm run build && npm start   # http://localhost:3000 (use npm run dev while codi
 2. Open the glasses simulator at `http://localhost:3000/glasses` (button "Simulator" on the dashboard).
 3. In the simulator, pick a scenario and press **Tap temple** (Space). Nod (N) or shake (S) to answer.
 
-Without keys the app runs on mock AI answers and the browser voice.
+Without keys the app runs on mock AI answers and stays silent. With `GEMINI_API_KEY`, Gemini also does the voice.
 
 ## Test each part on its own
 

@@ -3,7 +3,7 @@ import { getState } from "@/lib/server/hub";
 import { getAudio } from "@/lib/server/tts";
 
 // GET /api/tts?run=&i= — pre-generated cloud-voice audio. Waits up to ~3 s for audio still
-// being generated; 404 otherwise, so the dashboard falls back to the browser voice.
+// being generated (and retries a failed one); 404 when there is no voice.
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams;
   const run = Number(q.get("run"));

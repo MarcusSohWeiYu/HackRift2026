@@ -122,7 +122,7 @@ export type SessionState = {
   attempts: number;
   verdict: "yes" | "no" | null;
   exhausted: boolean;
-  /** Cloud-voice audio per candidate index, pre-generated (D-019). "none" = browser voice. */
+  /** Cloud-voice audio per candidate index, pre-generated (D-019). "none" = no voice configured. */
   tts: TtsStatus[];
   spoken: { text: string; lang: Lang; audioUrl?: string } | null;
   error: string | null;

@@ -1,14 +1,14 @@
 // Server only. Optional cloud voice (D-019): pre-generated for every candidate as soon as a result
 // arrives, so a nod plays instantly. TTS_PROVIDER picks it; without it (or its key) everything stays
-// "none" and the dashboard speaks with the browser voice. Never logs keys or text.
+// "none" and nothing is spoken (no browser voice, D-027). Never logs keys or text.
 import { GoogleGenAI } from "@google/genai";
 import type { Lang, TtsStatus } from "@/lib/types";
 
 const REQUEST_TIMEOUT_MS = 8000;
-export const AUDIO_WAIT_MS = 3000;
+export const AUDIO_WAIT_MS = 12_000;
 
 type Audio = { data: ArrayBuffer; mime: string };
-type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null> };
+type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null>; text: string };
 
 const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry> };
 // One run's audio at a time; older runs are dropped when a new one starts.
@@ -18,10 +18,30 @@ const keyOf = (run: number, index: number, lang: Lang) => `${run}:${index}:${lan
 
 type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
-  const p = process.env.TTS_PROVIDER;
-  if (p === "gemini" && process.env.GEMINI_API_KEY) return "gemini";
-  if (p === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
-  return null;
+  // Gemini is the voice whenever there's a key (Jeff, 2026-12-08: no browser voice, even when testing).
+  if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
+  return process.env.GEMINI_API_KEY ? "gemini" : null;
+}
+
+export const voiceOn = () => provider() !== null;
+
+function start(key: string, text: string, onChange: () => void) {
+  const p = provider()!;
+  const generate = p === "gemini" ? gemini : elevenlabs;
+  const entry: Entry = { status: "pending", audio: Promise.resolve(null), text };
+  // One retry: a single slow or failed call shouldn't cost the sentence its voice.
+  entry.audio = generate(text)
+    .catch(() => generate(text))
+    .then(
+      (a) => ((entry.status = "ready"), onChange(), a),
+      (e) => {
+        console.error(`tts (${p}):`, e instanceof Error ? e.message : String(e));
+        entry.status = "failed";
+        onChange();
+        return null;
+      },
+    );
+  cache.set(key, entry);
 }
 
 export function audioUrl(run: number, index: number, lang: Lang) {
@@ -84,24 +104,11 @@ function wav(pcm: Buffer, rate: number): ArrayBuffer {
 
 /** Starts generating any missing audio for `texts`, in parallel. `onChange` fires as each one settles. */
 export function pregenerate(run: number, texts: string[], lang: Lang, onChange: () => void) {
-  const p = provider();
-  if (!p) return;
-  const generate = p === "gemini" ? gemini : elevenlabs;
+  if (!provider()) return;
   for (const key of cache.keys()) if (Number(key.split(":")[0]) < run) cache.delete(key);
   texts.forEach((text, i) => {
     const key = keyOf(run, i, lang);
-    if (cache.has(key)) return;
-    const entry: Entry = { status: "pending", audio: Promise.resolve(null) };
-    entry.audio = generate(text).then(
-      (a) => ((entry.status = "ready"), onChange(), a),
-      (e) => {
-        console.error(`tts (${p}):`, e instanceof Error ? e.message : String(e));
-        entry.status = "failed";
-        onChange();
-        return null;
-      },
-    );
-    cache.set(key, entry);
+    if (!cache.has(key)) start(key, text, onChange);
   });
 }
 
@@ -111,8 +118,13 @@ export function ttsStatuses(run: number, lang: Lang, count: number): TtsStatus[]
 
 /** The audio, waiting up to AUDIO_WAIT_MS for one still in flight; null when missing or failed. */
 export async function getAudio(run: number, index: number, lang: Lang): Promise<Audio | null> {
-  const entry = cache.get(keyOf(run, index, lang));
+  const key = keyOf(run, index, lang);
+  let entry = cache.get(key);
   if (!entry) return null;
+  if (entry.status === "failed" && provider()) {
+    start(key, entry.text, () => {}); // asked for again: try once more instead of going silent
+    entry = cache.get(key)!;
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => (timer = setTimeout(resolve, AUDIO_WAIT_MS, null)));
   const audio = await Promise.race([entry.audio, timeout]);

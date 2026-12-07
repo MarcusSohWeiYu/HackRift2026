@@ -3,7 +3,7 @@ import { INTERPRET_FAILED, interpret } from "@/lib/ai/interpret";
 import { getStore } from "@/lib/store/Store";
 import type { CaptureView, ControlBody, FrameUpload, Gesture, InterpretResult, Lang } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
-import { audioUrl, pregenerate, ttsStatuses } from "./tts";
+import { audioUrl, pregenerate, ttsStatuses, voiceOn } from "./tts";
 
 const PARTIAL_MIN_MS = 80;
 /** How long panel ④ shows "No" before the next candidate (SPEC §7). */
@@ -105,8 +105,7 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
     return true;
   }
 
-  const tts = s.tts[s.index];
-  const url = tts === "ready" || tts === "pending" ? audioUrl(s.run, s.index, s.language) : undefined;
+  const url = voiceOn() ? audioUrl(s.run, s.index, s.language) : undefined;
   const next = dispatch({ type: "yes", audioUrl: url });
   if (!next.spoken) return false;
   // Nobody may be playing the voice (no dashboard open, sound blocked): don't stay in "speaking" forever.
