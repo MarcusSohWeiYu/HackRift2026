@@ -50,7 +50,7 @@ async function gemini(text: string): Promise<Audio> {
       model: process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts",
       input: [{ type: "user_input", content: [{ type: "text", text }] }],
       response_format: { type: "audio" },
-      generation_config: { speech_config: [{ voice: process.env.GEMINI_TTS_VOICE || "Kore" }] },
+      generation_config: { speech_config: [{ voice: process.env.GEMINI_TTS_VOICE || "Charon" }] },
     } as Parameters<GoogleGenAI["interactions"]["create"]>[0],
     { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
   );
