@@ -59,6 +59,7 @@ export function Header({
   connected,
   profileName,
   canCapture,
+  listening,
   onSpeak,
 }: {
   phase: PipelineState;
@@ -66,6 +67,8 @@ export function Header({
   connected: boolean;
   profileName: string | null;
   canCapture: boolean;
+  /** The dashboard's own mic is recording (no glasses connected). */
+  listening: boolean;
   onSpeak: () => void;
 }) {
   const focus = "focus-visible:ring-foreground/40";
@@ -82,7 +85,7 @@ export function Header({
               stream !== "open" ? "animate-pulse bg-amber-500 motion-reduce:animate-none" : connected ? "bg-green-600" : "bg-muted-foreground/50",
             )}
           />
-          <span aria-live="polite">{stream === "connecting" ? "Connecting…" : stream === "reconnecting" ? "Reconnecting…" : connected ? "Connected" : "No glasses"}</span>
+          <span aria-live="polite">{stream === "connecting" ? "Connecting…" : stream === "reconnecting" ? "Reconnecting…" : connected ? "Connected" : "No glasses · using this computer's mic"}</span>
         </span>
       </div>
 
@@ -94,10 +97,15 @@ export function Header({
           <span className="2xl:hidden">Simulator</span>
           <span className="hidden 2xl:inline">Open glasses simulator</span>
         </a>
-        <Button onClick={onSpeak} disabled={!canCapture} className={cn("h-10 gap-2 px-4 text-base", focus)}>
+        <Button
+          onClick={onSpeak}
+          disabled={!canCapture}
+          aria-pressed={listening}
+          className={cn("h-10 gap-2 px-4 text-base", listening && "bg-destructive hover:bg-destructive/90", focus)}
+        >
           <Mic data-icon="inline-start" />
-          Speak
-          <Kbd className="bg-primary-foreground/20 text-primary-foreground">Space</Kbd>
+          {listening ? "Listening… click to send" : "Speak"}
+          <Kbd className="bg-primary-foreground/20 text-primary-foreground">{connected ? "Space" : "Hold Space"}</Kbd>
         </Button>
       </div>
     </header>

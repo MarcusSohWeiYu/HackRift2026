@@ -52,14 +52,16 @@ function device(v: unknown): GlassesInfo | null {
 export function validateFrame(b: unknown): FrameUpload | string {
   if (!isObj(b)) return "Body must be a JSON object";
   if (b.kind !== "preview" && b.kind !== "capture") return "kind must be preview or capture";
-  if (!isBase64(b.image, MAX_IMAGE_CHARS)) return "image must be a base64 JPEG string up to ~3 MB";
+  // A capture may come without a picture (dashboard mic, no glasses); a preview is only a picture.
+  if ((b.kind === "preview" || b.image !== undefined) && !isBase64(b.image, MAX_IMAGE_CHARS))
+    return "image must be a base64 JPEG string up to ~3 MB";
   if (typeof b.pointing !== "boolean") return "pointing must be a boolean";
   if (b.point !== undefined && !point(b.point)) return "point must be { x, y } in 0..1";
   if (b.motion !== undefined && !motion(b.motion)) return "motion must be { dx, dy, direction }";
   if (b.device !== undefined && !device(b.device)) return "device must be { id, name, simulated }";
   const frame: FrameUpload = {
     kind: b.kind,
-    image: b.image,
+    image: b.image as string | undefined,
     pointing: b.pointing,
     point: point(b.point) ?? undefined,
     motion: motion(b.motion) ?? undefined,

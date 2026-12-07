@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { config } from "@/config";
 import { cn } from "@/lib/utils";
-import type { useMicRecorder } from "./useMicRecorder";
+import type { useMicRecorder } from "@/hooks/useMicRecorder";
 
 export type SpeechStyle = "fluent" | "fragments";
 

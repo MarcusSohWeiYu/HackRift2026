@@ -44,6 +44,7 @@ npm run dev                  # localhost:3000 (development)            F00
 npm run build && npm start   # use this for the actual demo            F15
 npm run eval                 # eval/cases → eval/results.json          F12
 npm run reset-history        # empty data/history.json before demos    F09
+npm run phone                # https link for a phone via Tailscale (phone:off to stop)
 npm run lint
 ```
 Update this section to match `package.json` once it exists.

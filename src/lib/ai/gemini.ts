@@ -96,11 +96,11 @@ function thinkingConfig(): GenerateContentConfig["thinkingConfig"] {
 
 /** Streams the answer, calling onPartial as fields arrive. Retries once (SPEC §9.8); throws on the second failure. */
 export async function interpretWithGemini(
-  input: { apiKey: string; image: string; audio: string; audioMime: string; context: string },
+  input: { apiKey: string; image?: string; audio: string; audioMime: string; context: string },
   onPartial?: (partial: Partial<InterpretResult>) => void,
 ): Promise<InterpretResult> {
   const ai = new GoogleGenAI({ apiKey: input.apiKey });
-  const parts: Part[] = [{ inlineData: { mimeType: "image/jpeg", data: input.image } }];
+  const parts: Part[] = input.image ? [{ inlineData: { mimeType: "image/jpeg", data: input.image } }] : [];
   // webm/opus goes as-is (D-015).
   if (input.audio) parts.push({ inlineData: { mimeType: input.audioMime, data: input.audio } });
   parts.push({ text: input.context });

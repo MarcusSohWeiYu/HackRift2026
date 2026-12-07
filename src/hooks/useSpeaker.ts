@@ -9,11 +9,11 @@ import type { SessionState } from "@/lib/types";
 type Spoken = NonNullable<SessionState["spoken"]>;
 
 /** Speaks the confirmed sentence once per (run, text) while the server is in "speaking", then reports `spoken`. */
-export function useSpeaker(state: SessionState) {
+export function useSpeaker(state: SessionState, enabled = true) {
   const played = useRef<string | null>(null);
   const [blocked, setBlocked] = useState<{ key: string; spoken: Spoken } | null>(null);
 
-  const sp = state.phase === "speaking" ? state.spoken : null;
+  const sp = enabled && state.phase === "speaking" ? state.spoken : null;
   const key = sp ? `${state.run}:${sp.text}` : null;
 
   async function say(k: string, s: Spoken) {

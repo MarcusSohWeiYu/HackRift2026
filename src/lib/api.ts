@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import type { ConfirmBody, ControlBody, Gesture, Profile } from "@/lib/types";
+import type { ConfirmBody, ControlBody, FrameUpload, Gesture, Profile } from "@/lib/types";
 
 async function json<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => null);
@@ -27,3 +27,6 @@ function post(url: string, body: unknown): void {
 export const control = (body: ControlBody) => post("/api/control", body);
 
 export const confirm = (gesture: Gesture) => post("/api/confirm", { gesture, source: "dashboard" } satisfies ConfirmBody);
+
+/** Dashboard-mic capture (no glasses connected). */
+export const sendFrame = (body: FrameUpload) => post("/api/frame", body);

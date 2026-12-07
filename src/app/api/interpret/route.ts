@@ -18,10 +18,15 @@ function validate(body: unknown): InterpretRequest | string {
     return `speechText must be a string up to ${MAX_SPEECH_CHARS} characters`;
   if (b.outputLanguage !== "en") return "outputLanguage must be en";
   if (b.pointing !== undefined && typeof b.pointing !== "boolean") return "pointing must be a boolean";
+  const p = b.point as { x?: unknown; y?: unknown } | undefined;
+  const inUnit = (v: unknown) => typeof v === "number" && v >= 0 && v <= 1;
+  if (p !== undefined && !(typeof p === "object" && p && inUnit(p.x) && inUnit(p.y))) return "point must be { x, y } in 0..1";
   const localTime = typeof b.localTime === "string" && b.localTime.length <= 64 ? b.localTime : new Date().toISOString();
   return {
     image: b.image as string,
     pointing: b.pointing === true,
+    // With `point` the image has a red marker; pointing without it means "find the finger".
+    ...(p && { point: { x: p.x as number, y: p.y as number } }),
     audio: audio as string,
     audioMime,
     speechText: (b.speechText as string | undefined)?.trim() || undefined,

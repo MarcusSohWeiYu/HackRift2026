@@ -20,9 +20,11 @@ export type InterpretResult = {
 };
 
 export type InterpretRequest = {
-  /** base64 JPEG (no data: prefix), annotated with the pointing marker. */
-  image: string;
+  /** base64 JPEG (no data: prefix), annotated with the pointing marker. Absent for a dashboard-mic capture. */
+  image?: string;
+  /** true with `point`: a red marker is drawn. true without `point`: look for the wearer's finger in the image. */
   pointing: boolean;
+  point?: { x: number; y: number };
   /** base64 audio (no data: prefix). Empty string when there is no recording. */
   audio: string;
   audioMime: string;
@@ -72,11 +74,15 @@ export type GlassesInfo = { id: string; name: string; simulated: boolean };
 // One Node process owns the pipeline state. Glasses POST, everyone listens on
 // GET /api/stream (Server-Sent Events).
 
-/** POST /api/frame — glasses → server. `preview` ~4 fps, `capture` once per tap. */
+/**
+ * POST /api/frame — glasses → server. `preview` ~4 fps, `capture` once per tap.
+ * A capture without `device` comes from the dashboard mic (no glasses) and may have no image.
+ */
 export type FrameUpload = {
   kind: "preview" | "capture";
-  /** base64 JPEG (no data: prefix), long edge ≤ config.frameMaxPx, marker drawn when pointing. */
-  image: string;
+  /** base64 JPEG (no data: prefix), long edge ≤ config.frameMaxPx, marker drawn at `point`. Required for previews. */
+  image?: string;
+  /** true + `point`: tapped/clicked marker. true without `point`: pointing with a finger seen in the image (camera). */
   pointing: boolean;
   point?: { x: number; y: number };
   /** Head motion at the time of the frame, for the dashboard arrow. */

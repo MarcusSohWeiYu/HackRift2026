@@ -58,7 +58,10 @@ export function LivePanel({
     <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} className={className}>
       {!connected ? (
         <EmptyState icon={<Glasses />} title="No glasses connected">
-          <p>Open the glasses simulator on this computer or another device on the same network. It connects by itself.</p>
+          <p>
+            Open the glasses simulator here, or on a phone to use its camera (run <code>npm run phone</code> for the link).
+            Without glasses, hold Space to speak into this computer&apos;s mic.
+          </p>
           <a href="/glasses" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-11 px-4 text-lg")}>
             <ExternalLink data-icon="inline-start" />
             Open glasses simulator

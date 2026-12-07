@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Camera, CameraOff, ExternalLink, Hand, MoveHorizontal, MoveVertical, PointerOff, ScanLine } from "lucide-react";
+import { Camera, CameraOff, ExternalLink, Hand, MoveHorizontal, MoveVertical, PointerOff, ScanLine, Volume2, VolumeOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,11 +16,13 @@ import { drawScene, nearestItem, SCENE_H, SCENE_W, SCENES, type Point, type Scen
 import type { ConfirmBody, FrameUpload, Gesture, GlassesInfo, ImuSample, SessionState, StreamEvents } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { EarpieceStatus, type ServerLink } from "./EarpieceStatus";
-import { useMicRecorder } from "./useMicRecorder";
+import { useMicRecorder } from "@/hooks/useMicRecorder";
+import { EMPTY_SESSION } from "@/hooks/useSession";
+import { useSpeaker } from "@/hooks/useSpeaker";
 import { VoicePanel, type SpeechStyle } from "./VoicePanel";
 
 type Source = SceneId | "webcam";
-type CamState = "off" | "starting" | "live" | "denied" | "unavailable";
+type CamState = "off" | "starting" | "live" | "denied" | "unavailable" | "insecure";
 
 const DEVICE: GlassesInfo = { id: "sim-1", name: "Voca glasses simulator", simulated: true };
 const PREVIEW_QUALITY = 0.6;
@@ -34,7 +36,7 @@ const post = (path: string, body: FrameUpload | ConfirmBody) =>
   fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 /** Head-motion preview: % of the viewport the scene shifts per degree of head rotation. */
 const SHIFT_PCT_PER_DEG = 0.3;
-const SOURCE_ITEMS = [...SCENES.map((s) => ({ value: s.id as Source, label: s.label })), { value: "webcam" as Source, label: "Laptop webcam" }];
+const SOURCE_ITEMS = [...SCENES.map((s) => ({ value: s.id as Source, label: s.label })), { value: "webcam" as Source, label: "Camera (phone or webcam)" }];
 
 const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement &&
@@ -57,7 +59,10 @@ export function GlassesSimulator() {
   const [detected, setDetected] = useState<{ kind: Gesture; sent: "ok" | "failed" | "sending" } | null>(null);
   const [flash, setFlash] = useState(false);
   const [lastSent, setLastSent] = useState<string | null>(null);
+  // Off by default: the dashboard speaks. Turn on to test the phone or simulator alone.
+  const [speakHere, setSpeakHere] = useState(false);
   const mic = useMicRecorder();
+  const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
 
   const detector = useRef(createImuGestureDetector(config.imu));
   const recentImu = useRef<ImuSample[]>([]);
@@ -73,6 +78,9 @@ export function GlassesSimulator() {
 
   const connected = link === "open";
   const marker = pointing ? point : null;
+  /** Camera without a marker: the wearer points with a finger and the AI finds it in the picture. */
+  const finger = pointing && !marker && source === "webcam";
+  const pointingNow = !!marker || finger;
   const armKey = session?.phase === "confirming" && !session.exhausted ? `${session.run}:${session.index}` : null;
 
   // ─── Camera ────────────────────────────────────────────────────────────────
@@ -84,9 +92,14 @@ export function GlassesSimulator() {
   };
 
   const startWebcam = async () => {
+    // Browsers only allow the camera on https or localhost; a phone on http://<laptop-ip> gets none.
+    if (!window.isSecureContext) return setCam("insecure");
     setCam("starting");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        // Rear camera on a phone (it looks where the wearer looks); laptops just use their webcam.
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
       streamRef.current = stream;
       const v = videoRef.current!;
       v.srcObject = stream;
@@ -101,12 +114,25 @@ export function GlassesSimulator() {
   const selectSource = (next: Source) => {
     setSource(next);
     setScenario(null);
-    if (next === "webcam") void startWebcam();
-    else {
+    if (next === "webcam") {
+      // A real camera sees the wearer's finger, so start in finger mode (no marker).
+      setPoint(null);
+      setPointing(true);
+      void startWebcam();
+    } else {
       stopWebcam();
       setCam("off");
     }
   };
+
+  // On a phone the simulator is the glasses: use its camera straight away.
+  const cameraOnPhone = useEffectEvent(() => {
+    if (matchMedia("(pointer: coarse)").matches) selectSource("webcam");
+  });
+  useEffect(() => {
+    const id = setTimeout(cameraOnPhone, 0); // after hydration, so server and client render the same first frame
+    return () => clearTimeout(id);
+  }, []);
 
   /** Draws the current source into the offscreen 1280×720 canvas, then the visible one with the marker. */
   const renderFrame = useEffectEvent(() => {
@@ -165,7 +191,7 @@ export function GlassesSimulator() {
     const body: FrameUpload = {
       kind: "capture",
       image,
-      pointing: !!marker,
+      pointing: pointingNow,
       ...(marker && { point: marker }),
       motion: motionFrom(recentImu.current, config.imu),
       ...(rec ? { audio: rec.audio, audioMime: rec.mime } : text ? { speechText: text } : {}),
@@ -249,7 +275,7 @@ export function GlassesSimulator() {
     post("/api/frame", {
       kind: "preview",
       image: encodeJpeg(src, config.previewMaxPx, PREVIEW_QUALITY, marker),
-      pointing: !!marker,
+      pointing: pointingNow,
       ...(marker && { point: marker }),
       motion: motionFrom(recentImu.current, config.imu),
       device: DEVICE,
@@ -320,6 +346,11 @@ export function GlassesSimulator() {
     setPointing(true);
   };
 
+  const aimWithFinger = () => {
+    setPoint(null);
+    setPointing(true);
+  };
+
   const applyScenario = (s: Scenario) => {
     if (source === "webcam") {
       stopWebcam();
@@ -367,6 +398,17 @@ export function GlassesSimulator() {
       <div className="grid flex-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex min-w-0 flex-col gap-3">
           <EarpieceStatus state={session} link={link} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" aria-pressed={speakHere} onClick={() => setSpeakHere((v) => !v)}>
+              {speakHere ? <Volume2 /> : <VolumeOff />}
+              {speakHere ? "Voice plays on this device" : "Play the voice on this device"}
+            </Button>
+            {speaker.needsSound && (
+              <Button size="sm" onClick={() => speaker.enableSound()}>
+                Enable sound
+              </Button>
+            )}
+          </div>
 
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-neutral-900">
             <div ref={motionRef} className="size-full will-change-transform">
@@ -420,6 +462,12 @@ export function GlassesSimulator() {
                 ))}
               </SelectContent>
             </Select>
+            {source === "webcam" && !finger && (
+              <Button variant="outline" onClick={() => aimWithFinger()}>
+                <Hand />
+                Point with finger
+              </Button>
+            )}
             <Button
               variant="outline"
               aria-pressed={!pointing}
@@ -430,7 +478,13 @@ export function GlassesSimulator() {
               Not pointing
             </Button>
             <p className="min-w-0 text-sm text-muted-foreground tabular-nums">
-              {marker ? (
+              {finger ? (
+                <>
+                  <Hand className="mr-1 inline size-4 align-[-3px]" aria-hidden />
+                  Point at the item with your finger, in view. The AI finds it in the picture. Hold the phone
+                  sideways; tap the view to mark a spot instead.
+                </>
+              ) : marker ? (
                 <>
                   <Hand className="mr-1 inline size-4 align-[-3px]" aria-hidden />
                   Pointing at {target ? <span className="font-medium text-foreground">{target.label}</span> : "a spot"} (
@@ -441,6 +495,11 @@ export function GlassesSimulator() {
               )}
             </p>
           </div>
+          {/* Phone: the capture button sits right under the camera view. */}
+          <Button className="h-14 text-base lg:hidden" onClick={() => capture(true)}>
+            <ScanLine className="size-5" />
+            Tap temple (capture)
+          </Button>
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -479,7 +538,7 @@ export function GlassesSimulator() {
           />
 
           <div className="flex flex-col gap-2">
-            <Button className="h-14 text-base" onClick={() => capture(true)}>
+            <Button className="h-14 text-base max-lg:hidden" onClick={() => capture(true)}>
               <ScanLine className="size-5" />
               Tap temple (capture)
               <Kbd className="ml-1 bg-primary-foreground/15 text-primary-foreground">Space</Kbd>
@@ -542,7 +601,9 @@ function CameraOverlay({ cam, onRetry }: { cam: CamState; onRetry: () => void })
             title: "Camera blocked",
             body: "Click the site settings icon left of the address bar, set Camera to Allow, then retry.",
           }
-        : { title: "No camera available", body: "Connect a webcam or pick a built-in scene." };
+        : cam === "insecure"
+          ? { title: "Camera needs https", body: "Open the https link that `npm run phone` prints on the laptop, plus /glasses." }
+          : { title: "No camera available", body: "Connect a webcam or pick a built-in scene." };
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
       <CameraOff className="size-8 opacity-80" aria-hidden />

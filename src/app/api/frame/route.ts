@@ -7,11 +7,12 @@ import { readBody, validateFrame } from "@/lib/server/validate";
 export async function POST(request: Request) {
   const frame = await readBody(request, validateFrame);
   if (frame instanceof Response) return frame;
-  sawGlasses(frame.device);
+  // Only glasses send `device`; a dashboard-mic capture must not show up as connected glasses.
+  if (frame.device || frame.kind === "preview") sawGlasses(frame.device);
 
   if (frame.kind === "preview") {
     const { image, pointing, point, motion } = frame;
-    setPreview({ image, pointing, point, motion, t: Date.now() });
+    setPreview({ image: image!, pointing, point, motion, t: Date.now() }); // validateFrame requires it for previews
     return new Response(null, { status: 204 });
   }
 

@@ -41,7 +41,7 @@ export async function interpret(
     return { ...result, latencyMs: Date.now() - started };
   }
   try {
-    const context = buildContext({ ...req, profile, history, hasAudio: !!req.audio });
+    const context = buildContext({ ...req, profile, history, hasAudio: !!req.audio, hasImage: !!req.image });
     const result = await interpretWithGemini({ ...req, apiKey, context }, onPartial);
     return { ...result, source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {

@@ -16,6 +16,20 @@ npm run build && npm start   # http://localhost:3000 (use npm run dev while codi
 
 Without keys the app runs on mock AI answers and the browser voice.
 
+## Test each part on its own
+
+Every part works without the others, so each can be tested alone.
+
+- **Dashboard alone (no glasses):** hold **Space** (or click **Speak**) and talk into this computer's mic. Release to send. Answer with **Y/N**.
+- **Glasses simulator alone (no dashboard):** turn on **Play the voice on this device**. Even with no screen playing the voice, the server leaves "speaking" after 12 s.
+- **Phone as the glasses:** the phone's rear camera streams live, and you point at a menu item with your finger. The AI finds the finger in the picture; tapping the view marks a spot instead. Phones only allow the camera over https, so:
+  1. Install Tailscale on the laptop and the phone, signed in to the same account.
+  2. Run `npm start`, then `npm run phone`. It prints `https://<laptop>.<tailnet>.ts.net:8443/`.
+  3. Open that link plus `/glasses` on the phone. Hold the phone sideways.
+  4. `npm run phone:off` stops sharing.
+  Cloudflare quick tunnels don't work here: they hold back Server-Sent Events (D-021).
+- **Server alone:** `curl -X POST localhost:3000/api/frame -H 'content-type: application/json' -d '{"kind":"capture","pointing":false,"speechText":"teh peng"}'`, then watch `curl -N localhost:3000/api/stream`.
+
 ## How the glasses talk to the server
 
 | Direction | Route | What |

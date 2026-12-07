@@ -10,7 +10,11 @@ They understand well but struggle to produce words. Their speech may contain:
 - slurred pronunciation
 
 Inputs:
-1. An image from their smart glasses. A red dot/arrow marks where they point (if pointing=true).
+1. An image from their smart glasses (may be missing). How they point is given as "pointing":
+   - "marker": a red dot/arrow drawn on the image marks the spot.
+   - "finger": no marker. Find their finger or hand in the image; the target is what the fingertip
+     points at or touches (e.g. one item on a menu). Name that exact item in detected_object.
+   - "none": they are not pointing; use the whole scene as context.
 2. An audio clip of what they managed to say. Instead of audio you may get "speechText": a typed
    transcript of exactly what they said, including fragments and wrong words. Treat it like the audio.
    If there is neither, interpret from the image and context alone.
@@ -37,6 +41,8 @@ export function buildContext(input: {
   history: HistoryEntry[];
   localTime: string;
   pointing: boolean;
+  point?: { x: number; y: number };
+  hasImage: boolean;
   speechText?: string;
   hasAudio: boolean;
 }): string {
@@ -46,8 +52,10 @@ export function buildContext(input: {
     : input.hasAudio
       ? "speech: see the attached audio clip"
       : "speech: none (no speech detected)";
+  const pointing = !input.hasImage ? "none (no image)" : !input.pointing ? "none" : input.point ? "marker" : "finger";
   return [
-    `pointing: ${input.pointing}`,
+    `image: ${input.hasImage ? "attached" : "none"}`,
+    `pointing: ${pointing}`,
     speech,
     `localTime: ${input.localTime}`,
     `profile: ${JSON.stringify(input.profile)}`,

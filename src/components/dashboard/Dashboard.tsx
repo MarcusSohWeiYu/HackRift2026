@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useEffectEvent, useState } from "react";
+import { toast } from "sonner";
+import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
 import { useSpeaker } from "@/hooks/useSpeaker";
-import { confirm, control, getProfile } from "@/lib/api";
+import { confirm, control, getProfile, sendFrame } from "@/lib/api";
 import { ConfirmPanel } from "./ConfirmPanel";
 import { DecisionPanel } from "./DecisionPanel";
 import { Header } from "./Header";
@@ -17,15 +19,36 @@ const STILL = { dx: 0, dy: 0, direction: "still" } as const;
 export function Dashboard() {
   const { connected, status, state: s, preview, capture, trace } = useSession();
   const speaker = useSpeaker(s);
+  const mic = useMicRecorder();
   const [profileName, setProfileName] = useState<string | null>(null);
 
   const glasses = connected && s.glasses.connected;
   const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!s.result?.candidates?.[s.index];
-  const canCapture = glasses && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
+  const ready = s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted);
+  const canCapture = glasses && ready;
+  // No glasses: this computer's mic is the ear, so the dashboard works on its own.
+  const canListen = connected && !glasses && ready;
+  const listening = mic.status === "requesting" || mic.status === "recording";
 
   const startCapture = () => canCapture && control({ action: "capture-request" });
+  const toggleListen = () => (listening ? mic.stop() : canListen && void mic.start());
+  const onSpeak = () => (canCapture ? startCapture() : toggleListen());
   const yes = () => confirmable && confirm("nod");
   const no = () => confirmable && confirm("shake");
+
+  // A finished recording goes to the server as a capture with no picture and no device.
+  const sendRecording = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+    sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
+    mic.clear();
+  });
+  useEffect(() => {
+    if (mic.recording) sendRecording(mic.recording);
+  }, [mic.recording]);
+
+  useEffect(() => {
+    if (mic.status === "denied") toast.error("Microphone blocked. Allow it in the browser's site settings.");
+    if (mic.status === "unavailable") toast.error("No microphone available on this computer.");
+  }, [mic.status]);
 
   useEffect(() => {
     getProfile()
@@ -34,12 +57,20 @@ export function Dashboard() {
   }, []);
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === " ") {
+      e.preventDefault();
+      // Glasses: Space asks them to capture. Laptop mic: hold Space to talk, release to send.
+      if (e.type === "keyup") {
+        if (listening) mic.stop();
+      } else if (e.repeat) {
+        // held key: keep recording
+      } else if (canCapture) startCapture();
+      else if (canListen) void mic.start();
+      return;
+    }
+    if (e.repeat || e.type !== "keydown") return;
     switch (e.key) {
-      case " ":
-        e.preventDefault();
-        startCapture();
-        break;
       case "y":
       case "Y":
         yes();
@@ -55,8 +86,13 @@ export function Dashboard() {
     }
   });
   useEffect(() => {
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const h = (e: KeyboardEvent) => onKey(e);
+    window.addEventListener("keydown", h);
+    window.addEventListener("keyup", h);
+    return () => {
+      window.removeEventListener("keydown", h);
+      window.removeEventListener("keyup", h);
+    };
   }, []);
 
   const frozen = !!capture && ["analysing", "confirming", "speaking", "error"].includes(s.phase);
@@ -68,28 +104,29 @@ export function Dashboard() {
         stream={status}
         connected={glasses}
         profileName={profileName}
-        canCapture={canCapture}
-        onSpeak={startCapture}
+        canCapture={canCapture || canListen || listening}
+        listening={listening}
+        onSpeak={onSpeak}
       />
       <main className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,0.9fr)_minmax(0,1.1fr)_auto]">
         <LivePanel
           connected={glasses}
           device={s.glasses.device ?? null}
-          frame={frozen ? capture.image : (preview?.image ?? null)}
+          frame={frozen ? (capture.image ?? null) : (preview?.image ?? null)}
           frozen={frozen}
           motion={preview?.motion ?? STILL}
           trace={trace}
           className="min-h-80 lg:min-h-0"
         />
-        <HeardPanel phase={s.phase} capture={capture} result={s.result} />
+        <HeardPanel phase={listening ? "capturing" : s.phase} source={glasses ? "glasses" : "laptop"} capture={capture} result={s.result} />
         <DecisionPanel state={s} className="lg:order-4" />
         <ConfirmPanel
           state={s}
-          canCapture={canCapture}
+          canCapture={canCapture || canListen}
           onYes={yes}
           onNo={no}
           onRetry={() => control({ action: "retry" })}
-          onCapture={startCapture}
+          onCapture={onSpeak}
           className="lg:order-3"
         />
         <SpokenPanel state={s} needsSound={speaker.needsSound} onEnableSound={speaker.enableSound} className="lg:order-5 lg:col-span-2" />

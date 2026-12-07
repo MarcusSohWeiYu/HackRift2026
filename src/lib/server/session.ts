@@ -8,6 +8,8 @@ import { audioUrl, pregenerate, ttsStatuses } from "./tts";
 const PARTIAL_MIN_MS = 80;
 /** How long panel ④ shows "No" before the next candidate (SPEC §7). */
 const VERDICT_MS = 700;
+/** Longest a sentence may stay in "speaking" when no screen reports `spoken`. */
+const SPEAK_MAX_MS = 12_000;
 
 /** Server local time as ISO 8601 with the UTC offset, e.g. 2026-12-09T15:10:00+08:00 (localhost = the wearer's clock). */
 function localIsoTime(d = new Date()): string {
@@ -52,6 +54,7 @@ async function runInterpret(capture: CaptureView) {
       {
         image: capture.image,
         pointing: capture.pointing,
+        point: capture.point,
         audio: capture.audio ?? "",
         audioMime: capture.audioMime ?? "",
         speechText: capture.speechText,
@@ -97,6 +100,9 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
   const url = tts === "ready" || tts === "pending" ? audioUrl(s.run, s.index, s.language) : undefined;
   const next = dispatch({ type: "yes", audioUrl: url });
   if (!next.spoken) return false;
+  // Nobody may be playing the voice (no dashboard open, sound blocked): don't stay in "speaking" forever.
+  const run = next.run;
+  setTimeout(() => getState().run === run && dispatch({ type: "spoken" }), SPEAK_MAX_MS);
   try {
     await getStore().appendHistory({
       text: next.spoken.text,

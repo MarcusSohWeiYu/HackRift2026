@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "phone": "tailscale serve --bg --https=8443 http://localhost:3000",
+    "phone:off": "tailscale serve --https=8443 off",
     "lint": "eslint",
     "reset-history": "node scripts/reset-history.mjs"
   },
