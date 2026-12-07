@@ -144,3 +144,39 @@ Setup: iPhone on USB, `rvictl` → `rvi0`, `sudo tcpdump` filtered to private↔
 - ❌ Video off the glasses: no WiFi/HTTP/RTSP seen; the app's "Live Video"/"Sync" were not exercised successfully.
 - Recommendation: phone-camera fallback for images; keep the glasses mic + tap-to-confirm.
   Stretch goal, if time allows: PacketLogger capture of "Live Video" to learn the transport.
+
+## 🎯 Video path found (2026-12-08 01:03, capture `live.pcap` + `live-iphone.syslog`)
+User recorded on the glasses, then pressed Sync in the Hyper app, with `rvictl` + `tcpdump` + the iOS log running.
+
+**The glasses run their own WiFi hotspot + HTTP server.**
+- At 01:03:37 the Hyper app calls `NEHotspotConfigurationManager` to add a network
+  **SSID `EchoEye-A4A8`** (WPA2-PSK, 2.4 GHz channel 7). The app supplies the password (not logged).
+- The iPhone joins at 01:03:43 and gets **192.168.96.10**. The glasses are **192.168.96.1**.
+- What makes the glasses turn the hotspot on is probably a BLE command from the app (bytes unknown).
+
+**HTTP API on `http://192.168.96.1:80`** (`Server: EmbeddedHTTP/1.0`, no auth seen, User-Agent `Hyper/3 CFNetwork/...`):
+
+| Request | Response |
+|---|---|
+| `GET /api/glass/file-list` | `{"files":[{"name":"20261208_010223_1920x1080.mp4","size":-1,"url":"/channel0/20261208_010223_1920x1080.mp4","thumbnail":"/channel0/…mp4"}]}` |
+| `GET /channel0/20261208_010223_1920x1080.mp4` | 200, `application/octet-stream`, 82,621,198 bytes (1080p MP4) |
+| `DELETE /channel0/20261208_010223_1920x1080.mp4` | `{ "result": "OK"}`: **the app deletes the clip after syncing** |
+
+- File names follow `YYYYMMDD_HHMMSS_1920x1080.mp4`, under `/channel0/`.
+- Speed: ~82 MB in ~25 s ≈ **3 MB/s**, so a 5 s clip (~7 MB) should take ~2–3 s.
+- A laptop fetcher must **never DELETE**, and must grab a clip **before** the phone app syncs it away.
+
+### Next
+1. Get the `EchoEye-A4A8` password (iPhone Settings → Wi-Fi → ⓘ → Password, if iOS shows it for app-added networks).
+2. Find out how long the hotspot stays up after a sync, and whether it can be turned on without the app.
+3. Mac joins → `curl http://192.168.96.1/api/glass/file-list` → download the newest clip → ffmpeg grabs a frame.
+
+### Camera: remaining routes tried (2026-12-08 ~01:30) — all closed
+- **USB webcam:** glasses plugged into the Mac by cable → no camera, no USB data device, only a
+  "USB Billboard Device" (the port is **charge-only**). Not a UVC webcam.
+- **Bluetooth serial port:** `/dev/cu.HY-16` exists (SPP) but is **silent** on a passive read; would need guessed writes.
+- **App "Live Video":** user reports it does not work, so the screen-mirror → OBS virtual-cam route is out.
+- **Default WiFi passwords:** user tried 12345678 / 1234567890 / 88888888 on `EchoEye-A4A8` by hand — none worked.
+- **Conclusion:** the video is reachable only by joining the glasses' WPA2 hotspot, and the password is
+  set by the app (`NEHotspotConfiguration`) and not exposed. Needs the password from Tracup / the manual.
+  `fetch_clip.sh` is ready to pull the newest clip (read-only, never deletes) once on the network.
