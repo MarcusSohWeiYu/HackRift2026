@@ -5,6 +5,7 @@
 // its built-in voice instead. Never logs keys or text.
 import { GoogleGenAI } from "@google/genai";
 import { VOICES } from "@/config";
+import { allowGeminiCalls } from "@/lib/ai/budget";
 import type { Lang, TtsStatus } from "@/lib/types";
 
 const REQUEST_TIMEOUT_MS = 8000;
@@ -42,7 +43,8 @@ function start(key: string, text: string, v: string, run: number, onChange: () =
   const p = provider()!;
   const generate = p === "gemini" ? (t: string) => gemini(t, v) : elevenlabs;
   const entry: Entry = { status: "pending", audio: Promise.resolve(null), text, voice: v, run };
-  if (Date.now() < (g.__vocaTtsDownUntil ?? 0)) {
+  // In cooldown, or over the daily Gemini cap: fail now so the phone uses its built-in voice.
+  if (Date.now() < (g.__vocaTtsDownUntil ?? 0) || (p === "gemini" && !allowGeminiCalls())) {
     entry.status = "failed";
     cache.set(key, entry);
     queueMicrotask(onChange);

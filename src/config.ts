@@ -34,6 +34,9 @@ export const config = {
     historyLimit: 20,
   },
 
+  /** Most Gemini calls per day (a turn = 2, a voice = 1; D-043). GEMINI_DAILY_CALLS overrides. */
+  geminiDailyCalls: 600,
+
   /** Glasses count as connected if they posted a frame this recently. */
   glassesTimeoutMs: 3000,
 } as const;

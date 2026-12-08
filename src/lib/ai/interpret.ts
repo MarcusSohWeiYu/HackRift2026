@@ -2,6 +2,7 @@
 import { config } from "@/config";
 import { getStore } from "@/lib/store/Store";
 import type { InterpretRequest, InterpretResult } from "@/lib/types";
+import { allowGeminiCalls } from "./budget";
 import { type Heard, interpretWithGemini, transcribeAudio } from "./gemini";
 import { mockInterpret } from "./mock";
 import { buildContext } from "./prompt";
@@ -97,6 +98,7 @@ export async function interpret(
     if (onPartial) await streamMock(result, onPartial);
     return { ...result, latencyMs: Date.now() - started };
   }
+  if (!allowGeminiCalls(req.audio ? 2 : 1)) throw new Error(INTERPRET_FAILED);
   try {
     const step1 = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
     const raw = step1?.text;

@@ -94,9 +94,9 @@ async function runInterpret(capture: CaptureView) {
         localTime: localIsoTime(),
       },
       onPartial,
-      // Fluent speech from one person is usually said as heard (D-034): start its voice now,
-      // while step 2 still runs. A wrong guess only costs one unused TTS call.
-      (h) => h.fluent && !/partner:/i.test(h.text) && pregenerate(run, tidy(h.text), getState().language),
+      // Fluent speech from one person is usually said as heard (D-034): with auto-speak on, start its voice
+      // now, while step 2 still runs. Off (default), the card waits for a Yes anyway, so skip the extra TTS call (D-043).
+      (h) => autoSpeak() && h.fluent && !/partner:/i.test(h.text) && pregenerate(run, tidy(h.text), getState().language),
     );
     clearTimeout(timer);
     if (getState().run !== run) return;
