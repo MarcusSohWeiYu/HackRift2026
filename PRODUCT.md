@@ -16,10 +16,10 @@ Next.js 16.5 App Router + TypeScript + Tailwind + shadcn/ui (DECISIONS D-007, D-
 - **Room:** HackRift 2026 judges watching the dashboard on a projector during a 5-minute pitch, and the team operating it. (inferred: the dashboard's real audience is the judges, not the wearer.)
 
 ## Product Purpose
-Voca combines the wearer's slurred or broken speech with what they look or point at and what was just said. Clear speech is said straight away. Otherwise it offers its best sentence privately ("Say this?"), waits for a Yes (head up, a nod, or a button), then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
+Voca combines the wearer's slurred or broken speech with what they look or point at and what was just said. Clear speech is said straight away. Otherwise it offers its best sentence privately ("Say this?"), waits for a Yes (a nod or head-up hold, whichever the helper set, or a button), then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
 
 ## Positioning
-Unclear speech plus context (what's in view, what was just said) combined by multimodal AI, always confirmed by the wearer before a guess is spoken. Unlike Voiceitt: no voice training, uses the scene and the conversation, checks before speaking.
+Unclear speech plus context (what's in view, what was just said) combined by multimodal AI, always confirmed by the wearer before a guess is spoken. Unlike Voiceitt (US$49.99/month): no subscription, no voice training, uses the scene and the conversation, checks before speaking. Unlike Ray-Ban Meta (from S$629): built for slurred speech, and planned as a ~US$50 clip-on for the person's own glasses (not built yet).
 
 ## Operating Context
 Live demo at SIT Punggol on a projector, read from the back of a room. The wearer is seated, as in a wheelchair, at a printed drinks menu. The laptop webcam on `/glasses` stands in for the glasses camera (D-030); phones can too (`/glasses`, `/companion`).

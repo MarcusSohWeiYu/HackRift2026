@@ -46,7 +46,8 @@ People with **motor speech disorders** know exactly what they want to say, and t
 | Picture / letter boards | Slow, fixed vocabulary, need a steady hand, don't speak |
 | AAC apps and eye-gaze devices | Built for people who can't speak; slow to type; ignore the speech the person *can* produce |
 | Standard speech-to-text / Siri | Fails on slurred or distorted speech |
-| Voiceitt (dysarthric speech recognition) | Needs voice training first; uses only the audio, not what the person is looking at or what was just said; no check before speaking |
+| Voiceitt (dysarthric speech recognition) | US$49.99/month or US$499.99/year; needs voice training first; uses only the audio, not what the person is looking at or what was just said; no check before speaking |
+| Ray-Ban Meta AI glasses | From S$629 (Gen 2, Singapore); a general assistant, not built for slurred speech; doesn't speak **on behalf of** the user. Voca plans a ~US$50 clip-on for the person's own glasses (planned, not built) |
 | ChatGPT / Gemini live camera mode | Not built for speech disorders; no check before speaking; not hands-free; doesn't speak **on behalf of** the user |
 
 ### 1.4 Our insight
@@ -67,7 +68,7 @@ What this means for the product:
 - **Pointing is optional:** a rough point, or simply looking at the thing (the centre of the camera view), is enough.
 - **Speech is the main signal:** usually a whole sentence, slurred or slow, not single words. Context fills the gaps.
 - **Low effort to confirm:** one slow head movement, not a long interaction.
-- **Anywhere:** no local vocabulary list. Voca reads what's in front of the person (menus, signs, objects) instead (D-036).
+- **Anywhere:** no local vocabulary list for now (may come back as optional localisation, D-038). Voca reads what's in front of the person (menus, signs, objects) instead (D-036).
 
 ### 2.1 Persona: Sam, 24 (draft; replace with a real story from the interviews, §12.2)
 - Has cerebral palsy with dysarthria. Speaks in full sentences, but slowly and slurred; strangers often ask Sam to repeat.
@@ -104,7 +105,7 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 5. **Large, simple, visual UI.**
 6. **No medical diagnosis.**
 7. **Privacy:** full images aren't stored. Only text history is saved.
-8. **Works anywhere:** no built-in local vocabulary (D-036).
+8. **Works anywhere:** no built-in local vocabulary for now (D-036, D-038).
 
 ---
 
@@ -115,7 +116,7 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 2. **Capture:** hold **Space** / click **Speak** on the dashboard (laptop mic), the always-listening `/companion` phone (D-034), or hold the screen on `/glasses?solo`.
 3. **Pointing:** Gemini finds the finger in the picture; a tap draws a marker instead (D-021). Gemini reads the menu names it can see and names the item from that list (D-032).
 4. **AI interpretation:** two Gemini calls: a literal transcript with no context, then the interpreter with the image, audio, transcript, profile, history and conversation. Returns **3 ranked candidates** as streamed JSON (D-015, D-028).
-5. **Confirmation:** nod/shake from the camera motion when the camera moves with the head (D-024); Yes/No on the companion or dashboard and Y/N keys as fallback. **To build:** hold the head up = Yes, hold it down = No (D-037, §6.3).
+5. **Confirmation:** nod/shake from the camera motion when the camera moves with the head (D-024); Yes/No on the companion or dashboard and Y/N keys as fallback. **To build:** tilt-hold mode (hold up = Yes, hold down = No) and a gesture-mode setting: nod/shake, tilt or both (D-037, D-038, §6.3).
 6. **Speak out:** Gemini TTS, voice Charon (D-027).
 7. **Live dashboard:** the 5 panels in §8. This is what judges watch.
 8. **Personalisation:** `profile.json`, confirmed-sentence history, and heard → meant pairs in the prompt (D-032).
@@ -156,6 +157,8 @@ The camera moves with the head, so a head movement shifts the whole picture. Man
 | **Hold down** | tilts **down** and stays there ~1 s | ❌ NO → next candidate | to build (D-037) |
 | **Shake** | swings **left ↔ right**, at least twice | ❌ NO → next candidate | built |
 | Still | almost no motion | waiting | built |
+
+**Gesture mode (D-038, to build):** the helper picks what works for the person, as `gestureMode` in the profile: `nod-shake` (default, built), `tilt` (hold up / hold down only) or `both`. In `nod-shake` mode a held tilt does nothing, and in `tilt` mode a nod or shake does nothing, so a movement the person can't control doesn't answer for them. Buttons and Y/N work in every mode.
 
 **Why hold up = Yes and hold down = No:** a held tilt is one slow movement, easier than a repeated shake for someone with limited head control. A tired head tends to drop forward, so a false "down" must be the harmless answer: a false No only shows the next option, while a false Yes speaks out loud. The ~1 s hold separates "hold down" from the quick down-and-up of a nod. The hold time should be tunable per person (`src/config.ts`), and the angle is measured from where the head was when the candidate appeared, so a head that rests tilted still works.
 
@@ -326,7 +329,7 @@ The prompt is in `src/lib/ai/prompt.ts`; read it there, not here. Its main rules
 - Candidate 1 stays closest to the words heard. Clear speech is kept as said; the profile only breaks ties (D-028, D-034).
 - Decide `mode`: **reply** answers what the partner said; **request** names what is pointed at, using names read off the menu or signs (`visible_items`, D-032).
 - First person, short, polite, natural everyday English. One emoji icon. Confidences sum to ≤ 1.
-- No built-in vocabulary list (D-036). Set urgency for pain, distress or needing help. Never diagnose or give medical advice.
+- No built-in vocabulary list for now (D-036, D-038). Set urgency for pain, distress or needing help. Never diagnose or give medical advice.
 - Return only JSON matching the schema.
 
 `data/lexicon.json` (Singapore hawker terms) is now used only by the offline mock (`src/lib/ai/mock.ts`), never sent to Gemini.
@@ -393,10 +396,11 @@ The shared contract is `src/lib/types.ts`.
 
 ## 15. Judge Q&A prep
 
-- **"Why not Voiceitt?"** Voiceitt only listens, and needs voice training first. Voca also uses what the person is looking at and what was just said, works on day one, and checks with the person before anything is spoken.
+- **"Why not Voiceitt?"** Voiceitt costs US$49.99 a month (or US$499.99 a year), only listens, and needs voice training first. Voca also uses what the person is looking at and what was just said, works on day one, and checks with the person before anything is spoken.
 - **"Why not ChatGPT/Gemini live?"** It isn't built for speech disorders: no check before speaking, not hands-free, doesn't speak *for* the user, doesn't learn how this person sounds.
 - **"What if it's wrong?"** A guess is never spoken without a Yes. It offers 3 ranked options, and our eval measures top-1 and top-3 accuracy.
-- **"What if they can't move their hands?"** They answer with the head: hold up for Yes, hold down or shake for No. Buttons are only the fallback.
+- **"What if they can't move their hands?"** They answer with the head: nod/shake, or (to build) hold up for Yes and down for No; the helper picks the mode that suits them. Buttons are only the fallback.
+- **"Why not Ray-Ban Meta glasses?"** They cost S$629 and up, and are a general assistant, not built for slurred speech or for speaking on someone's behalf. Voca's plan is a ~US$50 clip-on for the glasses the person already wears, with a 3D-printed case (not built yet; today the camera is a webcam or phone). Honest note: no subscription, but the Gemini API and hosting cost money beyond the free tier.
 - **"Involuntary movements?"** The hold time is tunable per person, and a false No is harmless. For people with strong involuntary movement, a carer can use the buttons.
 - **"Why glasses, if the demo uses a webcam?"** The webcam and phones stand in for a glasses camera; real glasses post to the same API (§6.1).
 - **"Privacy?"** No images are stored, only the text history. The API key is server-side. On Render, a password protects the site.
@@ -413,7 +417,7 @@ The shared contract is `src/lib/types.ts`.
 - **Pointing:** rough pointing works only when Gemini sees the finger; otherwise Voca trusts the words.
 - **Known miss:** "chi... rice" is heard as "fried rice", and a clear-sounding wrong transcript can be spoken without asking.
 - **Future:**
-  - hold-up / hold-down gestures (D-037), then real glasses with a gyroscope
+  - tilt-hold gestures and the gesture-mode setting (D-037, D-038); ~US$50 clip-on with a 3D-printed case, then real glasses with a gyroscope
   - a personal speech model that learns each person's voice
   - eye-gaze glasses
   - voice cloning or a personal voice
@@ -441,4 +445,7 @@ The shared contract is `src/lib/types.ts`.
 - JMIR Formative Research 2026 (dysarthria after stroke up to 42%): https://formative.jmir.org/2026/1/e85230
 - Voiceitt app: https://futurumgroup.com/insights/voiceitt-launches-accessible-and-inclusive-voice-enabled-experience-app/
 - Voiceitt trial with CP and stroke users (NCT06874322): https://clinicaltrials.gov/study/NCT06874322
+- Voiceitt price (reseller listing, US$49.99/month, US$499.99/year): https://www.razmobility.com/product/voiceitt-annual/
+- Ray-Ban Meta in Singapore, from S$629: https://about.fb.com/news/2026/04/essilorluxottica-and-meta-launch-ai-glasses-in-singapore/
+- XIAO ESP32S3 Sense, ~US$14: https://makezine.com/products/boards/seeed-xiao-esp32s3-sense
 - Secondary summary of CP speech statistics (verify against the originals): https://voxbooster.com/blog/cerebral-palsy-dysarthria-speech-intelligibility-statistics-2026

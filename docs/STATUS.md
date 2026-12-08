@@ -15,7 +15,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 ## 🗂 Board
 | ⬜ To do | 🟡 In progress | 👀 Review / testing | ✅ Done |
 | --- | --- | --- | --- |
-| F18 Head-tilt Yes/No (D-037) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
+| F18 Head-tilt + gesture mode (D-037/38) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
 | F12 Eval chart · Dom | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
 | F13 Eval dataset (19 of 30, needs real dysarthric speech) · all | | | F02 Voice capture |
 | F14 UI polish · Jeff | | | F04 AI interpreter |
@@ -36,7 +36,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | **Dom** | 🎤 Demo & pitch | F15 Demo kit → F16 Pitch + submission → F12 Eval chart · lexicon/profile content |
 | **All** | | F13 recordings, rehearsal |
 
-**Target user changed (D-035):** people with motor speech disorders, main persona an adult with cerebral palsy and dysarthria. No Singapore vocabulary (D-036).
+**Target user changed (D-035):** people with motor speech disorders, main persona an adult with cerebral palsy and dysarthria. No Singapore vocabulary for now (D-036, D-038). Head gesture mode is a setting: nod/shake, tilt or both (D-038).
 
 **What's left:**
 - **Wed 9 Dec:** interviews with people with CP or dysarthria, carers or therapists, recorded with consent (F17), eval chart (F12), demo kit and backup video (F15), feature freeze in the evening.
@@ -104,9 +104,9 @@ Printed drinks menu (or `/menus`), seated wearer, speaker, `npm run demo` checkl
 Slides with the eval chart and user research quotes, submission write-up, submit by 10:30am Thu 10 Dec.
 - **Depends on:** F12, F17
 
-### ⬜ F18 · Head-tilt Yes/No
-Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No; nod and shake keep working; buttons stay (D-037, SPEC §6.3). Add pitch up into an angle from when the candidate appears; hold time in `src/config.ts`. Files: `src/lib/gesture/*`, `src/config.ts`, the gesture hint text on `/companion` and the dashboard.
-- **Done when:** 8 of 10 holds each way are recognised on a worn phone, nods still work, and a still head for 10 s gives no answer.
+### ⬜ F18 · Head-tilt Yes/No + gesture mode
+Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No (D-037). `gestureMode` in `data/profile.json` picks `nod-shake` (default), `tilt` or `both`; buttons always work (D-038, SPEC §6.3). Add pitch up into an angle from when the candidate appears; hold time in `src/config.ts`. Files: `src/lib/gesture/*`, `src/config.ts`, `src/lib/types.ts` (Profile, ⚠ BREAKING note), `data/profile.json`, the gesture hint text on `/companion` and the dashboard.
+- **Done when:** in `tilt` mode 8 of 10 holds each way are recognised on a worn phone and nods are ignored; in `nod-shake` mode holds are ignored; in `both` both work; a still head for 10 s gives no answer.
 
 ### 🟡 F17 · User research · @Jeff
 Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists (CPAS first), recorded with consent. Plan, messages and questions: [outreach-plan.md](outreach-plan.md).

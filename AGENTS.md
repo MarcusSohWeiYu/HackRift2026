@@ -38,8 +38,8 @@ Check [docs/DECISIONS.md](docs/DECISIONS.md) before changing any of these, the f
 - Runs on the laptop (`npm start`) or on Render (`render.yaml`, D-031). No login, sessions or modes; on Render a shared `VOCA_PASSWORD` gate protects the key.
 - Prototype camera = laptop webcam on `/glasses` (D-030); Marcus's Hyper glasses can't be used. Phones can stand in for the glasses (`/glasses`, `/companion`, D-033).
 - Dashboard = **exactly 5 panels**: Live view, Heard, AI decision, Confirmation, Spoken.
-- Head gestures = glasses camera motion (D-024): nod or hold up = yes; shake or hold down = no (hold gestures still to build, D-037). A fixed webcam can't see head movement, so use Y/N.
-- No Singapore or other local vocabulary in the prompt; plain English; names come from what's visible (D-036).
+- Head gestures = glasses camera motion (D-024). Gesture mode is a per-person setting the helper picks (D-038): nod/shake (built), tilt hold up = yes / down = no (to build, D-037), or both. Buttons/Y/N always work; a fixed webcam can't see head movement, so use Y/N.
+- No Singapore or other local vocabulary in the prompt for now (may return later as optional localisation, D-038); plain English; names come from what's visible (D-036).
 - Output is English only (D-020). Voice = Gemini TTS (Charon) whenever `GEMINI_API_KEY` is set; no browser voice (D-027). `TTS_PROVIDER=elevenlabs` swaps it.
 
 ## Commands
