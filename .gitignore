@@ -46,3 +46,4 @@ next-env.d.ts
 /data/history.json.tmp
 data/datasets/
 data/eval/
+data/history.json
