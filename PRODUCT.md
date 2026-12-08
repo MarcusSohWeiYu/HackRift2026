@@ -16,7 +16,7 @@ Next.js 16.5 App Router + TypeScript + Tailwind + shadcn/ui (DECISIONS D-007, D-
 - **Room:** HackRift 2026 judges watching the dashboard on a projector during a 5-minute pitch, and the team operating it. (inferred: the dashboard's real audience is the judges, not the wearer.)
 
 ## Product Purpose
-Voca combines the wearer's slurred or broken speech with what they look or point at and what was just said. Clear speech is said straight away. Otherwise it offers its best sentence privately ("Say this?"), waits for a Yes (a nod or head-up hold, whichever the helper set, or a button), then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
+"Voca helps people with CP be understood, and never speaks a guess they haven't approved." Core value: independence, speaking for themselves with strangers (everyday errands such as ordering food first; clinics, government counters and workplaces later, once accuracy and privacy are ready). Voca combines the wearer's slurred or broken speech with what they look or point at and what was just said. It offers its best sentence privately ("Say this?"), waits for a Yes (a nod or head-up hold, whichever the helper set, or a button), then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
 
 ## Positioning
 Unclear speech plus context (what's in view, what was just said) combined by multimodal AI, always confirmed by the wearer before a guess is spoken. Unlike Voiceitt (US$50/month): no subscription, no voice training, uses the scene and the conversation, checks before speaking. Unlike Ray-Ban Meta (from S$629): built for slurred speech, and planned as a ~US$50 clip-on for the person's own glasses (not built yet).
@@ -26,8 +26,8 @@ Live demo at SIT Punggol on a projector, read from the back of a room. The weare
 
 ## Capabilities and Constraints
 - Dashboard with exactly 5 panels (D-006). No login, sessions or modes; a shared password on Render only.
-- Gemini called server-side only. Mock answers and no voice when no key is set.
-- A guess is never spoken without confirmation (D-026, D-034).
+- Gemini called server-side only. Mock answers and the phone's built-in voice when no key is set.
+- A guess is never spoken without confirmation (D-026); "Auto-speak clear speech" is opt-in (D-042).
 
 ## Brand Commitments
 - Name: Voca.
@@ -36,7 +36,7 @@ Live demo at SIT Punggol on a projector, read from the back of a room. The weare
 ## Evidence on Hand
 - Cerebral palsy and dysarthria statistics in docs/SPEC.md §1.2 (check the originals before quoting).
 - Synthetic eval: 19 cases, 13–15 correct at #1 without local vocabulary, ~3.5 s (D-036). Synthetic voices, not real people.
-- No real dysarthric speech tested yet; TORGO / UA-Speech (CP speakers) or consented interview recordings next.
+- Real dysarthric speech: about 4 of 12 correct in an early informal test with the default model (D-040); TORGO results in D-041. Not yet tested with a real user with CP.
 - No user quotes yet; see docs/outreach-plan.md. Do not fabricate them.
 
 ## Product Principles

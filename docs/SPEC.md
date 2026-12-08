@@ -90,7 +90,7 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 - **Replying (reply):** the server asks "Hot or cold?" and Sam says *"co..."*. Voca proposes **"Cold, please."** The previous question ("tea or coffee?") is remembered too.
 - **Daily needs:** Sam looks at a water bottle and says *"wa... ter... cup"*. Voca proposes **"Can I have some water, please?"**
 - **Discomfort:** Sam says *"neck... hurt"*. Voca proposes **"My neck hurts."** The output gets an urgency flag. Voca never diagnoses.
-- **Clear speech:** if a sentence comes out clearly, it's spoken as said, with no check (D-034).
+- **Clear speech:** if a sentence comes out clearly, it's offered as said. It skips the check only when the wearer has turned on "Auto-speak clear speech" (off by default, D-042).
 
 > The user never picks a mode. Gemini decides by itself whether the person is replying or requesting (D-032).
 
@@ -98,13 +98,13 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 
 ## 4. Product principles (non-negotiable)
 
-1. **A guess is never spoken without the user's Yes.** Only clear, complete speech is said straight away (D-034).
+1. **A guess is never spoken without the user's Yes.** By default every sentence waits for a Yes; clear speech skips it only if the wearer turns on "Auto-speak clear speech" (D-034, D-042).
 2. **The check is private, the voice is public** (D-026): the candidate goes to the wearer first; only after Yes is it said out loud.
 3. **Dignity:** first-person sentences ("I want..."), in the person's own words. Voca clarifies; it doesn't put words in their mouth.
 4. **Rejecting is cheap:** No shows the next option. After 3 No's, "None of these. Try again."
 5. **Large, simple, visual UI.**
 6. **No medical diagnosis.**
-7. **Privacy:** full images aren't stored. Only text history is saved.
+7. **Privacy:** audio and images go to Google Gemini and are never written to disk or logs on our server; only the text history of approved sentences is saved. Full statement: README → Privacy.
 8. **Works anywhere:** no built-in local vocabulary for now (D-036, D-038).
 
 ---
@@ -139,7 +139,8 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 ### 6.1 Camera
 - **Prototype:** the laptop webcam on `/glasses` (D-030). Marcus's Hyper AI Capture Glasses can't be used: no camera or mic access.
 - **Mock-up:** a phone worn as the glasses. On a phone, `/glasses` shows only the rear camera behind a glasses frame, with no text or sound (D-023, D-033).
-- **Real hardware later:** the XIAO ESP32S3 Sense camera on the glasses, posting to the same `/api/frame` API with its own `device`.
+- **Real hardware later:** the XIAO ESP32S3 Sense camera on the glasses, posting to the same `/api/frame` API with its own `device`. Planned, not built: a clip-on for the person's own glasses, about US$50 in parts (possible price about $100).
+- **Why a glasses camera:** many users can't hold up a phone, and a phone propped up facing the user points its back camera the wrong way. Glasses see what the person is looking at. Head movement may shake the image; a phone on a wheelchair mount is the alternative.
 - **No camera:** `/glasses/test`, the test bench (drawn scenes, typed speech, Nod/Shake). Also the demo backup.
 
 ### 6.2 Microphone and speaker
@@ -340,8 +341,10 @@ The prompt is in `src/lib/ai/prompt.ts`; read it there, not here. Its main rules
 
 **Setup:** the wearer sits, as in a wheelchair, at a printed drinks menu (or `/menus` on a screen). The laptop runs `npm run demo` (or Render), screen-shares the dashboard, and the companion phone or a speaker plays the voice.
 
-1. **Hook (20s):** play a real (consented) clip of slurred speech from the interviews: "Did you understand that? Most people don't, and that happens to them every day."
-2. **Problem (20s):** they know exactly what they want to say; strangers can't understand them, so someone else speaks for them.
+**Pitch line:** "Voca helps people with CP be understood, and never speaks a guess they haven't approved." Never say "Voca understands people with CP." Wording, limits and future uses: [PITCH.md](PITCH.md).
+
+1. **Hook (20s):** play a recorded clip of slurred speech we have permission to use: "Did you understand that? Most people don't, and that happens to them every day."
+2. **Problem (20s):** they know exactly what they want to say; strangers can't understand them, so someone else speaks for them. Voca is about independence: speaking for themselves when no carer is there, or when they don't want someone speaking for them.
 3. **Live demo (60s):**
    - The wearer looks at "Lemon Tea" and says "le... mon... tea", slurred.
    - On the dashboard: the live view, the heard panel's literal transcript ("lottery"), the AI panel's reasoning and confidence bars.
@@ -351,7 +354,9 @@ The prompt is in `src/lib/ai/prompt.ts`; read it there, not here. Its main rules
 4. **Evidence (15s):** the eval chart (§12) and interview quotes.
 5. **Close (5s):** "Voca doesn't speak for them. It makes sure they're understood."
 
-**Backup:** a pre-recorded demo video, the test bench, and `npm run demo:clips`.
+**Reliable version (recorded clip):** `npm run demo:order -- <clip> <menu.jpg> "<truth>"` runs a recorded ordering clip with the menu photo through the real pipeline, labelled "Recorded clip (not live)" on the dashboard: panel ② (heard without context) is wrong, panel ③ (with the menu) is right, then nod → spoken. **Reset** in the dashboard header starts over.
+
+**Backup:** a pre-recorded video of the reliable version, the test bench, and `npm run demo:clips`.
 
 ---
 

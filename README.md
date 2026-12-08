@@ -1,8 +1,12 @@
 # Voca
 
-AI smart glasses for people with motor speech disorders, such as dysarthria from cerebral palsy. The wearer says what they mean, even if it comes out slurred, and can look or point at what they mean. Gemini combines the sounds, the picture and the conversation into a clear sentence, the wearer confirms it with a head movement (or a button), and Voca says it out loud. HackRift 2026.
+**Voca helps people with CP be understood, and never speaks a guess they haven't approved.**
 
-Docs: [SPEC](docs/SPEC.md) (what and why) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [user research plan](docs/outreach-plan.md).
+AI smart glasses for people with motor speech disorders, such as dysarthria from cerebral palsy, so they can speak for themselves with strangers (ordering food, shops, errands) when no carer is there to interpret, or when they don't want someone speaking for them. The wearer says what they mean, even if it comes out slurred, and can look or point at what they mean. Gemini combines the sounds, the picture and the conversation into a sentence, the wearer approves it with a head movement (or a button), and only then does Voca say it out loud. HackRift 2026.
+
+**Limits:** about 4 of 12 correct in an early informal test with the default model (D-040); not yet tested with a real user with CP; not for medical or official use yet. The glasses clip-on (about US$50 in parts) is planned, not built: today the camera is a laptop webcam or a phone.
+
+Docs: [SPEC](docs/SPEC.md) (what and why) · [PITCH](docs/PITCH.md) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [user research plan](docs/outreach-plan.md) · [therapy student questions](docs/therapy-student-questions.md).
 
 ## Run it
 
@@ -16,7 +20,7 @@ cp .env.example .env.local   # add GEMINI_API_KEY (needed for real answers and t
 npm run build && npm start   # http://localhost:3000 (npm run dev while coding)
 ```
 
-Without `GEMINI_API_KEY` the app gives labelled mock answers and speaks nothing. With it, Gemini interprets and also speaks (voice Charon, D-027). `TTS_PROVIDER=elevenlabs` swaps the voice.
+Without `GEMINI_API_KEY` the app gives labelled mock answers and the phone's built-in voice speaks. With it, Gemini interprets and also makes the voice (picked on `/companion`, default Charon). If the Gemini voice fails or takes over 4 s, the speaking device uses its built-in voice instead (D-042).
 
 ## Pages
 
@@ -29,7 +33,7 @@ Without `GEMINI_API_KEY` the app gives labelled mock answers and speaks nothing.
 | `/glasses/test` | Test bench with no camera: drawn scenes, typed speech, Nod/Shake buttons. Also the demo backup. |
 | `/menus` | Real stall menu photos to point the camera at. |
 
-Clear, complete speech is said straight away. Anything else is checked with the wearer first, so a wrong guess is never said out loud (D-026, D-034).
+Every sentence is checked with the wearer first ("Say this?" → Yes), so a guess is never said out loud without their approval (D-026). **Auto-speak clear speech** on `/companion` (off by default) lets clear, complete speech skip the check (D-034, D-042).
 
 ## Ways to demo
 
@@ -37,6 +41,7 @@ Clear, complete speech is said straight away. Anything else is checked with the 
 - **Two phones:** run `npm run demo` and open the printed links. Phone 1, worn as the glasses: `/glasses`. Phone 2, on the wheelchair: `/companion`. Point with phone 1 and just speak.
 - **One phone:** open `/glasses?solo` on the phone.
 - **No camera:** `/glasses/test`, or play recorded clips with `npm run demo:clips -- 1731 --open`.
+- **Hawker-stall order (recorded clip):** `npm run demo:order -- <clip> <menu.jpg> "<what they meant>"`. Plays a recorded speech clip and sends it with the menu photo through the real pipeline. The dashboard's live view says **Recorded clip (not live)**; panel ② shows what was heard without context, panel ③ the guess made with the menu. Nod or press Y to speak it. The script tells you if the clip doesn't show the transcript being wrong and the guess right. **Reset** (dashboard header) or re-running it starts over.
 
 ### Phones need https
 
@@ -85,5 +90,20 @@ curl -N localhost:3000/api/stream
 | `npm run samples` | Download the APROCSA aphasia clips into `data/datasets/` (git-ignored, research licence) |
 | `npm run demo:clips -- <ids> --open` | Play APROCSA clips into the running server |
 | `npm run eval:clips` | Score the APROCSA clips (needs a key) |
+| `npm run demo:order -- <clip> <menu.jpg> "<truth>"` | Hawker-stall demo with a recorded clip (see Ways to demo) |
+| `node scripts/context-ab.mjs <set dir>` | Same clips with and without context (image + conversation): top-1, top-3, average time, failures. Format in the script header; needs empty history |
+| `node scripts/time-turn.mjs [url] [runs]` | Times each step of a real turn (numbers only). The server also logs `timing run N: …` per turn |
 | `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs` | Make and score the 19-case synthetic eval set (results in `data/eval/`) |
 | `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types <file>.check.ts` | Self-checks (`*.check.ts` in `src/lib/ai`, `src/lib/gesture`, `src/lib/glasses/sim`) |
+
+## Privacy
+
+What the code does today (checked 2026-12-08). Voca is a prototype: don't use it for medical or official conversations.
+
+- **Sent to Google Gemini:** for each turn, the speech clip (twice: once for a word-for-word transcript, once to work out the sentence), one camera picture, the recent conversation text and the last confirmed sentences. For the voice, the text of the approved sentence. Google's Gemini API terms apply (on the free tier Google may use the data to improve its products).
+- **Camera:** while `/glasses` is open it sends about 4 small pictures a second to our server for the dashboard's live view. Only the picture taken when the wearer speaks goes to Gemini.
+- **Microphone:** `/companion` listens all the time but only sends clips loud enough to be speech. Hold to speak records only while held.
+- **Never written to disk or logs on our server:** audio and pictures. Transcripts reach disk only as the "heard" text of approved sentences (below); rejected or ignored guesses aren't saved. Server logs hold only error messages, connection counts and step times (numbers).
+- **Kept in server memory only:** the latest camera picture and the latest clip (shown on the dashboard, replaced by the next one), the conversation (12 turns, cleared after 10 minutes idle or on Reset) and the voice audio for the current turn.
+- **Saved on our server:** `data/history.json`, the approved sentences with what was heard, the rank picked, attempts and time. It is how Voca learns a person's speech (heard → meant examples in the prompt). It's one file for everyone using that server; `npm run reset-history` empties it, and on Render it's wiped on each deploy.
+- **Saved on the phone:** the chosen voice and settings, and the generated voice audio of approved sentences (up to 50, keyed by text, voice and language) so a repeated sentence plays at once. **Clear saved voice** on `/companion` deletes it. The wearer's own speech is never saved on the phone.

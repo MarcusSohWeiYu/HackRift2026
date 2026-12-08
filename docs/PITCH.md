@@ -1,0 +1,41 @@
+# Pitch text
+
+Wording for the slides, the submission form and the demo. Keep it honest: only claim what's in the repo.
+
+## The line
+
+**Voca helps people with CP be understood, and never speaks a guess they haven't approved.**
+
+Never say "Voca understands people with CP." It doesn't always: it proposes a sentence, and the person decides.
+
+## Core value: independence
+
+People speak for themselves with strangers when no carer is there to interpret, or when they don't want someone speaking for them.
+
+## Lead with everyday errands
+
+Ordering food at a hawker stall is the main story: the person looks at the menu, says what they want as well as they can, checks Voca's sentence, and Voca says it to the stall owner.
+
+**Future uses, not now:** clinics, government counters and workplaces. Our accuracy and privacy aren't ready for medical or official use yet.
+
+## Why a glasses camera
+
+- Many users can't hold up a phone.
+- A phone propped up facing the user points its back camera the wrong way. Glasses see what the person is looking at.
+- **Planned, not built:** a clip-on for the person's own glasses, about US$50 in parts (possible price about $100). Today the camera is a laptop webcam or a phone.
+- Head movement may shake the image. A phone on a wheelchair mount is an alternative camera.
+
+## Safety
+
+- By default every sentence waits for a Yes (a head movement or a button) before it's spoken. "Auto-speak clear speech" is an opt-in setting on the companion phone (D-042).
+- Audio and images go to Google Gemini to work out the sentence. What we keep is in the README's Privacy section.
+
+## Honest limits (say these)
+
+- About 4 of 12 correct in an early informal test with the default model (clips of a speaker with CP from a public interview, D-040).
+- Not yet tested with a real user with CP.
+- Needs an internet connection and a Gemini API key; each turn takes a few seconds.
+
+## Demo: ordering at a hawker stall
+
+Run with `npm run demo:order -- <clip> <menu.jpg> "<what they meant>"`. It uses a **recorded** clip (the dashboard says "Recorded clip (not live)") through the real pipeline: panel ② shows what was heard without context, panel ③ the guess made with the menu, then a nod or Yes speaks it. **Reset** on the dashboard (or re-running the script) starts again. See README → Ways to demo.

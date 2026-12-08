@@ -2,7 +2,7 @@
 
 > `CLAUDE.md` is a symlink to this file, so Claude, Kiro and any other agent read the same instructions. Edit `AGENTS.md` only.
 
-**Voca:** AI smart glasses for people with motor speech disorders (dysarthria, apraxia of speech), e.g. people with cerebral palsy (D-035). The user says what they mean, slurred or broken, and can look or point at things. Gemini combines the audio, the image and the conversation into 3 candidate sentences. Clear speech is said straight away; anything else is checked with the user first (a head movement, or Yes/No as fallback), then Voca speaks the sentence aloud. A 5-panel dashboard shows judges each step. How to run it: [README.md](README.md).
+**Voca:** AI smart glasses for people with motor speech disorders (dysarthria, apraxia of speech), e.g. people with cerebral palsy (D-035). The user says what they mean, slurred or broken, and can look or point at things. Gemini combines the audio, the image and the conversation into 3 candidate sentences. Every sentence is checked with the user first (a head movement, or Yes/No as fallback), then Voca speaks it aloud; clear speech skips the check only with the opt-in "Auto-speak clear speech" setting (D-042). A 5-panel dashboard shows judges each step. How to run it: [README.md](README.md).
 
 This is a **HackRift 2026 hackathon build**. Submission is due **Thu 10 Dec (Day 4), 11:00** (team target: 10:30). The goal is a reliable live demo, not production code.
 
@@ -40,7 +40,7 @@ Check [docs/DECISIONS.md](docs/DECISIONS.md) before changing any of these, the f
 - Dashboard = **exactly 5 panels**: Live view, Heard, AI decision, Confirmation, Spoken.
 - Head gestures = glasses camera motion (D-024). Gesture mode is a per-person setting the helper picks (D-038): nod/shake (built), tilt hold up = yes / down = no (to build, D-037), or both. Buttons/Y/N always work; a fixed webcam can't see head movement, so use Y/N.
 - No Singapore or other local vocabulary in the prompt for now (may return later as optional localisation, D-038); plain English; names come from what's visible (D-036).
-- Output is English only (D-020). Voice = Gemini TTS (Charon) whenever `GEMINI_API_KEY` is set; no browser voice (D-027). `TTS_PROVIDER=elevenlabs` swaps it.
+- Output is English only (D-020). Voice = Gemini TTS (picked on `/companion`, default Charon) whenever `GEMINI_API_KEY` is set; the device's built-in voice only as fallback when it fails or is slow (D-042, reverses D-027). Approved sentences' voice audio is cached on the phone. No new paid services.
 
 ## Commands
 ```
