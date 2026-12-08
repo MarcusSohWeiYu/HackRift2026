@@ -56,3 +56,8 @@ Template:
 ### 2026-12-08 11:40 · Jeff (via Kiro) · reply + request accuracy · main
 - Done: D-032. ⚠ `types.ts` additive: `InterpretRequest.conversation`, `ConversationTurn`, `InterpretResult.mode/partner_said/wearer_said/visible_items`, `HistoryEntry.heard`. `/api/interpret` accepts `conversation`. Eval set: `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs` (results in data/eval/, git-ignored).
 - Not done / next: real dysarthric speech is still untested beyond APROCSA; the stand-in voice is clear TTS slowed and muffled. "chi... rice" is still heard as fried rice.
+
+### 2026-12-08 · Jeff (via Kiro + Claude) · docs cleanup · main
+- Done: README, AGENTS.md, PRODUCT.md, SPEC.md and STATUS.md brought in line with the code and D-012..D-034 (webcam/phone cameras, two Gemini calls, reply vs request, clear speech said straight away, companion phone, Render, Gemini TTS). Removed the old plan (MediaPipe, CaptureSource, browser voice, Mandarin output, `npm run eval`). STATUS board re-checked card by card: F03/F08 in Review (need the 10-try checks), F10 dropped, F11 done as the test bench, F17 user research added.
+- Not done / next: target user may change (e.g. cerebral palsy); marked as open in SPEC §2 and §17, not decided. outreach-plan.md doesn't cover cerebral palsy yet.
+- Files touched: README.md, AGENTS.md, PRODUCT.md, docs/SPEC.md, docs/STATUS.md, docs/WORKLOG.md.

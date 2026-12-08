@@ -41,23 +41,26 @@ Check [docs/DECISIONS.md](docs/DECISIONS.md) before changing any of these, the f
 - Nod/shake = glasses camera motion (tilts down then up = yes; swings left and right = no), D-024. A fixed webcam can't see a nod, so use Y/N.
 - Output is English only (D-020). Voice = Gemini TTS (Charon) whenever `GEMINI_API_KEY` is set; no browser voice (D-027). `TTS_PROVIDER=elevenlabs` swaps it.
 
-## Commands (planned: none exist until F00 creates package.json)
+## Commands
 ```
 npm install
-npm run dev                  # localhost:3000 (development)            F00
-npm run build && npm start   # use this for the actual demo            F15
-npm run eval                 # eval/cases → eval/results.json          F12
-npm run reset-history        # empty data/history.json before demos    F09
-npm run phone                # https link for a phone via Tailscale (phone:off to stop)
+npm run dev                  # localhost:3000 (development; only one per folder)
+npm run demo                 # build + start + phone links; use this for the actual demo
+npm run build && npm start   # same server without the phone link
+npm run phone                # https link for phones via Tailscale (phone:off to stop)
+npm run reset-history        # empty data/history.json before demos
 npm run lint
+sh scripts/make-eval-set.sh && node scripts/eval-set.mjs   # 19-case eval → data/eval/
 ```
-Update this section to match `package.json` once it exists.
+Full list: README.md → Scripts.
 
 ## Where things live
 - [docs/SPEC.md](docs/SPEC.md): what to build (source of truth)
-- [docs/STATUS.md](docs/STATUS.md): feature board (cards F00–F16, acceptance criteria, team split)
+- [docs/STATUS.md](docs/STATUS.md): feature board (cards F00–F17, team split)
 - [docs/DECISIONS.md](docs/DECISIONS.md): decision log
 - [docs/WORKLOG.md](docs/WORKLOG.md): append-only handoff log
+- [docs/RESEARCH-speech.md](docs/RESEARCH-speech.md): aphasia speech datasets and test clips
+- [docs/outreach-plan.md](docs/outreach-plan.md): user research plan. Private contacts go in `docs/*.local.md` (git-ignored); the repo is public.
 - `src/lib/types.ts`: shared data shapes
 - `src/config.ts`: thresholds and tunables (motion thresholds, timeouts)
 
@@ -120,7 +123,7 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
-A check can be a test, a script (e.g. `npm run eval`) or a manual demo step. The card's acceptance criteria are the success criteria.
+A check can be a test, a script (e.g. `node scripts/eval-set.mjs`) or a manual demo step. The card's acceptance criteria are the success criteria.
 
 For multi-step tasks, state a brief plan:
 ```

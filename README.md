@@ -1,61 +1,89 @@
 # Voca
 
-AI smart glasses that help stroke survivors with aphasia speak. HackRift 2026. See [docs/SPEC.md](docs/SPEC.md).
+AI smart glasses that help stroke survivors with aphasia speak. The wearer points at something and says a word or two. Gemini combines the picture and the sounds into a full sentence, the wearer confirms it, and Voca says it out loud. HackRift 2026.
 
-## Run (localhost only, D-012)
+Docs: [SPEC](docs/SPEC.md) (what and why) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [user research plan](docs/outreach-plan.md).
 
-**Quickest:** `npm run demo`. It stops any old server, builds, shares to your phone over Tailscale, prints the links and opens the dashboard. Ctrl+C stops everything.
+## Run it
+
+**Quickest:** `npm run demo`. It stops any old server on port 3000, builds, shares the app to phones over Tailscale, prints the links and starts the server. Ctrl+C stops everything.
+
+By hand:
 
 ```bash
 npm install
-cp .env.example .env.local   # optional: add GEMINI_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID
-npm run build && npm start   # http://localhost:3000 (use npm run dev while coding)
+cp .env.example .env.local   # add GEMINI_API_KEY (needed for real answers and the voice)
+npm run build && npm start   # http://localhost:3000 (npm run dev while coding)
 ```
 
-1. Open the dashboard at `http://localhost:3000`.
-2. Open the glasses simulator at `http://localhost:3000/glasses` (button "Simulator" on the dashboard).
-3. In the simulator, pick a scenario and press **Tap temple** (Space). Nod (N) or shake (S) to answer.
+Without `GEMINI_API_KEY` the app gives labelled mock answers and speaks nothing. With it, Gemini interprets and also speaks (voice Charon, D-027). `TTS_PROVIDER=elevenlabs` swaps the voice.
 
-Without keys the app runs on mock AI answers and stays silent. With `GEMINI_API_KEY`, Gemini also does the voice.
+## Pages
 
-## Host on Render (no laptop)
+| Page | What it is |
+| --- | --- |
+| `/` | Dashboard for the judges: 5 panels (Live view, What we heard, How the AI decided, Confirmation, Spoken). Hold **Space** or click **Speak** to talk into the laptop mic; **Y/N** to answer. |
+| `/glasses` | The glasses camera. On a laptop it sends the **webcam** (the main prototype, D-030). On a phone it shows only the rear camera behind a glasses frame, no text or sound (D-033). Nod or shake is read from the camera motion (D-024). |
+| `/companion` | The phone on the wheelchair: always listening, the private "Say this?" card with big Yes/No, and it plays the voice (D-033, D-034). |
+| `/glasses?solo` | One phone does everything: hold the screen to talk, check on screen, nod to say it aloud (D-026). |
+| `/glasses/test` | Test bench with no camera: drawn scenes, typed speech, Nod/Shake buttons. Also the demo backup. |
+| `/menus` | Real Singapore stall photos to point the camera at. |
 
-1. Render dashboard → **New → Blueprint** → pick this GitHub repo. It reads `render.yaml`.
+Clear, complete speech is said straight away. Anything else is checked with the wearer first, so a wrong guess is never said out loud (D-026, D-034).
+
+## Ways to demo
+
+- **Laptop only (main prototype):** open `/` and `/glasses` on the laptop. Point at a menu in front of the webcam, hold Space and speak, answer with Y/N.
+- **Two phones:** run `npm run demo` and open the printed links. Phone 1, worn as the glasses: `/glasses`. Phone 2, on the wheelchair: `/companion`. Point with phone 1 and just speak.
+- **One phone:** open `/glasses?solo` on the phone.
+- **No camera:** `/glasses/test`, or play recorded clips with `npm run demo:clips -- 1731 --open`.
+
+### Phones need https
+
+Phones only allow the camera and mic over https, so the laptop shares the app over Tailscale (D-021):
+
+1. Install Tailscale on the laptop and the phones, signed in to the same account.
+2. `npm start`, then `npm run phone`. It prints `https://<laptop>.<tailnet>.ts.net:8443/`. (`npm run demo` does both.)
+3. On iPhone, use Share → **Add to Home Screen** for full screen.
+4. `npm run phone:off` stops sharing.
+
+Cloudflare quick tunnels don't work: they hold back Server-Sent Events.
+
+### Host on Render (no laptop)
+
+1. Render dashboard → **New → Blueprint** → pick this repo. It reads `render.yaml`.
 2. Fill in `GEMINI_API_KEY` and choose a `VOCA_PASSWORD`. Deploy (about 3 minutes).
 3. Open `https://voca-xxxx.onrender.com/glasses` on the phone (mobile data is fine). The browser asks for the password once; any username works.
 
-History resets on every deploy. The `starter` plan stays awake; `free` sleeps after 15 minutes idle.
+History resets on every deploy. The `starter` plan stays awake; `free` sleeps after 15 minutes idle (D-031).
 
-## Test each part on its own
-
-Every part works without the others, so each can be tested alone.
-
-- **Dashboard alone (no glasses):** hold **Space** (or click **Speak**) and talk into this computer's mic. Release to send. Answer with **Y/N**.
-- **Glasses simulator alone (no dashboard):** turn on **Play the voice on this device**. Even with no screen playing the voice, the server leaves "speaking" after 12 s.
-- **Two phones (main mock-up, D-033):** run `npm run demo`, then open the printed links. Phone 1, worn as the glasses: `/glasses` (camera only, shows no text). Phone 2, on the wheelchair: `/companion`. Point with phone 1 and just speak: phone 2 listens all the time. Clear speech is said straight away; otherwise phone 2 asks "Say this?" (Yes/No there, or nod phone 1). Phone 2 says it out loud.
-- **One phone:** open `/glasses?solo` on the phone, point at something, **hold the screen and speak**, let go. The suggestion appears on the screen ("Say this?"). **Nod** the phone to say it out loud through the phone speaker, **shake** for the next one. The dashboard only watches (D-026).
-- **Camera sources:** `/glasses` is the camera page. On a **phone** it is the glasses simulator. On a **laptop** it sends the **webcam** (a real camera, not a simulator). Real hardware posts to the same API: the **XIAO ESP32S3 Sense** tiny camera on the glasses (firmware to come). With no camera at all, `/glasses/test` is the **test bench** (drawn scenes, typed speech, Nod/Shake).
-- **Phone as the glasses (mock-up):** on a phone, `/glasses` shows only the rear camera behind a glasses frame. It has no buttons. Everything else happens on the dashboard: hold **Space** and speak into the laptop mic, and the phone sends its frame with that speech. Nod or shake the phone to answer (the camera sees the picture move, D-024), or press **Y/N**. Point at a menu item with your finger, and the AI finds the finger in the picture. Phones only allow the camera over https, so:
-  1. Install Tailscale on the laptop and the phone, signed in to the same account.
-  2. Run `npm start`, then `npm run phone`. It prints `https://<laptop>.<tailnet>.ts.net:8443/`.
-  3. Open that link plus `/glasses` on the phone, hold it sideways and tap once for full screen. iPhone Safari has no page full screen, so use Share → **Add to Home Screen** and open it from there.
-  4. `npm run phone:off` stops sharing.
-  On a laptop, `/glasses` shows the same view with the webcam.
-  Cloudflare quick tunnels don't work here: they hold back Server-Sent Events (D-021).
-- **Server alone:** `curl -X POST localhost:3000/api/frame -H 'content-type: application/json' -d '{"kind":"capture","pointing":false,"speechText":"teh peng"}'`, then watch `curl -N localhost:3000/api/stream`.
-
-## How the glasses talk to the server
+## How the parts talk to the server
 
 | Direction | Route | What |
 | --- | --- | --- |
-| Glasses → server | `POST /api/frame` | `preview` frames ~4 fps (image, pointing point, head motion) and one `capture` per tap (adds audio or text) |
-| Glasses → server | `POST /api/confirm` | `nod` / `shake`, detected on the glasses by `src/lib/gesture/` |
-| Dashboard → server | `POST /api/control` | capture request, retry, browse, language, spoken |
+| Glasses → server | `POST /api/frame` | `preview` frames ~4 fps (image, pointing point, head motion) and one `capture` per turn (adds audio or text) |
+| Glasses / companion → server | `POST /api/confirm` | `nod` / `shake` |
+| Dashboard / companion → server | `POST /api/control` | capture request (may carry laptop audio), retry, browse, spoken, reset |
 | Server → everyone | `GET /api/stream` | Server-Sent Events: `state`, `preview`, `capture`, `command` |
+| Anyone | `POST /api/interpret` | One-off interpretation (used by the eval scripts) |
 
-Shapes live in [src/lib/types.ts](src/lib/types.ts). Real glasses must speak the same API.
+Shapes live in [src/lib/types.ts](src/lib/types.ts). Real glasses must speak the same API. Every part works on its own (D-022). For example, the server alone:
+
+```bash
+curl -X POST localhost:3000/api/frame -H 'content-type: application/json' -d '{"kind":"capture","pointing":false,"speechText":"teh peng"}'
+curl -N localhost:3000/api/stream
+```
 
 ## Scripts
 
-- `npm run reset-history`: empty `data/history.json` before a demo.
-- `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types src/lib/gesture/imu.check.ts`, `node --experimental-strip-types src/lib/gesture/camera.check.ts`: self-checks.
+| Command | What |
+| --- | --- |
+| `npm run demo` | Build, share to phones, start, print links |
+| `npm run phone` / `phone:off` | Start or stop the Tailscale https link |
+| `npm run reset-history` | Empty `data/history.json` before a demo |
+| `npm run lint` | ESLint |
+| `npm run samples` | Download the APROCSA aphasia clips into `data/datasets/` (git-ignored, research licence) |
+| `npm run demo:clips -- <ids> --open` | Play APROCSA clips into the running server |
+| `npm run eval:clips` | Score the APROCSA clips (needs a key) |
+| `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs` | Make and score the 19-case synthetic eval set (results in `data/eval/`) |
+| `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types <file>.check.ts` | Self-checks (`*.check.ts` in `src/lib/ai`, `src/lib/gesture`, `src/lib/glasses/sim`) |
