@@ -12,18 +12,17 @@ web
 Next.js 16.5 App Router + TypeScript + Tailwind + shadcn/ui (DECISIONS D-007, D-018). Runs on the laptop (`npm run demo`) or on Render (D-031). Vercel is rejected (D-012).
 
 ## Users
-- **Wearer:** a stroke survivor with aphasia (persona: Mr Lim, 68, based on Dom's girlfriend's grandfather; SPEC §2.0). Uses a wheelchair and is physically weak. Understands well, can point, nod and shake, but speech comes out mumbled and fragmented. Speaks Singlish with Mandarin and Hokkien food terms; Voca answers in English only (D-020).
+- **Wearer:** a person with a motor speech disorder (dysarthria or apraxia of speech), main persona an adult with cerebral palsy (D-035; SPEC §2). Understands everything and knows what they want to say, but speech is slow and slurred. Often has limited or unsteady hand control, so answers with head movements; buttons are the fallback, often for a carer. Plain English, no local vocabulary (D-036).
 - **Room:** HackRift 2026 judges watching the dashboard on a projector during a 5-minute pitch, and the team operating it. (inferred: the dashboard's real audience is the judges, not the wearer.)
-- **Open:** the team may change the target user (for example to people with cerebral palsy). Not decided as of 2026-12-08.
 
 ## Product Purpose
-Voca combines what the wearer points at with the broken words they say. Clear speech is said straight away. Otherwise it offers its best sentence privately ("Say this?"), waits for Yes or a nod, then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
+Voca combines the wearer's slurred or broken speech with what they look or point at and what was just said. Clear speech is said straight away. Otherwise it offers its best sentence privately ("Say this?"), waits for a Yes (head up, a nod, or a button), then says it aloud. Success: the right sentence spoken within a few seconds, and judges understanding each step.
 
 ## Positioning
-Two partial signals (pointing + fragments) combined by multimodal AI, always confirmed by the wearer before a guess is spoken.
+Unclear speech plus context (what's in view, what was just said) combined by multimodal AI, always confirmed by the wearer before a guess is spoken. Unlike Voiceitt: no voice training, uses the scene and the conversation, checks before speaking.
 
 ## Operating Context
-Live demo at SIT Punggol on a projector, read from the back of a room. The wearer is seated, as in a wheelchair, at a printed hawker menu. The laptop webcam on `/glasses` stands in for the glasses camera (D-030); phones can too (`/glasses`, `/companion`).
+Live demo at SIT Punggol on a projector, read from the back of a room. The wearer is seated, as in a wheelchair, at a printed drinks menu. The laptop webcam on `/glasses` stands in for the glasses camera (D-030); phones can too (`/glasses`, `/companion`).
 
 ## Capabilities and Constraints
 - Dashboard with exactly 5 panels (D-006). No login, sessions or modes; a shared password on Render only.
@@ -35,9 +34,9 @@ Live demo at SIT Punggol on a projector, read from the back of a room. The weare
 - Use default shadcn colours for now (user, 2026-12-07).
 
 ## Evidence on Hand
-- Singapore stroke and aphasia statistics in docs/SPEC.md §1.2.
-- Synthetic eval: 19 cases, about 14–16 correct at #1, ~3.4 s (D-032, D-034). Synthetic voices, not real patients.
-- APROCSA clips from real people with aphasia: docs/RESEARCH-speech.md.
+- Cerebral palsy and dysarthria statistics in docs/SPEC.md §1.2 (check the originals before quoting).
+- Synthetic eval: 19 cases, 13–15 correct at #1 without local vocabulary, ~3.5 s (D-036). Synthetic voices, not real people.
+- No real dysarthric speech tested yet; TORGO / UA-Speech (CP speakers) or consented interview recordings next.
 - No user quotes yet; see docs/outreach-plan.md. Do not fabricate them.
 
 ## Product Principles

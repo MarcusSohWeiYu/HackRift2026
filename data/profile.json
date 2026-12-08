@@ -1,9 +1,9 @@
 {
-  "name": "Mr Lim",
+  "name": "Sam",
   "outputLanguage": "en",
-  "inputLanguages": ["en", "zh", "nan"],
-  "usualOrders": ["teh peng siew dai", "kopi O kosong"],
-  "commonNeeds": ["water", "toilet", "TV remote", "knee pain"],
-  "knownSubstitutions": { "telephone": "teh", "red": "hot" },
-  "notes": "Right hand weak; points with left hand."
+  "inputLanguages": ["en"],
+  "usualOrders": [],
+  "commonNeeds": ["water", "toilet", "help"],
+  "knownSubstitutions": {},
+  "notes": "Cerebral palsy with dysarthria. Knows exactly what to say; speech is slow and slurred. Limited hand control: points roughly and answers with head movements."
 }

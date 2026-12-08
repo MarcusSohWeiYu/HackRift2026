@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: "Voca",
-  description: "AI smart glasses that help stroke survivors with aphasia speak.",
+  description: "AI smart glasses that help people with slurred or broken speech be understood.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

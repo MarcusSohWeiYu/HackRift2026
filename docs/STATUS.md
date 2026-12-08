@@ -15,12 +15,12 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 ## 🗂 Board
 | ⬜ To do | 🟡 In progress | 👀 Review / testing | ✅ Done |
 | --- | --- | --- | --- |
-| F12 Eval chart · Dom | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
-| F13 Eval dataset (19 of 30) · all | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
-| F14 UI polish · Jeff | | | F02 Voice capture |
-| F15 Demo kit · Dom | | | F04 AI interpreter |
-| F16 Pitch + submission · Dom | | | F05 AI decision panel |
-| | | | F06 Confirm flow |
+| F18 Head-tilt Yes/No (D-037) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
+| F12 Eval chart · Dom | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
+| F13 Eval dataset (19 of 30, needs real dysarthric speech) · all | | | F02 Voice capture |
+| F14 UI polish · Jeff | | | F04 AI interpreter |
+| F15 Demo kit · Dom | | | F05 AI decision panel |
+| F16 Pitch + submission · Dom | | | F06 Confirm flow |
 | | | | F07 Speak out |
 | | | | F09 Personal memory |
 | | | | F11 Backup (as the test bench) |
@@ -31,13 +31,15 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 ## 👥 Team split
 | Person | Focus | Cards |
 | --- | --- | --- |
-| **Marcus** | 👓 Glasses. His Hyper glasses can't be used (D-030), so the prototype uses the laptop webcam and phones. | Free to help with F03/F08 checks, F13 recordings, F14 |
+| **Marcus** | 👓 Glasses. His Hyper glasses can't be used (D-030), so the prototype uses the laptop webcam and phones. | Free to help with F03/F08 checks, F18 head tilt, F13 recordings, F14 |
 | **Jeff** | 🖥 Dashboard, server, AI · integration lead | F14 UI polish, F17 user research |
 | **Dom** | 🎤 Demo & pitch | F15 Demo kit → F16 Pitch + submission → F12 Eval chart · lexicon/profile content |
 | **All** | | F13 recordings, rehearsal |
 
+**Target user changed (D-035):** people with motor speech disorders, main persona an adult with cerebral palsy and dysarthria. No Singapore vocabulary (D-036).
+
 **What's left:**
-- **Wed 9 Dec:** user research sessions (F17), eval chart (F12), demo kit and backup video (F15), feature freeze in the evening.
+- **Wed 9 Dec:** interviews with people with CP or dysarthria, carers or therapists, recorded with consent (F17), eval chart (F12), demo kit and backup video (F15), feature freeze in the evening.
 - **Thu 10 Dec, 10:30am:** submit (team target; hard deadline 11am).
 - **Fri 11 Dec:** finals at SIT Punggol.
 
@@ -84,27 +86,31 @@ Marcus's Hyper AI Capture Glasses give no camera or mic access (D-030). The XIAO
 Done as `/glasses/test` (drawn scenes, typed speech, Nod/Shake) and `npm run demo:clips` (plays recorded clips into the server). No separate UploadSource.
 
 ### ⬜ F12 · Eval chart
-- **Have:** `node scripts/eval-set.mjs` scores 19 synthetic cases (9 visual ordering, 7 conversation, 3 multi-turn) for top-1, top-3 and latency. Results in `data/eval/results-*.json` (git-ignored). Baseline 13/19 top-1; latest run (v6) 14/19 top-1, 15/19 top-3, 4 said without asking, 0 wrong among those, ~3.4 s.
+- **Have:** `node scripts/eval-set.mjs` scores 19 synthetic cases (9 visual ordering, 7 conversation, 3 multi-turn) for top-1, top-3 and latency. Results in `data/eval/results-*.json` (git-ignored). Baseline 13/19 top-1; with Singapore vocabulary (v6) 14/19; without it (D-036) 13 and 15/19 in two runs, ordering 9/9, 1–2 wrong said without asking, ~3.5 s.
 - **Still to do:** a chart for the slides; optionally the audio-only vs image + audio comparison.
 - **Depends on:** F13
 
 ### ⬜ F13 · Eval dataset
-- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices, slowed and muffled as a stand-in for slurred speech, plus 6 APROCSA clips from real people with aphasia (`npm run samples`).
-- **Still to do:** reach 30 cases; record some with real human voices.
+- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices, slowed and muffled as a stand-in for slurred speech, plus 6 APROCSA clips from people with aphasia (`npm run samples`, now less relevant).
+- **Still to do:** real dysarthric speech: TORGO / UA-Speech (speakers with CP, research licences) and consented interview recordings. Replace `m-sugar` ("kosong" is a Singapore word, D-036). Reach 30 cases.
 
 ### ⬜ F14 · UI polish
 Readable from 3 m on a projector; every error state handled.
 
 ### ⬜ F15 · Demo kit
-Printed hawker menu (or `/menus`), seated wearer, speaker, `npm run demo` checklist, rehearsal, **backup demo video**. Decide laptop vs Render for the venue.
+Printed drinks menu (or `/menus`), seated wearer, speaker, `npm run demo` checklist, rehearsal, **backup demo video**. Decide laptop vs Render for the venue.
 
 ### ⬜ F16 · Pitch + submission
 Slides with the eval chart and user research quotes, submission write-up, submit by 10:30am Thu 10 Dec.
 - **Depends on:** F12, F17
 
+### ⬜ F18 · Head-tilt Yes/No
+Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No; nod and shake keep working; buttons stay (D-037, SPEC §6.3). Add pitch up into an angle from when the candidate appears; hold time in `src/config.ts`. Files: `src/lib/gesture/*`, `src/config.ts`, the gesture hint text on `/companion` and the dashboard.
+- **Done when:** 8 of 10 holds each way are recognised on a worn phone, nods still work, and a still head for 10 s gives no answer.
+
 ### 🟡 F17 · User research · @Jeff
-Contact S3, SNSA, SIT speech therapy students and Aphasia SG for 15–20 minute sessions. Plan, messages and questions: [outreach-plan.md](outreach-plan.md). The team may change the target user (for example to cerebral palsy); confirm it with therapists first.
-- **Done when:** 2–3 quotes (with permission) and the top 3 findings are in the pitch and submission docs.
+Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists (CPAS first), recorded with consent. Plan, messages and questions: [outreach-plan.md](outreach-plan.md).
+- **Done when:** 2–3 quotes (with permission), the top 3 findings, and ideally one real person's story are in the pitch and submission docs.
 
 ---
 
@@ -112,5 +118,6 @@ Contact S3, SNSA, SIT speech therapy students and Aphasia SG for 15–20 minute 
 _(issue · who found it · card ID)_
 - "chi... rice" is still heard as fried rice · Jeff · F04
 - A blank view or a scene moving on its own can read as head motion · Jeff · F08
-- Not tested on real dysarthric speech beyond the APROCSA clips · Jeff · F13
+- Not tested on real dysarthric speech · Jeff · F13
+- A clear-sounding wrong transcript can be spoken without asking ("chi... rice" → "Fried rice.") · Jeff · F04
 - Render: `render.yaml` is ready, but no live deploy has been confirmed · Jeff · F15

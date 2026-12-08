@@ -2,7 +2,7 @@
 
 > `CLAUDE.md` is a symlink to this file, so Claude, Kiro and any other agent read the same instructions. Edit `AGENTS.md` only.
 
-**Voca:** AI smart glasses that help stroke survivors with aphasia speak. The user points at something and says broken words. Gemini combines the image and the audio into 3 candidate sentences. Clear speech is said straight away; anything else is checked with the user first (Yes/No or a nod), then Voca speaks the sentence aloud. A 5-panel dashboard shows judges each step. How to run it: [README.md](README.md).
+**Voca:** AI smart glasses for people with motor speech disorders (dysarthria, apraxia of speech), e.g. people with cerebral palsy (D-035). The user says what they mean, slurred or broken, and can look or point at things. Gemini combines the audio, the image and the conversation into 3 candidate sentences. Clear speech is said straight away; anything else is checked with the user first (a head movement, or Yes/No as fallback), then Voca speaks the sentence aloud. A 5-panel dashboard shows judges each step. How to run it: [README.md](README.md).
 
 This is a **HackRift 2026 hackathon build**. Submission is due **Thu 10 Dec (Day 4), 11:00** (team target: 10:30). The goal is a reliable live demo, not production code.
 
@@ -38,7 +38,8 @@ Check [docs/DECISIONS.md](docs/DECISIONS.md) before changing any of these, the f
 - Runs on the laptop (`npm start`) or on Render (`render.yaml`, D-031). No login, sessions or modes; on Render a shared `VOCA_PASSWORD` gate protects the key.
 - Prototype camera = laptop webcam on `/glasses` (D-030); Marcus's Hyper glasses can't be used. Phones can stand in for the glasses (`/glasses`, `/companion`, D-033).
 - Dashboard = **exactly 5 panels**: Live view, Heard, AI decision, Confirmation, Spoken.
-- Nod/shake = glasses camera motion (tilts down then up = yes; swings left and right = no), D-024. A fixed webcam can't see a nod, so use Y/N.
+- Head gestures = glasses camera motion (D-024): nod or hold up = yes; shake or hold down = no (hold gestures still to build, D-037). A fixed webcam can't see head movement, so use Y/N.
+- No Singapore or other local vocabulary in the prompt; plain English; names come from what's visible (D-036).
 - Output is English only (D-020). Voice = Gemini TTS (Charon) whenever `GEMINI_API_KEY` is set; no browser voice (D-027). `TTS_PROVIDER=elevenlabs` swaps it.
 
 ## Commands

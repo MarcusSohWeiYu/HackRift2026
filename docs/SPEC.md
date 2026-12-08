@@ -1,9 +1,9 @@
 # Voca: Project Spec (HackRift 2026)
 
-> **Name:** Voca (from "voice" / "vocal"): giving stroke survivors with speech impairment their voice back.
-> **One line:** AI smart glasses that help stroke survivors with aphasia speak. Voca combines what they **point at** with the **broken words** they manage to say, works out the sentence they mean, checks it with them, and then **speaks it aloud**.
+> **Name:** Voca (from "voice" / "vocal"): so people with unclear speech are understood the first time.
+> **One line:** AI smart glasses for people with motor speech disorders (dysarthria, apraxia of speech), such as people with cerebral palsy. They say what they mean, slowly or slurred, and can look or point at what they mean. Voca works out the clear sentence, checks it with them by a head movement, and then **speaks it aloud**.
 > **This file is the source of truth for what we build and why.** How to run it is in `README.md`. Progress is in `docs/STATUS.md`. Decisions are in `docs/DECISIONS.md` (a later decision wins over this file).
-> _Updated to match the build on 2026-12-08._
+> _Target user changed on 2026-12-08 from stroke survivors with aphasia to people with motor speech disorders (D-035)._
 
 ---
 
@@ -28,75 +28,70 @@
 ## 1. The problem
 
 ### 1.1 Problem statement
-Many stroke survivors in Singapore are left with **aphasia**. Their intelligence is intact, but the words come out fragmented or wrong ("telephone... oolong... tea"). They know exactly what they want, but everyday moments like ordering at a hawker stall or asking for water become frustrating and isolating, and someone else often has to speak for them.
+People with **motor speech disorders** know exactly what they want to say, and their language is intact, but the muscles or the planning for speech don't cooperate. Speech comes out slow, slurred, effortful or broken. Strangers, shop staff and voice assistants often can't understand them, so a family member speaks for them or they give up.
+- **Dysarthria:** weak or poorly controlled speech muscles. Common in **cerebral palsy (CP)**, and after a stroke, brain injury, Parkinson's or MND.
+- **Apraxia of speech:** the brain struggles to plan the mouth movements, so sounds come out distorted or inconsistent. In adults it usually follows a stroke; in children it is childhood apraxia of speech.
 
-### 1.2 Evidence (cite in the pitch)
-- **Scale:** More than **8,000** adults in Singapore had a stroke in 2018. About **1 in 3** survivors were diagnosed with aphasia (Singapore Stroke Registry 2018, cited by TTSH).
-- **Intelligence is intact:** aphasia affects communication, not IQ (SingHealth / HealthXchange).
-- **Dysarthria** (slurred speech from weak muscles) affects up to **42%** of stroke survivors (JMIR Formative Research, 2026).
-- **Our scenario is documented:** TTSH describes a patient pointing at coffee on a menu while saying *"Telephone ... oolong ... tea!"*
-- **Pictures help:** people with aphasia often process images more easily. MOH's Stroke Services Improvement team released a **pictorial communication booklet** in Oct 2025.
-- **Communication partners matter:** family and caregivers play a crucial role in helping people with aphasia communicate (NNI / SingHealth).
-- **Who needs it most:** people with non-fluent (Broca's) aphasia or dysarthria, who understand well but get out only a word or two, especially in the first weeks after a stroke. Many people with mild (anomic) aphasia speak almost normally and don't need Voca. Confirm this with therapists (§12.2).
+### 1.2 Evidence (cite in the pitch; check the originals before quoting)
+- **CP:** speech or language problems in about **50–58%** of children with CP (registry studies: Bax et al. 2006; Himmelmann et al. 2013). An EU research summary says nearly **90%** of children with CP have dysarthria at some point.
+- **Not everyone can speak:** about **1 in 4** children with CP can't talk (Novak et al. 2012). Voca is for those who can speak but aren't understood.
+- **Adults are under-served:** dysarthria stays a main speech problem for many adults with CP, and about half of young adults with CP who needed speech therapy said the need was unmet (Rioual et al. 2024).
+- **Stroke:** dysarthria affects up to **42%** of stroke survivors (JMIR Formative Research, 2026).
+- **Singapore:** Cerebral Palsy Alliance Singapore (CPAS) has a speech and language team for children and adults, and fits communication devices for people with reduced speech intelligibility.
+- **Standard speech recognition fails on dysarthric speech**, which is why specialised apps such as Voiceitt exist.
 
 ### 1.3 Why existing options fall short
 | Existing option | Limitation |
 | --- | --- |
-| Paper picture boards / pictorial booklet | Fixed vocabulary, slow, can't build a sentence, doesn't speak |
-| AAC apps (e.g. GusAI Speech) | Grid- or phrase-based; don't use what the person is **pointing at**; not localised to Singapore vocabulary; need reading and a steady hand |
-| Standard speech-to-text / Siri | Fails on unclear or aphasic speech |
-| ChatGPT / Gemini live camera mode | Not built for aphasia; no confirmation step; no personal profile; not hands-free; doesn't speak **on behalf of** the user |
-| Research wearables (Revoice choker, Neural Drive BCI) | Specialised hardware or clinical stage; not built around pointing + speech |
+| Picture / letter boards | Slow, fixed vocabulary, need a steady hand, don't speak |
+| AAC apps and eye-gaze devices | Built for people who can't speak; slow to type; ignore the speech the person *can* produce |
+| Standard speech-to-text / Siri | Fails on slurred or distorted speech |
+| Voiceitt (dysarthric speech recognition) | Needs voice training first; uses only the audio, not what the person is looking at or what was just said; no check before speaking |
+| ChatGPT / Gemini live camera mode | Not built for speech disorders; no check before speaking; not hands-free; doesn't speak **on behalf of** the user |
 
 ### 1.4 Our insight
-People with aphasia already communicate with **two partial signals at once**: they **point** and they say **fragments**. Neither is enough alone, but **together they're often enough** to work out what's meant. A multimodal AI can combine both signals with the conversation and the person's habits.
+Unclear speech plus context is often enough. Voca combines **three partial signals**: the sounds the person makes, **what they are looking or pointing at**, and **what the other person just said**. Neither alone is enough; together they usually pin down the sentence. A quick head movement confirms it before anyone hears it.
 
 ---
 
 ## 2. Target users
 
-> **Open (2026-12-08):** the team may change the target user, for example to people with cerebral palsy. Until that is decided, this section stands.
-
-### 2.0 Why we built this
-Dom's girlfriend's grandfather had a stroke some years ago. He now uses a wheelchair and is physically weak. He still tries to speak, but it comes out mumbled and hard to understand. He can still **point**, for example at a menu. Pointing tells us *what* he means; his mumbled words tell us *what he wants about it*. Voca combines the two (plus what the camera sees and his profile), turns them into a clear sentence, and the phone says it for him once he confirms.
-
-Mumbling may be **dysarthria** (weak speech muscles) rather than aphasia (a language problem), or both. Ask the family which one his doctor named.
+### 2.0 Who we are building for
+People with motor speech disorders who **can speak but are hard to understand**, and whose understanding is intact:
+- **Main persona: an adult with cerebral palsy and dysarthria.**
+- **Also:** people with dysarthria or apraxia of speech after a stroke or brain injury.
+- **Not for:** people who can't speak at all (they need AAC or eye gaze), or people who don't understand language well enough to check a guess.
 
 What this means for the product:
-- **Hands-free:** he can't comfortably hold up a phone or tablet, so the camera sits on his glasses.
-- **Seated view:** the camera sees the world from wheelchair height, often looking up at a counter or menu. Visuals and the pitch show a seated, frail user.
-- **Speech is a weak signal:** expect mumbled, slurred speech, not just wrong words. Pointing and context carry more of the weight.
-- **Low effort to confirm:** a small nod or one tap, not a long interaction.
+- **Hands-free:** many have limited or unsteady arm and hand control, so the camera sits on the glasses and confirming is done with the head (§6.3). Tapping a button is the fallback, often for a carer.
+- **Pointing is optional:** a rough point, or simply looking at the thing (the centre of the camera view), is enough.
+- **Speech is the main signal:** usually a whole sentence, slurred or slow, not single words. Context fills the gaps.
+- **Low effort to confirm:** one slow head movement, not a long interaction.
+- **Anywhere:** no local vocabulary list. Voca reads what's in front of the person (menus, signs, objects) instead (D-036).
 
-### 2.1 Primary user: a stroke survivor with aphasia
-**Persona: Mr Lim, 68** (based on the person above)
-- Retired. Had a stroke and now has expressive aphasia with dysarthria: his speech is mumbled and slurred.
-- Uses a wheelchair and is physically weak, but can still point, nod and shake his head. Right hand weak; points with his left.
-- Understands most of what's said to him.
-- Speaks Singlish with Mandarin and Hokkien food terms, e.g. "teh... peng... siew..." Voca answers in English (D-020).
-- Wants independence: to order his own kopi without his family speaking for him.
+### 2.1 Persona: Sam, 24 (draft; replace with a real story from the interviews, §12.2)
+- Has cerebral palsy with dysarthria. Speaks in full sentences, but slowly and slurred; strangers often ask Sam to repeat.
+- Uses a wheelchair. Arm movements are unsteady, so pointing is rough and tapping a small phone button is hard. Head control is good enough for slow up/down and side-to-side movements.
+- Understands everything and knows exactly what he wants to say.
+- Wants to order for themself and chat with people who don't know his voice, without a family member translating.
 
-**Who it suits:**
-- **Best fit:** mild-to-moderate expressive aphasia or dysarthria, where comprehension is mostly intact.
-- **Less suitable:** severe receptive aphasia, since they may not notice a wrong guess. List it as a limitation.
-
-### 2.2 Secondary: caregiver / family (pitch only)
-They set up the person's profile (usual orders, common needs, words he substitutes). For the MVP, this is `data/profile.json`.
+### 2.2 Secondary: carer / family (pitch only)
+They set up the person's profile (common needs, usual orders, how certain words sound). For the MVP, this is `data/profile.json`. They can tap Yes/No for the person if needed.
 
 ### 2.3 Listener
-The stall owner, nurse or family member who hears the clear spoken sentence. They don't need to do anything. Their question ("hot or cold?") is used as context for the reply.
+The shop staff, nurse, classmate or family member who hears the clear spoken sentence. They don't need to do anything. Their question ("hot or cold?") is used as context for the reply.
 
 ---
 
 ## 3. Use cases
 
-- **Ordering (request):** Mr Lim points at "Teh Peng" and says *"teh... ah... peng... siew..."*. Voca proposes **"One teh peng, less sweet, please."** He confirms, and it's spoken aloud.
-- **Replying (reply):** the stall owner asks "Hot or cold?" and he says *"co..."*. Voca proposes **"Cold, please."** The previous question ("tea or coffee?") is remembered too.
-- **Daily needs:** he points at a water bottle and says *"wa... wa... cup."* Voca proposes **"Can I have some water, please?"**
-- **Discomfort:** he points at his knee and says *"pain... pain."* Voca proposes **"My knee hurts."** The output gets an urgency flag. Voca never diagnoses.
-- **Clear speech:** if he says a clear, complete sentence, it's spoken as said, with no check (D-034).
+- **Ordering (request):** Sam looks at "Lemon Tea" on a drinks menu and says *"le... mon... tea"* (heard as "lottery"). Voca proposes **"One lemon tea, please."** Sam tilts their head up to confirm, and it's spoken aloud.
+- **Replying (reply):** the server asks "Hot or cold?" and Sam says *"co..."*. Voca proposes **"Cold, please."** The previous question ("tea or coffee?") is remembered too.
+- **Daily needs:** Sam looks at a water bottle and says *"wa... ter... cup"*. Voca proposes **"Can I have some water, please?"**
+- **Discomfort:** Sam says *"neck... hurt"*. Voca proposes **"My neck hurts."** The output gets an urgency flag. Voca never diagnoses.
+- **Clear speech:** if a sentence comes out clearly, it's spoken as said, with no check (D-034).
 
-> The user never picks a mode. Gemini decides by itself whether he is replying or requesting (D-032).
+> The user never picks a mode. Gemini decides by itself whether the person is replying or requesting (D-032).
 
 ---
 
@@ -104,11 +99,12 @@ The stall owner, nurse or family member who hears the clear spoken sentence. The
 
 1. **A guess is never spoken without the user's Yes.** Only clear, complete speech is said straight away (D-034).
 2. **The check is private, the voice is public** (D-026): the candidate goes to the wearer first; only after Yes is it said out loud.
-3. **Dignity:** first-person sentences ("I want..."), so the user speaks for themselves.
+3. **Dignity:** first-person sentences ("I want..."), in the person's own words. Voca clarifies; it doesn't put words in their mouth.
 4. **Rejecting is cheap:** No shows the next option. After 3 No's, "None of these. Try again."
 5. **Large, simple, visual UI.**
 6. **No medical diagnosis.**
 7. **Privacy:** full images aren't stored. Only text history is saved.
+8. **Works anywhere:** no built-in local vocabulary (D-036).
 
 ---
 
@@ -119,7 +115,7 @@ The stall owner, nurse or family member who hears the clear spoken sentence. The
 2. **Capture:** hold **Space** / click **Speak** on the dashboard (laptop mic), the always-listening `/companion` phone (D-034), or hold the screen on `/glasses?solo`.
 3. **Pointing:** Gemini finds the finger in the picture; a tap draws a marker instead (D-021). Gemini reads the menu names it can see and names the item from that list (D-032).
 4. **AI interpretation:** two Gemini calls: a literal transcript with no context, then the interpreter with the image, audio, transcript, profile, history and conversation. Returns **3 ranked candidates** as streamed JSON (D-015, D-028).
-5. **Confirmation:** Yes/No on the companion or dashboard, Y/N keys, or nod/shake from the camera motion when the camera moves with the head (D-024).
+5. **Confirmation:** nod/shake from the camera motion when the camera moves with the head (D-024); Yes/No on the companion or dashboard and Y/N keys as fallback. **To build:** hold the head up = Yes, hold it down = No (D-037, §6.3).
 6. **Speak out:** Gemini TTS, voice Charon (D-027).
 7. **Live dashboard:** the 5 panels in §8. This is what judges watch.
 8. **Personalisation:** `profile.json`, confirmed-sentence history, and heard → meant pairs in the prompt (D-032).
@@ -150,18 +146,22 @@ The stall owner, nurse or family member who hears the clear spoken sentence. The
 - **Speaker:** the companion phone, the solo phone, or the dashboard laptop. The dashboard stays silent while a phone is the glasses.
 - **Real product:** the camera is in the glasses. The paired phone calls Gemini and says the sentence through its own speaker. A small whisper speaker on the temple gives the private check (D-026, D-033).
 
-### 6.3 Nod / shake from camera motion
-The camera moves with the head, so a head gesture shifts the whole picture.
+### 6.3 Head gestures from camera motion
+The camera moves with the head, so a head movement shifts the whole picture. Many of our users can't easily lift a hand to tap a button, so **the head is the main way to answer**; buttons are the fallback (often for a carer).
 
-| Gesture | Camera movement | Meaning |
-| --- | --- | --- |
-| **Nod** | tilts **down**, then back **up** | ✅ YES |
-| **Shake** | swings **left ↔ right**, at least twice | ❌ NO → next candidate |
-| Still | almost no motion | waiting |
+| Gesture | Camera movement | Meaning | Status |
+| --- | --- | --- | --- |
+| **Hold up** | tilts **up** and stays there ~1 s | ✅ YES | to build (D-037) |
+| **Nod** | tilts **down**, then back **up**, quickly | ✅ YES | built |
+| **Hold down** | tilts **down** and stays there ~1 s | ❌ NO → next candidate | to build (D-037) |
+| **Shake** | swings **left ↔ right**, at least twice | ❌ NO → next candidate | built |
+| Still | almost no motion | waiting | built |
 
-**As built (`src/lib/gesture/camera.ts`, D-024):** block matching on a 96×54 grey copy, then one Lucas-Kanade step, turned into pitch and yaw rates with a 65° field of view. The rates feed the same nod/shake detector as a gyroscope would (`src/lib/gesture/imu.ts`, D-017). Thresholds are in `src/config.ts`.
+**Why hold up = Yes and hold down = No:** a held tilt is one slow movement, easier than a repeated shake for someone with limited head control. A tired head tends to drop forward, so a false "down" must be the harmless answer: a false No only shows the next option, while a false Yes speaks out loud. The ~1 s hold separates "hold down" from the quick down-and-up of a nod. The hold time should be tunable per person (`src/config.ts`), and the angle is measured from where the head was when the candidate appeared, so a head that rests tilted still works.
 
-**Limits:** a blank view (lens covered, dark room) reads as still; a scene moving on its own can look like head motion; a fixed laptop webcam can't see a nod, so use Y/N. If real glasses have a gyroscope, send its rates instead.
+**As built (`src/lib/gesture/camera.ts`, D-024):** block matching on a 96×54 grey copy, then one Lucas-Kanade step, turned into pitch and yaw rates with a 65° field of view. The rates feed the same nod/shake detector as a gyroscope would (`src/lib/gesture/imu.ts`, D-017). Thresholds are in `src/config.ts`. Hold detection needs the pitch rate added up into an angle since the candidate appeared.
+
+**Limits:** a blank view (lens covered, dark room) reads as still; a scene moving on its own can look like head motion; involuntary head movements (common in dyskinetic CP) can trigger a gesture, so longer holds or the buttons are needed for those users; a fixed laptop webcam can't see head movement, so use Y/N. If real glasses have a gyroscope, send its rates instead.
 
 ---
 
@@ -180,7 +180,7 @@ Clear complete speech? ── yes ──► speak it as said
    │ no
    ▼
 Confirm privately: "Say this?" (companion / dashboard / solo phone)
-   Yes or nod → speak      No or shake → next candidate      3× No → "Try again"
+   Yes (head up / nod / button) → speak      No (head down / shake / button) → next      3× No → "Try again"
    ▼
 Speak: Gemini TTS + huge text on Panel ⑤ → history saved → idle
 ```
@@ -198,12 +198,12 @@ Single page at `/`, screen-shared during the demo. 16:9, readable from the back 
 ┌──────────────────────────────┬───────────────────────────────┐
 │ ① LIVE GLASSES VIEW          │ ② WHAT WE HEARD               │
 │  live feed + pointing marker │  waveform + literal transcript│
-│  + head-motion arrow (↑↓←→)  │  "teh... ah... peng... siew"  │
+│  + head-motion arrow (↑↓←→)  │  "le... mon... tea"            │
 ├──────────────────────────────┼───────────────────────────────┤
 │ ④ CONFIRMATION               │ ③ HOW THE AI DECIDED          │
-│  "One teh peng, less sweet,  │  🖼 sees: "Teh Peng (menu)"    │
-│   please."                   │  🎤 hears: "teh..peng..siew"   │
-│  ✅ YES   ❌ NO   (Y / N)      │  👤 profile: usually less sweet│
+│  "One lemon tea, please."    │  🖼 sees: "Lemon Tea (menu)"   │
+│                              │  🎤 hears: "lottery"           │
+│  ✅ YES   ❌ NO   (Y / N)      │  👤 profile: none             │
 │                              │  → 3 candidates + conf. bars  │
 ├──────────────────────────────┴───────────────────────────────┤
 │ ⑤ 🔊 SPOKEN SENTENCE (huge text)                              │
@@ -280,16 +280,16 @@ The routes and their directions are in `README.md`; the shapes are in `src/lib/t
 ```json
 {
   "mode": "request",
-  "transcript_guess": "teh ... peng ... siew",
-  "detected_object": "Menu item 'Teh Peng' on the drinks board",
-  "profile_hint": "Usually orders teh peng siew dai",
+  "transcript_guess": "lottery",
+  "detected_object": "Menu item 'Lemon Tea' on the drinks board",
+  "profile_hint": "none",
   "candidates": [
-    { "text": "One teh peng, less sweet, please.", "icon": "🧋", "confidence": 0.82 },
-    { "text": "One teh peng, please.", "icon": "🧋", "confidence": 0.11 },
-    { "text": "One teh O peng, please.", "icon": "🍹", "confidence": 0.04 }
+    { "text": "One lemon tea, please.", "icon": "🍋", "confidence": 0.82 },
+    { "text": "One iced lemon tea, please.", "icon": "🍋", "confidence": 0.11 },
+    { "text": "Can I have this, please?", "icon": "👉", "confidence": 0.04 }
   ],
   "urgency": "none",
-  "reasoning_short": "Pointing at Teh Peng; 'siew' likely 'siew dai'; profile prior."
+  "reasoning_short": "Pointing at Lemon Tea; 'lottery' sounds like 'lemon tea'."
 }
 ```
 `urgency` is `"none" | "discomfort" | "help"`. The real type has more fields (`finger_seen`, `visible_items`, `partner_said`, `wearer_said`, clear-speech flags); see `types.ts`.
@@ -321,56 +321,32 @@ The routes and their directions are in `README.md`; the shapes are in `src/lib/t
 ## 10. Prompt
 
 The prompt is in `src/lib/ai/prompt.ts`; read it there, not here. Its main rules:
-- Combine the pointed object, the sounds, the conversation and the profile. Neither the picture nor the audio alone is reliable.
+- The user has a motor speech disorder: they know what they want to say, but sounds come out slurred, slow, distorted or broken.
+- Combine the sounds, what is looked or pointed at, the conversation and the profile. Neither the picture nor the audio alone is reliable.
 - Candidate 1 stays closest to the words heard. Clear speech is kept as said; the profile only breaks ties (D-028, D-034).
-- Decide `mode`: **reply** answers what the partner said; **request** names what is pointed at (D-032).
-- First person, short, polite, natural Singapore English. One emoji icon. Confidences sum to ≤ 1.
-- Set urgency for pain, distress or needing help. Never diagnose or give medical advice.
+- Decide `mode`: **reply** answers what the partner said; **request** names what is pointed at, using names read off the menu or signs (`visible_items`, D-032).
+- First person, short, polite, natural everyday English. One emoji icon. Confidences sum to ≤ 1.
+- No built-in vocabulary list (D-036). Set urgency for pain, distress or needing help. Never diagnose or give medical advice.
 - Return only JSON matching the schema.
 
-### 10.1 Vocabulary (`data/lexicon.json`), always included
-
-**Hawker terms:**
-
-| Term | Meaning |
-| --- | --- |
-| Kopi | Coffee with condensed milk |
-| Kopi O | Black coffee with sugar |
-| Kopi C | Coffee with evaporated milk and sugar |
-| Teh | Tea with condensed milk |
-| Teh O | Black tea with sugar |
-| Teh C | Tea with evaporated milk and sugar |
-| Peng | Iced |
-| Siew dai | Less sweet |
-| Kosong | No sugar |
-| Gah dai | More sweet |
-| Gao | Strong |
-| Po | Weak |
-| Teh tarik | Pulled milk tea |
-| Milo dinosaur | Iced Milo topped with Milo powder |
-| Da bao / ta pau | Takeaway |
-| Common foods | Chicken rice, char kway teow, laksa, wonton mee, nasi lemak, kaya toast, half-boiled eggs |
-
-**Daily needs:** water, hungry, toilet, pain (where), cold/hot, fan/aircon, TV/remote, phone/call someone, medicine, tired/sleep, go out, help.
+`data/lexicon.json` (Singapore hawker terms) is now used only by the offline mock (`src/lib/ai/mock.ts`), never sent to Gemini.
 
 ---
 
 ## 11. Demo script (Fri 11 Dec, about 2 minutes of the 5)
 
-**Setup:** the wearer sits, as in a wheelchair, at a printed hawker menu (or `/menus` on a screen). The laptop runs `npm run demo` (or Render), screen-shares the dashboard, and the companion phone or a speaker plays the voice.
+**Setup:** the wearer sits, as in a wheelchair, at a printed drinks menu (or `/menus` on a screen). The laptop runs `npm run demo` (or Render), screen-shares the dashboard, and the companion phone or a speaker plays the voice.
 
-1. **Hook (20s):**
-   - "1 in 3 stroke survivors in Singapore lose their words, but not their minds."
-   - Play audio: "telephone... oolong... tea."
-2. **Problem (20s):** Mr Lim can't order his own kopi, so his daughter speaks for him.
+1. **Hook (20s):** play a real (consented) clip of slurred speech from the interviews: "Did you understand that? Most people don't, and that happens to them every day."
+2. **Problem (20s):** they know exactly what they want to say; strangers can't understand them, so someone else speaks for them.
 3. **Live demo (60s):**
-   - The wearer points at "Teh Peng" and says "teh... peng... siew..."
-   - On the dashboard: the live view, the heard panel's fragments, the AI panel's reasoning and confidence bars.
-   - The wearer says Yes, and Voca says **"One teh peng, less sweet, please."**
-   - Second run: the stall owner asks "Hot or cold?", the wearer says "co..." and Voca replies.
-   - Optional: say No to the first option, then Yes to the second.
-4. **Evidence (15s):** the eval chart (§12) and user research quotes.
-5. **Close (5s):** "Voca gives them their voice. They still choose the words."
+   - The wearer looks at "Lemon Tea" and says "le... mon... tea", slurred.
+   - On the dashboard: the live view, the heard panel's literal transcript ("lottery"), the AI panel's reasoning and confidence bars.
+   - The wearer tilts their head up (or presses Yes), and Voca says **"One lemon tea, please."**
+   - Second run: the server asks "Hot or cold?", the wearer says "co..." and Voca replies.
+   - Optional: shake for No on the first option, then Yes on the second.
+4. **Evidence (15s):** the eval chart (§12) and interview quotes.
+5. **Close (5s):** "Voca doesn't speak for them. It makes sure they're understood."
 
 **Backup:** a pre-recorded demo video, the test bench, and `npm run demo:clips`.
 
@@ -379,13 +355,13 @@ The prompt is in `src/lib/ai/prompt.ts`; read it there, not here. Its main rules
 ## 12. Impact evidence (required)
 
 ### 12.1 Simulation test
-- **Have:** 19 synthetic cases in `scripts/eval-cases.json` (9 ordering with menu photos, 7 conversation replies, 3 multi-turn). Audio is macOS voices, slowed and muffled as a stand-in for slurred speech, not real patients. Run `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs`.
-- **Results so far (top-1 of 19):** baseline 13; after D-032 14–16 across runs (latest 14, top-3 15) at ~3.4 s. 4 of 19 were said without asking, all correct (D-034).
-- **Real aphasic speech:** 6 APROCSA clips from stroke survivors with aphasia (docs/RESEARCH-speech.md). Partner vs wearer was separated in all 6; meaning was right in 2, plausible in 2, wrong or unstable in 2.
-- **Still to do:** reach 30 cases, add real human recordings, and make a chart for the slides (F12, F13).
+- **Have:** 19 synthetic cases in `scripts/eval-cases.json` (9 ordering with menu photos, 7 conversation replies, 3 multi-turn). Audio is macOS voices, slowed and muffled as a stand-in for slurred speech, not real people. Run `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs`.
+- **Results (top-1 of 19):** baseline 13; with the Singapore vocabulary 14–16 (latest 14). Without it (D-036), two runs: 13 and 15 (ordering 9/9 both times, up from 7/9). Clear speech said without asking: 4–6 per run, 1–2 wrong ("chi... rice" heard clearly as "Fried rice"). One case (`m-sugar`, "no... kos" for *kosong*) depends on a Singapore word and should be replaced.
+- **Old real-speech clips:** 6 APROCSA clips from people with aphasia (docs/RESEARCH-speech.md). Less relevant now.
+- **Still to do:** test on real dysarthric speech. The **TORGO** and **UA-Speech** datasets include speakers with CP and dysarthria (research licences). Plus consented recordings from the interviews (§12.2). Then a chart for the slides (F12, F13).
 
 ### 12.2 Human feedback
-- Talk to at least one of: a speech therapist, a stroke survivor or caregiver, or Stroke Support Station (S3) / SNSA. Get 2–3 quotes with permission.
+- Talk to at least one of: a speech therapist (e.g. at CPAS), a person with CP or dysarthria, or a carer. Record with consent. Get 2–3 quotes with permission, and if possible a real person's story for the pitch (§2.1).
 - Plan, messages and questions: `docs/outreach-plan.md`.
 
 ---
@@ -398,7 +374,7 @@ Work is split into **feature cards** on the board in `docs/STATUS.md`.
 | --- | --- |
 | **Marcus** | 👓 Glasses. His Hyper glasses can't be used (D-030); helps with testing and recordings |
 | **Jeff** | 🖥 Dashboard, server and AI · integration lead · user research |
-| **Dom** | 🎤 Demo & pitch · eval chart · lexicon/profile content |
+| **Dom** | 🎤 Demo & pitch · eval chart · profile content |
 | **All** | Eval recordings, rehearsal |
 
 The shared contract is `src/lib/types.ts`.
@@ -417,33 +393,31 @@ The shared contract is `src/lib/types.ts`.
 
 ## 15. Judge Q&A prep
 
-- **"Why not ChatGPT/Gemini live?"**
-  - Voca is built for aphasia: it combines pointing with fragmented speech and uses local vocabulary.
-  - It checks with the user before a guess is spoken, speaks *for* the user, and learns their profile and word substitutions.
-- **"How is this different from Neural Drive?"**
-  - Neural Drive is a brain–computer interface for people who can't move or speak.
-  - Voca serves the larger group who *can* point and say fragments, but whose words come out wrong.
+- **"Why not Voiceitt?"** Voiceitt only listens, and needs voice training first. Voca also uses what the person is looking at and what was just said, works on day one, and checks with the person before anything is spoken.
+- **"Why not ChatGPT/Gemini live?"** It isn't built for speech disorders: no check before speaking, not hands-free, doesn't speak *for* the user, doesn't learn how this person sounds.
 - **"What if it's wrong?"** A guess is never spoken without a Yes. It offers 3 ranked options, and our eval measures top-1 and top-3 accuracy.
+- **"What if they can't move their hands?"** They answer with the head: hold up for Yes, hold down or shake for No. Buttons are only the fallback.
+- **"Involuntary movements?"** The hold time is tunable per person, and a false No is harmless. For people with strong involuntary movement, a carer can use the buttons.
 - **"Why glasses, if the demo uses a webcam?"** The webcam and phones stand in for a glasses camera; real glasses post to the same API (§6.1).
 - **"Privacy?"** No images are stored, only the text history. The API key is server-side. On Render, a password protects the site.
-- **"Scale / who pays?"** Hospital and community rehab speech therapy, Stroke Support Station, and family subscriptions.
-- **"Languages?"** Input can be Singlish with Mandarin and Hokkien food terms. Output is English only for now (D-020); other official languages are next.
+- **"Scale / who pays?"** CP and disability organisations (e.g. CPAS), rehab speech therapy, schools, and family subscriptions.
+- **"Languages?"** English output for now (D-020). No built-in local vocabulary; it reads what's in front of the person.
 
 ---
 
 ## 16. Limitations and future work
 
-- **Severe receptive aphasia:** these users may not notice a wrong guess.
-- **Real dysarthric speech:** only tested on 6 APROCSA clips and synthetic stand-ins.
-- **Pointing:** depends on Gemini seeing the finger; with no finger seen, Voca trusts the words.
-- **Nod/shake:** needs a camera that moves with the head; false triggers from a moving scene.
-- **Known miss:** "chi... rice" is still heard as fried rice.
+- **People who can't speak at all:** Voca needs some speech; they need AAC or eye gaze.
+- **Real dysarthric speech:** not tested yet beyond synthetic stand-ins (§12.1).
+- **Involuntary movements:** may trigger head gestures; needs per-person tuning.
+- **Pointing:** rough pointing works only when Gemini sees the finger; otherwise Voca trusts the words.
+- **Known miss:** "chi... rice" is heard as "fried rice", and a clear-sounding wrong transcript can be spoken without asking.
 - **Future:**
-  - real glasses camera (XIAO ESP32S3 Sense) and a whisper speaker for the private check
+  - hold-up / hold-down gestures (D-037), then real glasses with a gyroscope
+  - a personal speech model that learns each person's voice
   - eye-gaze glasses
-  - personal speech model
-  - voice cloning from pre-stroke recordings
-  - caregiver app and log
+  - voice cloning or a personal voice
+  - carer app and log
   - speech therapist dashboard
   - more output languages
   - offline on-device models
@@ -452,21 +426,19 @@ The shared contract is `src/lib/types.ts`.
 
 ## 17. Open questions
 
-1. **Target user:** stay with stroke survivors with aphasia or dysarthria, or change (for example to cerebral palsy)? Ask the therapists in the user research.
-2. **Demo venue:** laptop with Tailscale, or Render on mobile data? Render is configured but not confirmed live.
-3. **Answered:** glasses model (Hyper can't be used; webcam and phones, D-030, D-033); eval audio (synthetic set + APROCSA, §12.1); research contacts (`docs/outreach-plan.md`).
+1. **Real users:** can we interview and record (with consent) someone with CP or dysarthria on Wed 9 Dec? Their story replaces the draft persona.
+2. **Head control:** how many people with CP can do a slow held tilt reliably? Ask therapists.
+3. **Demo venue:** laptop with Tailscale, or Render on mobile data? Render is configured but not confirmed live.
 
 ---
 
 ## 18. Sources
 
-- TTSH, Life after Stroke: Living with Aphasia: https://www.ttsh.com.sg/About-TTSH/TTSH-News/Pages/Life-after-Stroke---Living-with-Aphasia.aspx
-- HealthXchange, Stroke and communication impairment: https://www.healthxchange.sg/news/stroke-and-communication-impairment
-- SingHealth / NNI, Words don't come easy: https://www.singhealth.com.sg/news/patient-care/words-don-t-come-easy
-- HealthHub, Speech therapy after stroke: https://www.healthhub.sg/health-conditions/stroke-speech-therapy
-- JMIR Formative Research 2026 (dysarthria up to 42%): https://formative.jmir.org/2026/1/e85230
-- JMIR 2026, R-SPEAK AI app for aphasia: https://www.jmir.org/2026/1/e93518
-- Copenhagen aphasia study (aphasia types one year after stroke): https://pubmed.ncbi.nlm.nih.gov/14530636/
-- GusAI Speech: https://apps.apple.com/app/id6829038868
-- Revoice wearable (News-Medical): https://www.news-medical.net/news/20260121/Wearable-AI-device-turns-silent-throat-signals-into-fluent-speech-for-stroke-patients.aspx
-- Neural Drive (NUS Computing): https://www.comp.nus.edu.sg/news/nus-computing-student-co-founds-neural-drive-now-building-in-san-francisco-after-us250000-raise/
+- Speech in children with CP (review, PMC): https://pmc.ncbi.nlm.nih.gov/articles/PMC6440310
+- CORDIS, inclusive voice AI for people with speech impairments (CP and dysarthria): https://cordis.europa.eu/article/id/446340-inclusive-voice-ai-for-people-with-speech-impairments
+- CPAS Speech & Language Pathology: https://cpas.org.sg/?p=8727
+- NICE QS191, communication in adults with CP: https://www.nice.org.uk/guidance/QS191/chapter/quality-statement-5-communication
+- JMIR Formative Research 2026 (dysarthria after stroke up to 42%): https://formative.jmir.org/2026/1/e85230
+- Voiceitt app: https://futurumgroup.com/insights/voiceitt-launches-accessible-and-inclusive-voice-enabled-experience-app/
+- Voiceitt trial with CP and stroke users (NCT06874322): https://clinicaltrials.gov/study/NCT06874322
+- Secondary summary of CP speech statistics (verify against the originals): https://voxbooster.com/blog/cerebral-palsy-dysarthria-speech-intelligibility-statistics-2026

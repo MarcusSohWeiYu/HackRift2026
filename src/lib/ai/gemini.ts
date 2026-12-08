@@ -102,7 +102,7 @@ function thinkingConfig(): GenerateContentConfig["thinkingConfig"] {
 
 const TRANSCRIBE_PROMPT = `Transcribe exactly what is said in this audio clip, word for word.
 Do not guess, correct, complete or interpret. No context is given on purpose.
-If a word is unclear, write the sounds you hear (e.g. "teh... pe..."). Keep fillers and repeats.
+If a word is unclear, write the sounds you hear (e.g. "co... cof..."). Keep fillers and repeats.
 If two people speak, write "Partner: ... / Wearer: ..." (the wearer is usually the slower, less clear voice, and usually last).
 If nothing is said, transcript is "".
 Also judge only by how it SOUNDS: wearer_fluent = true if the wearer (or the only speaker) spoke at a

@@ -1,6 +1,6 @@
 # Voca
 
-AI smart glasses that help stroke survivors with aphasia speak. The wearer points at something and says a word or two. Gemini combines the picture and the sounds into a full sentence, the wearer confirms it, and Voca says it out loud. HackRift 2026.
+AI smart glasses for people with motor speech disorders, such as dysarthria from cerebral palsy. The wearer says what they mean, even if it comes out slurred, and can look or point at what they mean. Gemini combines the sounds, the picture and the conversation into a clear sentence, the wearer confirms it with a head movement (or a button), and Voca says it out loud. HackRift 2026.
 
 Docs: [SPEC](docs/SPEC.md) (what and why) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [user research plan](docs/outreach-plan.md).
 
@@ -27,7 +27,7 @@ Without `GEMINI_API_KEY` the app gives labelled mock answers and speaks nothing.
 | `/companion` | The phone on the wheelchair: always listening, the private "Say this?" card with big Yes/No, and it plays the voice (D-033, D-034). |
 | `/glasses?solo` | One phone does everything: hold the screen to talk, check on screen, nod to say it aloud (D-026). |
 | `/glasses/test` | Test bench with no camera: drawn scenes, typed speech, Nod/Shake buttons. Also the demo backup. |
-| `/menus` | Real Singapore stall photos to point the camera at. |
+| `/menus` | Real stall menu photos to point the camera at. |
 
 Clear, complete speech is said straight away. Anything else is checked with the wearer first, so a wrong guess is never said out loud (D-026, D-034).
 

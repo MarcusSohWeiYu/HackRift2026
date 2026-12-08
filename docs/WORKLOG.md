@@ -61,3 +61,10 @@ Template:
 - Done: README, AGENTS.md, PRODUCT.md, SPEC.md and STATUS.md brought in line with the code and D-012..D-034 (webcam/phone cameras, two Gemini calls, reply vs request, clear speech said straight away, companion phone, Render, Gemini TTS). Removed the old plan (MediaPipe, CaptureSource, browser voice, Mandarin output, `npm run eval`). STATUS board re-checked card by card: F03/F08 in Review (need the 10-try checks), F10 dropped, F11 done as the test bench, F17 user research added.
 - Not done / next: target user may change (e.g. cerebral palsy); marked as open in SPEC §2 and §17, not decided. outreach-plan.md doesn't cover cerebral palsy yet.
 - Files touched: README.md, AGENTS.md, PRODUCT.md, docs/SPEC.md, docs/STATUS.md, docs/WORKLOG.md.
+
+### 2026-12-08 · Jeff (via Claude) · target user change + no Singapore vocabulary · main
+- Done: D-035 new target (motor speech disorders, main persona an adult with CP and dysarthria). D-036: prompt no longer sends `lexicon.json` or mentions Singapore/aphasia; plain English; demo profile is "Sam" with no usual orders. D-037: head-tilt hold for Yes/No designed, new card F18 (not built). SPEC §0–4, 6.3, 7, 8, 10–18, PRODUCT, README, AGENTS, STATUS and outreach-plan rewritten for CP; interviews on Wed 9 Dec recorded with consent.
+- Eval without vocabulary: 13 and 15/19 top-1 in two runs (was 14–16), ordering 9/9 (was 7/9). c-lunch "chi... rice" is now said without asking as "Fried rice." (wrong); m-sugar depends on the word "kosong".
+- Not done / next: F18 head-tilt code; real dysarthric speech (TORGO / UA-Speech, interview recordings); test bench presets and the `/glasses/test` placeholder still use teh peng (demo props only); mock still uses `lexicon.json`.
+- Gotchas: `data/profile.json` changed (generic). `scripts/check-mock.ts` silent case now expects the first common need.
+- Files touched: src/lib/ai/{prompt,gemini}.ts, src/app/layout.tsx, data/profile.json, scripts/check-mock.ts, README.md, AGENTS.md, PRODUCT.md, docs/{SPEC,STATUS,DECISIONS,WORKLOG,outreach-plan}.md.

@@ -27,7 +27,7 @@ assert.equal(knee.candidates[0].text, "My knee hurts.");
 const silent = mockInterpret({ pointing: false, profile });
 check(silent);
 assert.match(silent.transcript_guess, /mock/);
-assert.equal(silent.candidates[0].text, "One teh peng, less sweet, please.");
+assert.equal(silent.candidates[0].text, "Can I have some water, please?"); // no usual orders: first common need
 
 assert.equal(mockInterpret({ speechText: "help", pointing: false, profile }).urgency, "help");
 assert.equal(mockInterpret({ speechText: "kopi o kosong", pointing: false, profile }).candidates[0].text, "One kopi O kosong, please.");
