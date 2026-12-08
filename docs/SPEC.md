@@ -46,7 +46,7 @@ People with **motor speech disorders** know exactly what they want to say, and t
 | Picture / letter boards | Slow, fixed vocabulary, need a steady hand, don't speak |
 | AAC apps and eye-gaze devices | Built for people who can't speak; slow to type; ignore the speech the person *can* produce |
 | Standard speech-to-text / Siri | Fails on slurred or distorted speech |
-| Voiceitt (dysarthric speech recognition) | US$49.99/month or US$499.99/year; needs voice training first; uses only the audio, not what the person is looking at or what was just said; no check before speaking |
+| Voiceitt (dysarthric speech recognition) | US$50/month or US$500/year; needs voice training first; uses only the audio, not what the person is looking at or what was just said; no check before speaking |
 | Ray-Ban Meta AI glasses | From S$629 (Gen 2, Singapore); a general assistant, not built for slurred speech; doesn't speak **on behalf of** the user. Voca plans a ~US$50 clip-on for the person's own glasses (planned, not built) |
 | ChatGPT / Gemini live camera mode | Not built for speech disorders; no check before speaking; not hands-free; doesn't speak **on behalf of** the user |
 
@@ -396,7 +396,7 @@ The shared contract is `src/lib/types.ts`.
 
 ## 15. Judge Q&A prep
 
-- **"Why not Voiceitt?"** Voiceitt costs US$49.99 a month (or US$499.99 a year), only listens, and needs voice training first. Voca also uses what the person is looking at and what was just said, works on day one, and checks with the person before anything is spoken.
+- **"Why not Voiceitt?"** Voiceitt costs US$50 a month (or US$500 a year), only listens, and needs voice training first. Voca also uses what the person is looking at and what was just said, works on day one, and checks with the person before anything is spoken.
 - **"Why not ChatGPT/Gemini live?"** It isn't built for speech disorders: no check before speaking, not hands-free, doesn't speak *for* the user, doesn't learn how this person sounds.
 - **"What if it's wrong?"** A guess is never spoken without a Yes. It offers 3 ranked options, and our eval measures top-1 and top-3 accuracy.
 - **"What if they can't move their hands?"** They answer with the head: nod/shake, or (to build) hold up for Yes and down for No; the helper picks the mode that suits them. Buttons are only the fallback.
@@ -445,7 +445,7 @@ The shared contract is `src/lib/types.ts`.
 - JMIR Formative Research 2026 (dysarthria after stroke up to 42%): https://formative.jmir.org/2026/1/e85230
 - Voiceitt app: https://futurumgroup.com/insights/voiceitt-launches-accessible-and-inclusive-voice-enabled-experience-app/
 - Voiceitt trial with CP and stroke users (NCT06874322): https://clinicaltrials.gov/study/NCT06874322
-- Voiceitt price (reseller listing, US$49.99/month, US$499.99/year): https://www.razmobility.com/product/voiceitt-annual/
+- Voiceitt price (own web app subscription page, checked 2026-12-08: US$50/month, US$500/year, 30-day trial): https://web.voiceitt.com
 - Ray-Ban Meta in Singapore, from S$629: https://about.fb.com/news/2026/04/essilorluxottica-and-meta-launch-ai-glasses-in-singapore/
 - XIAO ESP32S3 Sense, ~US$14: https://makezine.com/products/boards/seeed-xiao-esp32s3-sense
 - Secondary summary of CP speech statistics (verify against the originals): https://voxbooster.com/blog/cerebral-palsy-dysarthria-speech-intelligibility-statistics-2026

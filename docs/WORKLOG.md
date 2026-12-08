@@ -70,7 +70,7 @@ Template:
 - Files touched: src/lib/ai/{prompt,gemini}.ts, src/app/layout.tsx, data/profile.json, scripts/check-mock.ts, README.md, AGENTS.md, PRODUCT.md, docs/{SPEC,STATUS,DECISIONS,WORKLOG,outreach-plan}.md.
 
 ### 2026-12-08 · Jeff (via Claude) · gesture mode + competitors · main
-- Done: D-038 gesture mode is a helper setting (nod-shake / tilt / both), Singapore vocabulary off "for now". D-039 competitors: Voiceitt US$49.99/month, Ray-Ban Meta from S$629 vs planned ~US$50 clip-on. SPEC §1.3, §5, §6.3, §15, §16, §18, PRODUCT, AGENTS and F18 card updated.
+- Done: D-038 gesture mode is a helper setting (nod-shake / tilt / both), Singapore vocabulary off "for now". D-039 competitors: Voiceitt US$50/month, Ray-Ban Meta from S$629 vs planned ~US$50 clip-on. SPEC §1.3, §5, §6.3, §15, §16, §18, PRODUCT, AGENTS and F18 card updated.
 - Not done / next: F18 code (tilt hold + `gestureMode` in profile). Clip-on hardware not built.
 - Gotchas: don't pitch Voca as fully free: Gemini API and hosting cost money past the free tier.
 - Files touched: AGENTS.md, PRODUCT.md, docs/{SPEC,STATUS,DECISIONS,WORKLOG}.md.
