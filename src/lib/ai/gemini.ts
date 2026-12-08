@@ -34,9 +34,13 @@ const RESPONSE_SCHEMA = {
     urgency: { type: "string", enum: URGENCIES },
     reasoning_short: str,
     finger_seen: { type: "boolean", description: "true only if the wearer's finger/hand or the red marker is visibly on one item" },
+    mode: { type: "string", enum: ["reply", "request"] },
+    partner_said: { type: "string", description: "the other person's words in this clip, or empty" },
+    wearer_said: { type: "string", description: "the wearer's own sounds/words in this clip, as heard" },
+    visible_items: { type: "array", items: str, maxItems: 20 },
   },
   required: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
-  propertyOrdering: ["transcript_guess", "finger_seen", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
+  propertyOrdering: ["transcript_guess", "mode", "partner_said", "wearer_said", "visible_items", "finger_seen", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
 };
 
 /** Returns the result if it has the InterpretResult shape, else null. */

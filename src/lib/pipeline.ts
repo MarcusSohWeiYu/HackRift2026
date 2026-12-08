@@ -53,7 +53,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, result: a.result };
     case "result":
       if (a.run !== s.run || s.phase !== "analysing") return s;
-      if (!a.result.candidates.length) return { ...s, phase: "error", result: a.result, error: "No sentence found. Try again." };
+      if (!a.result.candidates.length) return { ...s, phase: "error", result: a.result, error: a.result.reasoning_short || "No sentence found. Try again." };
       return { ...s, phase: "confirming", result: a.result, index: 0, attempts: 1, tts: a.tts };
     case "fail":
       if (a.run !== undefined && a.run !== s.run) return s;

@@ -1,7 +1,7 @@
 // Server only. What the API routes ask the pipeline to do: captures, gestures and dashboard controls.
-import { INTERPRET_FAILED, interpret } from "@/lib/ai/interpret";
+import { INTERPRET_FAILED, interpret, partnerLine } from "@/lib/ai/interpret";
 import { getStore } from "@/lib/store/Store";
-import type { CaptureView, ControlBody, FrameUpload, Gesture, InterpretResult, Lang } from "@/lib/types";
+import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, InterpretResult, Lang } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
 import { audioUrl, pregenerate, ttsStatuses, voiceOn } from "./tts";
 
@@ -20,6 +20,22 @@ function localIsoTime(d = new Date()): string {
     `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}` +
     `${off >= 0 ? "+" : "-"}${pad(off / 60)}:${pad(off % 60)}`
   );
+}
+
+/** The ongoing conversation (D-032): partner lines heard in clips and the wearer's confirmed sentences. */
+const CONVO_IDLE_MS = 10 * 60_000;
+const CONVO_MAX = 12;
+const cg = globalThis as typeof globalThis & { __vocaConvo?: { turns: ConversationTurn[]; at: number } };
+const convo = (cg.__vocaConvo ??= { turns: [], at: 0 });
+function conversation(): ConversationTurn[] {
+  if (Date.now() - convo.at > CONVO_IDLE_MS) convo.turns = []; // a long pause starts a new conversation
+  return convo.turns;
+}
+function addTurn(who: ConversationTurn["who"], text: string) {
+  const t = text.trim();
+  if (!t) return;
+  convo.turns = [...conversation(), { who, text: t }].slice(-CONVO_MAX);
+  convo.at = Date.now();
 }
 
 /** Starts audio for every candidate of the current run in the session language and keeps state.tts in sync. */
@@ -58,6 +74,7 @@ async function runInterpret(capture: CaptureView) {
         audio: capture.audio ?? "",
         audioMime: capture.audioMime ?? "",
         speechText: capture.speechText,
+        conversation: conversation(),
         outputLanguage: getState().language,
         localTime: localIsoTime(),
       },
@@ -65,6 +82,7 @@ async function runInterpret(capture: CaptureView) {
     );
     clearTimeout(timer);
     if (getState().run !== run) return;
+    addTurn("partner", result.partner_said || partnerLine(result.transcript_guess));
     const tts = speakAhead(run, result.candidates, getState().language);
     dispatch({ type: "result", run, result, tts });
   } catch {
@@ -108,6 +126,7 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
   const url = voiceOn() ? audioUrl(s.run, s.index, s.language) : undefined;
   const next = dispatch({ type: "yes", audioUrl: url });
   if (!next.spoken) return false;
+  addTurn("wearer", next.spoken.text);
   // Nobody may be playing the voice (no dashboard open, sound blocked): don't stay in "speaking" forever.
   const run = next.run;
   setTimeout(() => getState().run === run && dispatch({ type: "spoken" }), SPEAK_MAX_MS);
@@ -119,6 +138,7 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
       candidateRank: s.index + 1,
       attempts: s.attempts,
       createdAt: new Date().toISOString(),
+      heard: (s.result.wearer_said || s.result.transcript_guess?.replace(/^.*wearer:\s*/i, ""))?.slice(0, 300) || undefined,
     });
   } catch (e) {
     console.error("history: append failed:", e instanceof Error ? e.message : String(e));
@@ -149,6 +169,7 @@ export function control(body: ControlBody): boolean {
     case "reset":
       setCapture(null);
       g.__vocaPendingSpeech = null;
+      convo.turns = [];
       return dispatch({ type: "reset" }) !== before;
     case "spoken":
       return dispatch({ type: "spoken" }) !== before;

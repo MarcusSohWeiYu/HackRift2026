@@ -32,7 +32,18 @@ function validate(body: unknown): InterpretRequest | string {
     speechText: (b.speechText as string | undefined)?.trim() || undefined,
     outputLanguage: b.outputLanguage,
     localTime,
+    conversation: conversationOf(b.conversation),
   };
+}
+
+const MAX_TURNS = 12;
+/** Keeps only well-formed turns, trimmed, at most MAX_TURNS (newest). */
+function conversationOf(v: unknown): InterpretRequest["conversation"] {
+  if (!Array.isArray(v)) return undefined;
+  const turns = v
+    .filter((t) => (t?.who === "partner" || t?.who === "wearer") && typeof t.text === "string" && t.text.trim())
+    .map((t) => ({ who: t.who as "partner" | "wearer", text: (t.text as string).trim().slice(0, 300) }));
+  return turns.length ? turns.slice(-MAX_TURNS) : undefined;
 }
 
 export async function POST(request: Request) {

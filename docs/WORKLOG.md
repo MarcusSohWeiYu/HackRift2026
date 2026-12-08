@@ -52,3 +52,7 @@ Template:
 - Bug: a clear "Can I get this drink, please?" (audio arrived, transcript_guess was right) came out as "One teh peng siew dai, please." because the prompt used the profile as a prior and Gemini replaced the words with a usual order.
 - Fix: faithfulness rules in SYSTEM_PROMPT: candidate 1 stays closest to the words heard; clear speech is kept as is; profile only breaks ties; low confidence when unclear.
 - Results: clear sentences now come back unchanged (0.95). APROCSA short clips: 1554, 1713 now right at #1; 1738 garble now 0.45 instead of a confident wrong guess; 1731 still wrong.
+
+### 2026-12-08 11:40 · Jeff (via Kiro) · reply + request accuracy · main
+- Done: D-032. ⚠ `types.ts` additive: `InterpretRequest.conversation`, `ConversationTurn`, `InterpretResult.mode/partner_said/wearer_said/visible_items`, `HistoryEntry.heard`. `/api/interpret` accepts `conversation`. Eval set: `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs` (results in data/eval/, git-ignored).
+- Not done / next: real dysarthric speech is still untested beyond APROCSA; the stand-in voice is clear TTS slowed and muffled. "chi... rice" is still heard as fried rice.

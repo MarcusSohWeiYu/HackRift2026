@@ -16,12 +16,24 @@ export type InterpretResult = {
   reasoning_short: string;
   /** Gemini saw the finger/marker on one item. false: "this" can't be named from the picture. */
   finger_seen?: boolean;
+  /** "reply": answering what the partner said. "request": asking for something (often pointed at). */
+  mode?: "reply" | "request";
+  /** Split of the clip: the partner's words and the wearer's own sounds (either may be empty). */
+  partner_said?: string;
+  wearer_said?: string;
+  /** Item names read off the menu/scene in the image, exactly as written. */
+  visible_items?: string[];
   /** "gemini" when a real model answered, "mock" when GEMINI_API_KEY is unset. */
   source?: "gemini" | "mock";
   latencyMs?: number;
 };
 
+/** One line of the ongoing conversation: what the partner said, or a sentence the wearer confirmed. */
+export type ConversationTurn = { who: "partner" | "wearer"; text: string };
+
 export type InterpretRequest = {
+  /** Recent turns of this conversation (oldest first), so a reply can follow on from them. */
+  conversation?: ConversationTurn[];
   /** base64 JPEG (no data: prefix), annotated with the pointing marker. Absent for a dashboard-mic capture. */
   image?: string;
   /** true with `point`: a red marker is drawn. true without `point`: look for the wearer's finger in the image. */
@@ -43,6 +55,8 @@ export type HistoryEntry = {
   candidateRank: number;
   attempts: number;
   createdAt: string;
+  /** What Voca literally heard before interpreting: pairs of heard -> meant teach it this person's speech. */
+  heard?: string;
 };
 
 export type Profile = {

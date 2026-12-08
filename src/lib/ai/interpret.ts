@@ -37,6 +37,27 @@ export function keepHeardFirst(result: InterpretResult, heard: string) {
   result.candidates.unshift({ ...c, confidence: top });
 }
 
+/** "Partner: Hot or cold? / Wearer: co co" -> "Hot or cold?" */
+export function partnerLine(heard: string): string {
+  return /partner:\s*(.+?)\s*(?:\/\s*)?(?:wearer:|$)/i.exec(heard)?.[1]?.trim() ?? "";
+}
+
+/** Transcriber output that means "nobody spoke". */
+export const isSilence = (t: string) =>
+  !t.trim() || /^[\s<[(]*(noise|silence|inaudible|no speech|music|background noise|unintelligible)[\s>\])]*\.?$/i.test(t);
+
+export const NOT_HEARD = "I didn't catch that. Point or speak again.";
+const notHeard = (started: number): InterpretResult => ({
+  transcript_guess: "",
+  detected_object: "",
+  profile_hint: "none",
+  candidates: [],
+  urgency: "none",
+  reasoning_short: NOT_HEARD,
+  source: "gemini",
+  latencyMs: Date.now() - started,
+});
+
 /** Throws Error(INTERPRET_FAILED) when Gemini fails twice. Never logs the key or payloads. */
 export async function interpret(
   req: InterpretRequest,
@@ -53,12 +74,18 @@ export async function interpret(
     return { ...result, latencyMs: Date.now() - started };
   }
   try {
-    const heard = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    const raw = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    const silent = !!req.audio && !req.speechText && isSilence(raw ?? "");
+    const heard = silent ? undefined : raw || undefined;
+    // Nothing said and nothing pointed at: say so instead of inventing a sentence.
+    if (silent && !req.pointing) return notHeard(started);
     if (heard) onPartial?.({ transcript_guess: heard });
-    const context = buildContext({ ...req, heard, profile, history, hasAudio: !!req.audio, hasImage: !!req.image });
+    const context = buildContext({ ...req, heard, profile, history, hasAudio: !!req.audio && !silent, hasImage: !!req.image });
     const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard } : p));
+    const seen = !!req.point || result.finger_seen === true; // a drawn marker always counts as pointing
+    if (silent && !seen) return notHeard(started);
     // Small models still name "this" from whatever is in view. With no finger seen, the plain reading goes first.
-    if (heard && result.finger_seen === false) keepHeardFirst(result, heard);
+    if (heard && !seen) keepHeardFirst(result, heard);
     // Panel ② shows what was literally heard, never the interpreted version.
     return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {
