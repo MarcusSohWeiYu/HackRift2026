@@ -47,3 +47,6 @@ next-env.d.ts
 data/datasets/
 data/eval/
 data/history.json
+
+# private notes with personal contact details
+*.local.md
