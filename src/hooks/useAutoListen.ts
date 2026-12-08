@@ -9,22 +9,30 @@ const STOP_RMS = 0.015; // below this counts as quiet (lower than START so a sof
 const QUIET_MS = 1300; // pause that ends a clip; aphasic speech has long gaps, so not too short
 const MIN_MS = 500; // shorter bursts (a cough, a clink) are dropped
 const MAX_MS = 12_000; // a partner question + the reply fit in this
+/** With a set voice level, only sound at least this share of the wearer's level starts a clip (others are farther from the mic). */
+const LEVEL_SHARE = 0.5;
+const CALIBRATE_MS = 4000;
 const MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 
 export type AutoStatus = "off" | "starting" | "waiting" | "hearing" | "paused" | "denied" | "unavailable";
 
 /**
+ * `wearerLevel` (from calibrate(), kept by the caller) raises the start level so quieter, farther voices don't start a clip.
  * `active` false pauses it (while Voca thinks or speaks, so it never records its own voice).
  * Each finished clip arrives through onClip. The mic stays open between clips.
  */
-export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Recording) => void) {
+export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Recording) => void, wearerLevel?: number) {
   const [status, setStatus] = useState<AutoStatus>("off");
   const [level, setLevel] = useState(0);
   const activeRef = useRef(active);
   const clipRef = useRef(onClip);
+  const startRef = useRef(START_RMS);
+  /** Speech-level samples while calibrating; null otherwise. */
+  const calRef = useRef<number[] | null>(null);
   useEffect(() => {
     activeRef.current = active;
     clipRef.current = onClip;
+    startRef.current = wearerLevel ? Math.max(START_RMS, wearerLevel * LEVEL_SHARE) : START_RMS;
   });
 
   useEffect(() => {
@@ -82,12 +90,16 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
         const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
         const now = performance.now();
         setLevel(Math.min(100, Math.sqrt(rms) * 220));
-        if (!activeRef.current) {
+        if (calRef.current) {
+          if (rms > STOP_RMS) calRef.current.push(rms); // the wearer's calibration sentence is never sent
+          if (rec) finish(false);
+          setStatus("paused");
+        } else if (!activeRef.current) {
           if (rec) finish(false); // Voca started thinking or speaking: drop a half clip
           setStatus("paused");
         } else if (!rec) {
           setStatus("waiting");
-          if (rms > START_RMS) {
+          if (rms > startRef.current) {
             chunks = [];
             rec = new MediaRecorder(stream!, mimeType ? { mimeType } : undefined);
             rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -113,5 +125,16 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
     };
   }, [enabled]);
 
-  return { status, level };
+  /** Listens for CALIBRATE_MS while the wearer says a sentence; their typical speech level, or null if too little was heard. */
+  const calibrate = () =>
+    new Promise<number | null>((resolve) => {
+      calRef.current = [];
+      setTimeout(() => {
+        const heard = (calRef.current ?? []).sort((a, b) => a - b);
+        calRef.current = null;
+        resolve(heard.length > 20 ? heard[heard.length >> 1] : null); // > ~⅓ s of speech at 60 fps
+      }, CALIBRATE_MS);
+    });
+
+  return { status, level, calibrate };
 }

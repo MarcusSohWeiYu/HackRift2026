@@ -99,3 +99,9 @@ Template:
 - Not done / next: no live turn tested after the change (saves credits); typecheck + lint pass. Set a budget alert in Google Cloud billing. The benchmark/eval runs on 2026-12-08 (4 models × 78 clips) used most of the credits; ask before big-model or full-set runs.
 - Gotchas: an eval run of the 102-clip sets needs `GEMINI_DAILY_CALLS` raised. The count lives in server memory: a restart resets it.
 - Files touched: src/lib/ai/{budget,interpret}.ts, src/lib/server/{tts,session}.ts, src/config.ts, .env.example, docs/{DECISIONS,WORKLOG}.md.
+
+### 2026-12-09 · Jeff (via Claude) · voice level for always-listening · main
+- Done: D-044. `useAutoListen` takes `wearerLevel` and has `calibrate()` (4 s, median speech RMS, nothing recorded or sent while calibrating); start level = max(0.025, 0.5 × wearer level). `/companion`: "Set my voice level" + "Reset" (shown while Always listening is on), level kept in localStorage. Tested in headless Chrome with a fake mic tone and no Gemini key (mock): soft sound starts a clip with no level; calibration saves ~0.141 for a 0.2 tone and starts no clip; then the soft sound (0.035) is ignored and the loud one starts; the level survives a reload; Reset brings the soft one back.
+- Not done / next: not tried with real voices in a room or on an iPhone; the 50% share is a guess, tune `LEVEL_SHARE` in `useAutoListen.ts` if partners still trigger or the wearer gets missed.
+- Gotchas: if the wearer keeps talking past the 4 s window, the rest of that sentence starts a normal clip.
+- Files touched: src/hooks/useAutoListen.ts, src/components/companion/Companion.tsx, docs/{DECISIONS,WORKLOG}.md.

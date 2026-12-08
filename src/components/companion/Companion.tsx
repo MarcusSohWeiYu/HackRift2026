@@ -57,7 +57,20 @@ export function Companion() {
     const id = setTimeout(() => setNow(Date.now()), quietUntil - Date.now());
     return () => clearTimeout(id);
   }, [quietUntil]);
-  const auto = useAutoListen(always, ready && !listening && now >= quietUntil, (r) => sendClip(r));
+  // The wearer's voice level, set on this phone: quieter voices (other people, farther away) don't start a clip.
+  const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
+  const auto = useAutoListen(always, ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
+  const [calibrating, setCalibrating] = useState(false);
+  const setMyLevel = async () => {
+    setCalibrating(true);
+    toast("Say a sentence now…");
+    const lvl = await auto.calibrate();
+    setCalibrating(false);
+    if (lvl) {
+      chooseLevel(lvl);
+      toast.success("Voice level set: quieter voices are ignored");
+    } else toast.error("Didn't hear you. Try again, closer to the phone.");
+  };
 
   // "Say this?" with no touch for a while: the wearer has moved on, so drop it.
   const [touchedAt, setTouchedAt] = useState(0);
@@ -177,6 +190,18 @@ export function Companion() {
             <input type="checkbox" className="size-5" checked={autoSpeak} onChange={(e) => chooseAutoSpeak(e.target.checked)} />
             Auto-speak clear speech (skip &quot;Say this?&quot;)
           </label>
+          {always && (
+            <div className="flex items-center gap-3">
+              <button className="h-10 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={setMyLevel} disabled={calibrating}>
+                {calibrating ? "Listening… say a sentence" : "Set my voice level"}
+              </button>
+              {wearerLevel > 0 && (
+                <button className="text-muted-foreground underline" onClick={() => chooseLevel(0)}>
+                  Reset
+                </button>
+              )}
+            </div>
+          )}
           <button
             className="text-muted-foreground underline"
             onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}
@@ -268,6 +293,26 @@ function chooseAutoSpeak(on: boolean) {
     localStorage.setItem(AUTO_KEY, on ? "1" : "0");
   } catch {}
   window.dispatchEvent(new Event(AUTO_KEY));
+}
+
+const LEVEL_KEY = "voca-voice-level";
+function savedLevel() {
+  try {
+    return Number(localStorage.getItem(LEVEL_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+function onLevelChange(cb: () => void) {
+  window.addEventListener(LEVEL_KEY, cb);
+  return () => window.removeEventListener(LEVEL_KEY, cb);
+}
+function chooseLevel(level: number) {
+  try {
+    if (level) localStorage.setItem(LEVEL_KEY, String(level));
+    else localStorage.removeItem(LEVEL_KEY);
+  } catch {}
+  window.dispatchEvent(new Event(LEVEL_KEY));
 }
 
 function Status({ title, sub, tone }: { title: string; sub?: string; tone?: string }) {
