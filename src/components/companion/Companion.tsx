@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
-import { Check, Ear, EarOff, Mic, RotateCcw, Volume2, X } from "lucide-react";
+import { Check, Ear, EarOff, Mic, Play, RotateCcw, Volume2, X } from "lucide-react";
+import { CONFIRM_IDLE_MS, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { confirm, control, sendFrame } from "@/lib/api";
+import { speak } from "@/lib/tts/speak";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +26,8 @@ export function Companion() {
   const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!c;
   const ready = connected && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
   const listening = mic.status === "requesting" || mic.status === "recording";
+  // Holding to speak over "Say this?" drops it and starts a new turn.
+  const canHold = ready || confirmable;
   // Always listening by default (D-034); the hold button stays as a fallback for noisy places.
   const [always, setAlways] = useState(true);
   const [quietUntil, setQuietUntil] = useState(0);
@@ -55,6 +59,30 @@ export function Companion() {
   }, [quietUntil]);
   const auto = useAutoListen(always, ready && !listening && now >= quietUntil, (r) => sendClip(r));
 
+  // "Say this?" with no touch for a while: the wearer has moved on, so drop it.
+  const [touchedAt, setTouchedAt] = useState(0);
+  useEffect(() => {
+    if (!confirmable || listening) return;
+    const id = setTimeout(() => control({ action: "dismiss" }), CONFIRM_IDLE_MS);
+    return () => clearTimeout(id);
+  }, [confirmable, listening, s.run, s.index, touchedAt]);
+
+  // The wearer's voice, remembered on this phone and sent again whenever the server (re)connects.
+  const voice = useSyncExternalStore(onVoiceChange, savedVoice, () => VOICES[0].name);
+  useEffect(() => {
+    if (connected) control({ action: "voice", voice });
+  }, [connected, voice]);
+  const [sampling, setSampling] = useState(false);
+  const playSample = async () => {
+    setSampling(true);
+    try {
+      await speak({ text: "", lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+    setSampling(false);
+  };
+
   useEffect(() => {
     if (mic.status === "denied") toast.error("Microphone blocked. Allow it in Safari's site settings.");
   }, [mic.status]);
@@ -64,7 +92,7 @@ export function Companion() {
   }, []);
 
   const talk = {
-    onPointerDown: () => ready && void mic.start(),
+    onPointerDown: () => canHold && void mic.start(),
     onPointerUp: () => mic.stop(),
     onPointerCancel: () => mic.stop(),
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
@@ -109,14 +137,35 @@ export function Companion() {
   else if (s.exhausted) body = <Status title="No match" sub="Point again and hold to speak." />;
   else
     body = (
-      <Status
-        title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
-        sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
-      />
+      <div className="flex flex-col items-center gap-8">
+        <Status
+          title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
+          sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+        />
+        <div className="flex items-center gap-2 text-sm">
+          <label htmlFor="voice" className="text-muted-foreground">
+            Voice
+          </label>
+          <select id="voice" value={voice} onChange={(e) => chooseVoice(e.target.value)} className="h-10 rounded-lg border bg-background px-2">
+            {VOICES.map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+          <button
+            className="flex h-10 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50"
+            onClick={playSample}
+            disabled={sampling}
+          >
+            <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
+          </button>
+        </div>
+      </div>
     );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background p-4 select-none">
+    <div className="flex min-h-dvh flex-col bg-background p-4 select-none" onPointerDown={() => setTouchedAt(Date.now())}>
       <header className="flex items-center justify-between text-sm text-muted-foreground">
         <span className="font-semibold text-foreground">Voca</span>
         <button
@@ -147,7 +196,7 @@ export function Companion() {
       ) : null}
       <button
         {...talk}
-        disabled={!ready && !listening}
+        disabled={!canHold && !listening}
         className={cn(
           "flex h-28 touch-none items-center justify-center gap-3 rounded-3xl text-2xl font-semibold text-white transition-colors disabled:opacity-40",
           listening ? "bg-red-600" : "bg-foreground text-background",
@@ -158,6 +207,25 @@ export function Companion() {
       </button>
     </div>
   );
+}
+
+const VOICE_KEY = "voca-voice";
+function savedVoice() {
+  try {
+    const v = localStorage.getItem(VOICE_KEY);
+    if (v && VOICES.some((x) => x.name === v)) return v;
+  } catch {}
+  return VOICES[0].name;
+}
+function onVoiceChange(cb: () => void) {
+  window.addEventListener("voca-voice", cb);
+  return () => window.removeEventListener("voca-voice", cb);
+}
+function chooseVoice(v: string) {
+  try {
+    localStorage.setItem(VOICE_KEY, v);
+  } catch {}
+  window.dispatchEvent(new Event("voca-voice"));
 }
 
 function Status({ title, sub, tone }: { title: string; sub?: string; tone?: string }) {

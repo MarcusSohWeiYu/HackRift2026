@@ -123,7 +123,9 @@ export type ControlBody =
   | { action: "retry" } // re-run the last capture
   | { action: "reset" }
   | { action: "spoken" } // dashboard finished playing the sentence
-  | { action: "browse"; delta: 1 | -1 };
+  | { action: "browse"; delta: 1 | -1 }
+  | { action: "dismiss" } // "Say this?" ignored for a while: drop it, keep the conversation
+  | { action: "voice"; voice: string }; // the wearer's Gemini voice (one of config VOICES)
 
 export type TtsStatus = "none" | "pending" | "ready" | "failed";
 

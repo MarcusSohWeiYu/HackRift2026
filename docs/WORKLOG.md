@@ -74,3 +74,9 @@ Template:
 - Not done / next: F18 code (tilt hold + `gestureMode` in profile). Clip-on hardware not built.
 - Gotchas: don't pitch Voca as fully free: Gemini API and hosting cost money past the free tier.
 - Files touched: AGENTS.md, PRODUCT.md, docs/{SPEC,STATUS,DECISIONS,WORKLOG}.md.
+
+### 2026-12-08 · Jeff (via Claude) · companion speed + voice choice · main
+- Done: D-040. Early TTS from step 1 on fluent speech; TTS only for the shown card (10 RPM); companion voice picker with "Hear it"; Hold to speak on "Say this?" starts a new turn; "Say this?" dismissed after 10 s untouched. Tested on port 3005: clear sentence auto-spoken with audio at 5.4 s (was 7.5 s); dismiss, voice and sample endpoints checked; 12-clip CP eval unchanged (4–5/12).
+- Not done / next: streaming TTS or ElevenLabs for a shorter wait; real CP speech is still hard without context (see D-040).
+- Gotchas: ⚠ `types.ts` additive: `ControlBody` gains `{action:"dismiss"}` and `{action:"voice", voice}`. `interpret()` takes a third `onHeard(step1)` callback. `server/tts.ts`: `pregenerate(run, text, lang, onChange?)` takes one text; new `setVoice`, `ttsStatuses(texts, lang)`, `getAudio(run, text, lang, voice?)`. `/api/tts?sample=<voice>` plays the sample line. Don't tell the hearing prompt the wearer has dysarthria: it stops marking any speech fluent.
+- Files touched: src/app/api/tts/route.ts, src/components/companion/Companion.tsx, src/config.ts, src/lib/ai/interpret.ts, src/lib/server/{session,tts,validate}.ts, src/lib/types.ts, docs/{DECISIONS,WORKLOG}.md.

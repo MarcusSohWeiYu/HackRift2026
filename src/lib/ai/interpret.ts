@@ -2,7 +2,7 @@
 import { config } from "@/config";
 import { getStore } from "@/lib/store/Store";
 import type { InterpretRequest, InterpretResult } from "@/lib/types";
-import { interpretWithGemini, transcribeAudio } from "./gemini";
+import { type Heard, interpretWithGemini, transcribeAudio } from "./gemini";
 import { mockInterpret } from "./mock";
 import { buildContext } from "./prompt";
 
@@ -84,6 +84,8 @@ const notHeard = (started: number): InterpretResult => ({
 export async function interpret(
   req: InterpretRequest,
   onPartial?: (partial: Partial<InterpretResult>) => void,
+  /** Step 1's literal hearing, as soon as it's known. */
+  onHeard?: (heard: Heard) => void,
 ): Promise<InterpretResult> {
   const started = Date.now();
   const store = getStore();
@@ -103,6 +105,7 @@ export async function interpret(
     // Nothing said and nothing pointed at: say so instead of inventing a sentence.
     if (silent && !req.pointing) return notHeard(started);
     if (heard) onPartial?.({ transcript_guess: heard });
+    if (heard && step1) onHeard?.(step1);
     const context = buildContext({ ...req, heard, profile, history, hasAudio: !!req.audio && !silent, hasImage: !!req.image });
     const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard } : p));
     const seen = !!req.point || result.finger_seen === true; // a drawn marker always counts as pointing

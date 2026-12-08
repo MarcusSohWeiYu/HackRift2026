@@ -99,10 +99,13 @@ export function validateControl(b: unknown): ControlBody | string {
     case "retry":
     case "reset":
     case "spoken":
+    case "dismiss":
       return { action: b.action };
+    case "voice":
+      return typeof b.voice === "string" && b.voice.length <= 40 ? { action: "voice", voice: b.voice } : "voice must be a voice name";
     case "browse":
       return b.delta === 1 || b.delta === -1 ? { action: "browse", delta: b.delta } : "delta must be 1 or -1";
     default:
-      return "action must be capture-request, retry, reset, spoken or browse";
+      return "action must be capture-request, retry, reset, spoken, browse, dismiss or voice";
   }
 }

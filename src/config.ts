@@ -37,3 +37,21 @@ export const config = {
   /** Glasses count as connected if they posted a frame this recently. */
   glassesTimeoutMs: 3000,
 } as const;
+
+/** Gemini voices the wearer can pick on the companion (checked by ear-test, 2026-12-08). */
+export const VOICES = [
+  { name: "Charon", label: "Charon · male, calm" },
+  { name: "Puck", label: "Puck · male, friendly" },
+  { name: "Orus", label: "Orus · male, firm" },
+  { name: "Schedar", label: "Schedar · male, even" },
+  { name: "Algieba", label: "Algieba · male, smooth" },
+  { name: "Aoede", label: "Aoede · female, breezy" },
+  { name: "Leda", label: "Leda · female, young" },
+  { name: "Zephyr", label: "Zephyr · female, bright" },
+  { name: "Gacrux", label: "Gacrux · female, mature" },
+  { name: "Achernar", label: "Achernar · female, soft" },
+  { name: "Sulafat", label: "Sulafat · female, warm" },
+] as const;
+export const VOICE_SAMPLE = "Hi, this is my voice.";
+/** "Say this?" goes away after this long with no touch: the wearer has moved on. */
+export const CONFIRM_IDLE_MS = 10_000;

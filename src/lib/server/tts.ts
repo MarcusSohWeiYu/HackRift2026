@@ -1,20 +1,31 @@
-// Server only. Optional cloud voice (D-019): pre-generated for every candidate as soon as a result
-// arrives, so a nod plays instantly. TTS_PROVIDER picks it; without it (or its key) everything stays
-// "none" and nothing is spoken (no browser voice, D-027). Never logs keys or text.
+// Server only. Optional cloud voice (D-019): generated ahead for the sentence on screen, so a nod plays
+// at once. Audio is keyed by voice + text, so a sentence started early (clear speech, D-034) is reused.
+// Only the shown sentence is made: Gemini TTS allows 10 requests a minute on Tier 1.
+// TTS_PROVIDER picks it; without it (or its key) everything stays "none" and nothing is spoken
+// (no browser voice, D-027). Never logs keys or text.
 import { GoogleGenAI } from "@google/genai";
+import { VOICES } from "@/config";
 import type { Lang, TtsStatus } from "@/lib/types";
 
 const REQUEST_TIMEOUT_MS = 8000;
 export const AUDIO_WAIT_MS = 12_000;
 
 type Audio = { data: ArrayBuffer; mime: string };
-type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null>; text: string };
+type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null>; text: string; voice: string; run: number };
 
-const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry> };
-// One run's audio at a time; older runs are dropped when a new one starts.
+const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry>; __vocaVoice?: string };
+// Older runs' audio is dropped when a new run starts.
 const cache = (g.__vocaTts ??= new Map());
 
-const keyOf = (run: number, index: number, lang: Lang) => `${run}:${index}:${lang}`;
+const voice = () => g.__vocaVoice ?? process.env.GEMINI_TTS_VOICE ?? "Charon";
+/** The wearer's chosen Gemini voice (picked on the companion). Returns false for an unknown name. */
+export function setVoice(name: string) {
+  if (!VOICES.some((v) => v.name === name)) return false;
+  g.__vocaVoice = name;
+  return true;
+}
+
+const keyOf = (text: string, lang: Lang, v = voice()) => `${v}:${lang}:${text}`;
 
 type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
@@ -25,10 +36,10 @@ function provider(): Provider | null {
 
 export const voiceOn = () => provider() !== null;
 
-function start(key: string, text: string, onChange: () => void) {
+function start(key: string, text: string, v: string, run: number, onChange: () => void) {
   const p = provider()!;
-  const generate = p === "gemini" ? gemini : elevenlabs;
-  const entry: Entry = { status: "pending", audio: Promise.resolve(null), text };
+  const generate = p === "gemini" ? (t: string) => gemini(t, v) : elevenlabs;
+  const entry: Entry = { status: "pending", audio: Promise.resolve(null), text, voice: v, run };
   // One retry: a single slow or failed call shouldn't cost the sentence its voice.
   entry.audio = generate(text)
     .catch(() => generate(text))
@@ -63,14 +74,14 @@ async function elevenlabs(text: string): Promise<Audio> {
 
 // Gemini TTS via the Interactions API (aistudio.google.com/docs/speech-generation, 2026-12-07).
 let genai: GoogleGenAI | undefined;
-async function gemini(text: string): Promise<Audio> {
+async function gemini(text: string, v: string): Promise<Audio> {
   genai ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { apiVersion: "v1beta" } });
   const interaction = await genai.interactions.create(
     {
       model: process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-lite-tts",
       input: [{ type: "user_input", content: [{ type: "text", text }] }],
       response_format: { type: "audio" },
-      generation_config: { speech_config: [{ voice: process.env.GEMINI_TTS_VOICE || "Charon" }] },
+      generation_config: { speech_config: [{ voice: v }] },
     } as Parameters<GoogleGenAI["interactions"]["create"]>[0],
     { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) },
   );
@@ -102,27 +113,28 @@ function wav(pcm: Buffer, rate: number): ArrayBuffer {
   return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
 }
 
-/** Starts generating any missing audio for `texts`, in parallel. `onChange` fires as each one settles. */
-export function pregenerate(run: number, texts: string[], lang: Lang, onChange: () => void) {
-  if (!provider()) return;
-  for (const key of cache.keys()) if (Number(key.split(":")[0]) < run) cache.delete(key);
-  texts.forEach((text, i) => {
-    const key = keyOf(run, i, lang);
-    if (!cache.has(key)) start(key, text, onChange);
-  });
+/** Starts generating `text` unless it's already made or in flight. `onChange` fires when it settles. */
+export function pregenerate(run: number, text: string, lang: Lang, onChange: () => void = () => {}) {
+  if (!provider() || !text) return;
+  for (const [key, e] of cache) if (e.run < run) cache.delete(key);
+  const key = keyOf(text, lang);
+  const e = cache.get(key);
+  if (e) void e.audio.then(onChange); // already started (e.g. early, from step 1): still tell this caller
+  else start(key, text, voice(), run, onChange);
 }
 
-export function ttsStatuses(run: number, lang: Lang, count: number): TtsStatus[] {
-  return Array.from({ length: count }, (_, i) => cache.get(keyOf(run, i, lang))?.status ?? "none");
+export function ttsStatuses(texts: string[], lang: Lang): TtsStatus[] {
+  return texts.map((t) => cache.get(keyOf(t, lang))?.status ?? "none");
 }
 
 /** The audio, waiting up to AUDIO_WAIT_MS for one still in flight; null when missing or failed. */
-export async function getAudio(run: number, index: number, lang: Lang): Promise<Audio | null> {
-  const key = keyOf(run, index, lang);
+export async function getAudio(run: number, text: string, lang: Lang, v = voice()): Promise<Audio | null> {
+  if (!provider()) return null;
+  const key = keyOf(text, lang, v);
   let entry = cache.get(key);
-  if (!entry) return null;
-  if (entry.status === "failed" && provider()) {
-    start(key, entry.text, () => {}); // asked for again: try once more instead of going silent
+  // Not made yet (a voice sample, or a sentence nobody showed) or failed before: make it now.
+  if (!entry || entry.status === "failed") {
+    start(key, text, v, run, () => {});
     entry = cache.get(key)!;
   }
   let timer: ReturnType<typeof setTimeout> | undefined;

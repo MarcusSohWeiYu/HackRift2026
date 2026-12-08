@@ -1,9 +1,9 @@
 // Server only. What the API routes ask the pipeline to do: captures, gestures and dashboard controls.
-import { INTERPRET_FAILED, interpret, partnerLine } from "@/lib/ai/interpret";
+import { INTERPRET_FAILED, interpret, partnerLine, tidy } from "@/lib/ai/interpret";
 import { getStore } from "@/lib/store/Store";
-import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, InterpretResult, Lang } from "@/lib/types";
+import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
-import { audioUrl, pregenerate, ttsStatuses, voiceOn } from "./tts";
+import { audioUrl, pregenerate, setVoice, ttsStatuses, voiceOn } from "./tts";
 
 const PARTIAL_MIN_MS = 80;
 /** How long panel ④ shows "No" before the next candidate (SPEC §7). */
@@ -38,14 +38,17 @@ function addTurn(who: ConversationTurn["who"], text: string) {
   convo.at = Date.now();
 }
 
-/** Starts audio for every candidate of the current run in the session language and keeps state.tts in sync. */
-function speakAhead(run: number, candidates: InterpretResult["candidates"], lang: Lang) {
-  const sync = () => {
-    const s = getState();
-    if (s.run === run) dispatch({ type: "tts", run, tts: ttsStatuses(run, s.language, candidates.length) });
-  };
-  pregenerate(run, candidates.map((c) => c.text), lang, sync);
-  return ttsStatuses(run, lang, candidates.length);
+const texts = (r: Partial<InterpretResult>) => (r.candidates ?? []).map((c) => c.text);
+
+/** Starts audio for the candidate on screen (only that one: the TTS rate limit) and keeps state.tts in sync. */
+function speakShown() {
+  const s = getState();
+  const text = s.phase === "confirming" ? s.result?.candidates?.[s.index]?.text : undefined;
+  if (!text || !s.result) return;
+  const { run, result } = s;
+  const sync = () => getState().run === run && dispatch({ type: "tts", run, tts: ttsStatuses(texts(result), getState().language) });
+  pregenerate(run, text, s.language, sync);
+  sync();
 }
 
 /** Streams the interpretation into state: partial results at most every PARTIAL_MIN_MS, then the result. */
@@ -79,14 +82,17 @@ async function runInterpret(capture: CaptureView) {
         localTime: localIsoTime(),
       },
       onPartial,
+      // Fluent speech from one person is usually said as heard (D-034): start its voice now,
+      // while step 2 still runs. A wrong guess only costs one unused TTS call.
+      (h) => h.fluent && !/partner:/i.test(h.text) && pregenerate(run, tidy(h.text), getState().language),
     );
     clearTimeout(timer);
     if (getState().run !== run) return;
     addTurn("partner", result.partner_said || partnerLine(result.transcript_guess));
     // Only the other person spoke: remember it, then go back to listening without an error.
     if (!result.candidates.length && result.partner_said) return void dispatch({ type: "reset" });
-    const tts = speakAhead(run, result.candidates, getState().language);
-    dispatch({ type: "result", run, result, tts });
+    dispatch({ type: "result", run, result, tts: ttsStatuses(texts(result), getState().language) });
+    speakShown();
     // Clear speech needs no check (D-034): say it straight away, as if the wearer nodded.
     if (result.clear) void confirm("nod");
   } catch {
@@ -123,7 +129,7 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
 
   if (gesture === "shake") {
     dispatch({ type: "no" });
-    setTimeout(() => dispatch({ type: "advance" }), VERDICT_MS);
+    setTimeout(() => (dispatch({ type: "advance" }), speakShown()), VERDICT_MS);
     return true;
   }
 
@@ -177,7 +183,15 @@ export function control(body: ControlBody): boolean {
       return dispatch({ type: "reset" }) !== before;
     case "spoken":
       return dispatch({ type: "spoken" }) !== before;
-    case "browse":
-      return dispatch({ type: "browse", delta: body.delta }) !== before;
+    case "browse": {
+      const moved = dispatch({ type: "browse", delta: body.delta }) !== before;
+      speakShown();
+      return moved;
+    }
+    case "dismiss":
+      // "Say this?" left alone: drop it, but keep the conversation (unlike reset).
+      return before.phase === "confirming" && dispatch({ type: "reset" }) !== before;
+    case "voice":
+      return setVoice(body.voice);
   }
 }
