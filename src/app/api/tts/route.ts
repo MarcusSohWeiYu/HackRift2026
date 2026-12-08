@@ -1,9 +1,10 @@
 import type { NextRequest } from "next/server";
 import { VOICE_SAMPLE, VOICES } from "@/config";
 import { getState } from "@/lib/server/hub";
+import { mark } from "@/lib/server/timing";
 import { getAudio } from "@/lib/server/tts";
 
-// GET /api/tts?run=&i= — cloud-voice audio for candidate i of the run, generated ahead when possible.
+// GET /api/tts?run=&i= — cloud-voice audio for candidate i of the run once the wearer said Yes (made ahead while the card shows).
 // GET /api/tts?sample=<voice> — a short sample of that voice, for the companion's voice picker.
 // Waits up to ~12 s for audio still being generated (and retries a failed one); 404 when there is no voice.
 export async function GET(request: NextRequest) {
@@ -19,9 +20,12 @@ export async function GET(request: NextRequest) {
     const index = Number(q.get("i"));
     if (!Number.isInteger(run) || !Number.isInteger(index) || index < 0 || index > 2)
       return Response.json({ error: "run and i (0..2) must be integers" }, { status: 400 });
-    // Only sentences Voca itself proposed are spoken, never text from the URL.
+    // Only the sentence the wearer said Yes to is served, never text from the URL or an unconfirmed guess.
     const text = s.run === run ? s.result?.candidates?.[index]?.text : undefined;
-    audio = text ? await getAudio(run, text, s.language) : null;
+    // (Still "yes" while speaking, then idle in the same run once a phone has played it.)
+    if (!text || s.spoken?.text !== text || !(s.verdict === "yes" || s.phase === "idle")) return Response.json({ error: "Not confirmed" }, { status: 403 });
+    audio = await getAudio(run, text, s.language);
+    if (audio) mark(run, "audioServed");
   }
   if (!audio) return Response.json({ error: "No audio" }, { status: 404 });
   // iPhone Safari only plays media from servers that answer Range requests with 206.

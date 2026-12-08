@@ -115,7 +115,9 @@ export async function interpret(
     // Clear speech is said exactly as heard (D-034); the model may not dress it up.
     // Spoken without asking only if it also SOUNDED fluent; a fluent-looking transcript of slurred
     // speech ("my back hurts" for "kne... hurt") must still be checked. Typed speech never auto-speaks.
-    if (result.clear && (!step1?.fluent || looksBroken(result.wearer_said ?? ""))) result.clear = false;
+    // Also not if the model itself rates another reading as likely ("See tomorrow." vs "See you tomorrow.").
+    const torn = result.candidates.slice(1).some((c) => c.confidence >= 0.3);
+    if (result.clear && (!step1?.fluent || torn || looksBroken(result.wearer_said ?? ""))) result.clear = false;
     if (result.clear) asSaid(result, result.wearer_said!);
     // Small models still name "this" from whatever is in view. With no finger seen, the plain reading goes first.
     else if (heard && !seen) keepHeardFirst(result, heard);

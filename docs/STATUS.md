@@ -17,7 +17,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | --- | --- | --- | --- |
 | F18 Head-tilt + gesture mode (D-037/38) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
 | F12 Eval chart · Dom | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
-| F13 Eval dataset (19 of 30, needs real dysarthric speech) · all | | | F02 Voice capture |
+| F13 Eval dataset (19 synthetic + 30 real TORGO + 72 fake; interviews next) · all | | | F02 Voice capture |
 | F14 UI polish · Jeff | | | F04 AI interpreter |
 | F15 Demo kit · Dom | | | F05 AI decision panel |
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |

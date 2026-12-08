@@ -1,19 +1,21 @@
 // Server only. Optional cloud voice (D-019): generated ahead for the sentence on screen, so a nod plays
 // at once. Audio is keyed by voice + text, so a sentence started early (clear speech, D-034) is reused.
 // Only the shown sentence is made: Gemini TTS allows 10 requests a minute on Tier 1.
-// TTS_PROVIDER picks it; without it (or its key) everything stays "none" and nothing is spoken
-// (no browser voice, D-027). Never logs keys or text.
+// TTS_PROVIDER picks it; without it (or its key) everything stays "none" and the speaking phone uses
+// its built-in voice instead. Never logs keys or text.
 import { GoogleGenAI } from "@google/genai";
 import { VOICES } from "@/config";
 import type { Lang, TtsStatus } from "@/lib/types";
 
 const REQUEST_TIMEOUT_MS = 8000;
+/** After a failure (quota, timeout), skip the cloud voice for a while so phones fall back at once. */
+const COOLDOWN_MS = 60_000;
 export const AUDIO_WAIT_MS = 12_000;
 
 type Audio = { data: ArrayBuffer; mime: string };
 type Entry = { status: Exclude<TtsStatus, "none">; audio: Promise<Audio | null>; text: string; voice: string; run: number };
 
-const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry>; __vocaVoice?: string };
+const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry>; __vocaVoice?: string; __vocaTtsDownUntil?: number };
 // Older runs' audio is dropped when a new run starts.
 const cache = (g.__vocaTts ??= new Map());
 
@@ -29,7 +31,7 @@ const keyOf = (text: string, lang: Lang, v = voice()) => `${v}:${lang}:${text}`;
 
 type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
-  // Gemini is the voice whenever there's a key (Jeff, 2026-12-08: no browser voice, even when testing).
+  // Gemini is the voice whenever there's a key; the phone's built-in voice is only the fallback (D-039).
   if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
   return process.env.GEMINI_API_KEY ? "gemini" : null;
 }
@@ -40,6 +42,12 @@ function start(key: string, text: string, v: string, run: number, onChange: () =
   const p = provider()!;
   const generate = p === "gemini" ? (t: string) => gemini(t, v) : elevenlabs;
   const entry: Entry = { status: "pending", audio: Promise.resolve(null), text, voice: v, run };
+  if (Date.now() < (g.__vocaTtsDownUntil ?? 0)) {
+    entry.status = "failed";
+    cache.set(key, entry);
+    queueMicrotask(onChange);
+    return;
+  }
   // One retry: a single slow or failed call shouldn't cost the sentence its voice.
   entry.audio = generate(text)
     .catch(() => generate(text))
@@ -47,6 +55,7 @@ function start(key: string, text: string, v: string, run: number, onChange: () =
       (a) => ((entry.status = "ready"), onChange(), a),
       (e) => {
         console.error(`tts (${p}):`, e instanceof Error ? e.message : String(e));
+        g.__vocaTtsDownUntil = Date.now() + COOLDOWN_MS;
         entry.status = "failed";
         onChange();
         return null;
@@ -56,7 +65,8 @@ function start(key: string, text: string, v: string, run: number, onChange: () =
 }
 
 export function audioUrl(run: number, index: number, lang: Lang) {
-  return `/api/tts?run=${run}&i=${index}&lang=${lang}`;
+  // v lets the phone key its saved copy by voice + language + text.
+  return `/api/tts?run=${run}&i=${index}&lang=${lang}&v=${encodeURIComponent(voice())}`;
 }
 
 // ElevenLabs: lowest-latency REST model, built-in voice, plain fetch (no SDK).
@@ -133,7 +143,7 @@ export async function getAudio(run: number, text: string, lang: Lang, v = voice(
   const key = keyOf(text, lang, v);
   let entry = cache.get(key);
   // Not made yet (a voice sample, or a sentence nobody showed) or failed before: make it now.
-  if (!entry || entry.status === "failed") {
+  if (!entry || (entry.status === "failed" && Date.now() >= (g.__vocaTtsDownUntil ?? 0))) {
     start(key, text, v, run, () => {});
     entry = cache.get(key)!;
   }

@@ -80,3 +80,9 @@ Template:
 - Not done / next: streaming TTS or ElevenLabs for a shorter wait; real CP speech is still hard without context (see D-040).
 - Gotchas: ⚠ `types.ts` additive: `ControlBody` gains `{action:"dismiss"}` and `{action:"voice", voice}`. `interpret()` takes a third `onHeard(step1)` callback. `server/tts.ts`: `pregenerate(run, text, lang, onChange?)` takes one text; new `setVoice`, `ttsStatuses(texts, lang)`, `getAudio(run, text, lang, voice?)`. `/api/tts?sample=<voice>` plays the sample line. Don't tell the hearing prompt the wearer has dysarthria: it stops marking any speech fluent.
 - Files touched: src/app/api/tts/route.ts, src/components/companion/Companion.tsx, src/config.ts, src/lib/ai/interpret.ts, src/lib/server/{session,tts,validate}.ts, src/lib/types.ts, docs/{DECISIONS,WORKLOG}.md.
+
+### 2026-12-08 · Jeff (via Claude) · F13 real + fake dysarthric test sets · main
+- Done: D-041. `scripts/get-torgo.py` (30 real TORGO sentences), `scripts/make-fake-dysarthric.mjs` (72 fake clips, 3 levels), `scripts/eval-speech.mjs` (WER scoring, audio only). Prompt: stay close to the sounds with no context; English only; not auto-spoken when the model is torn. Results in RESEARCH-speech.md.
+- Not done / next: the last prompt changes (English only, "torn", grammar examples) passed TORGO + fake once, but the 19-case `eval-set.mjs` regression run didn't finish: **Gemini prepaid credits ran out (402)** mid-run. Top up, then rerun `node scripts/eval-set.mjs`. Severe speakers (TORGO t01–t15) are still 2/15.
+- Gotchas: the eval reads `data/history.json` through the server. A used history full of drink orders pulled answers towards drinks; run evals on a server with an empty history.
+- Files touched: src/lib/ai/{prompt,gemini,interpret}.ts, scripts/{get-torgo.py,make-fake-dysarthric.mjs,eval-speech.mjs}, docs/{RESEARCH-speech,DECISIONS,WORKLOG,STATUS}.md.

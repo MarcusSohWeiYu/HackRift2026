@@ -59,3 +59,17 @@ Results with Gemini (audio only, no picture):
 | 1944 | p uh Pi Beta (name of a clinic) | I came here for therapy after my stroke. (0.65) |
 
 Partner vs wearer was separated correctly in all 6. Meaning: 1713 and 1833 right; 1554 and 1944 fit the conversation but summarise earlier turns instead of the last reply; 1731 unstable between runs; 1738 got "couldn't walk" backwards.
+
+## Real vs fake dysarthric speech (2026-12-08)
+Two test sets, audio only (no picture, no conversation, so the hardest case), scored by word error rate (≤ 25% = understood):
+- **Real:** `python3 scripts/get-torgo.py` downloads 30 read sentences from TORGO (people with CP/ALS) into `data/datasets/torgo/`. t01–t15 are mostly severe, t16–t30 milder. The sentences are odd read-aloud lines ("Alimony harms a divorced man's wealth"), so nothing can be guessed from meaning.
+- **Fake:** `node scripts/make-fake-dysarthric.mjs` makes 24 everyday sentences × mild/moderate/severe with macOS voices: slow, pauses, slurred spelling ("watew", "pleashe"), broken starts, muffled. Gemini TTS was tried first and dropped: it read the style instructions aloud and smoothed out the slurring.
+- Run: `node scripts/eval-speech.mjs data/datasets/torgo [label] [base url]` (or `data/datasets/fake`).
+
+| Set | Understood (top-1) | Notes |
+| --- | --- | --- |
+| TORGO mild (15) | 11/15 | transcript alone 10/15 |
+| TORGO severe (15) | 2/15 | no model hears these well without context |
+| Fake mild / moderate / severe | 21/24 · 22/24 · 19/24 | fakes are much easier than real speech |
+
+Hearing model (step 1 only, 30 TORGO clips, transcript ≤ 25% WER): flash-lite 13/30 at 1.2 s; gemini-4-hydrogen 16/30 at 4.9 s; gemini-4-carbon 14/30 at 5.8 s; gemini-3.8-flash 10/30 at 7.5 s. Severe speakers stay at 2–4/15 for every model.

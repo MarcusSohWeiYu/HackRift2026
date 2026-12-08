@@ -1,10 +1,14 @@
 import type { Lang } from "@/lib/types";
 
-// The one place that speaks. Only the server's Gemini (or ElevenLabs) voice; never the browser's
-// built-in voice (Jeff, 2026-12-08). No audio means an error the caller shows, not a robot voice.
+// The one place that speaks. Order: this phone's saved copy of the sentence, then the server's
+// Gemini (or ElevenLabs) voice, then the phone's built-in voice when the cloud one is missing,
+// fails or is too slow. Only confirmed sentences reach here; the wearer's own speech is never saved.
 
-/** Gemini audio can take a few seconds when it wasn't ready yet; don't cut it off early. */
-const START_MS = 14_000;
+/** How long to wait for cloud audio before using the built-in voice. */
+const CLOUD_WAIT_MS = 4000;
+/** Saved sentences on this phone (Cache Storage); the oldest go first. */
+const CACHE = "voca-voice";
+const CACHE_MAX = 50;
 
 let audioEl: HTMLAudioElement | null = null;
 const el = () => (audioEl ??= new Audio());
@@ -15,26 +19,54 @@ function notAllowed(message: string) {
   return err;
 }
 
-/** Plays cloud audio; resolves true when it played to the end, false when it failed (caller falls back). */
-function cloudVoice(url: string): Promise<boolean> {
+/** Plays a blob; resolves true when it played to the end, false when it failed. Rejects when the browser blocks sound. */
+function play(blob: Blob): Promise<boolean> {
   const a = el();
-  return new Promise((resolve, reject) => {
+  const src = URL.createObjectURL(blob);
+  return new Promise<boolean>((resolve, reject) => {
     const finish = (ok: boolean) => {
-      clearTimeout(guard);
-      a.onplaying = a.onended = a.onerror = null;
+      a.onended = a.onerror = null;
       resolve(ok);
     };
-    const guard = setTimeout(() => (a.pause(), finish(false)), START_MS);
-    a.onplaying = () => clearTimeout(guard);
     a.onended = () => finish(true);
     a.onerror = () => finish(false);
-    a.src = url;
-    a.play().catch((e: DOMException) => {
-      clearTimeout(guard);
-      if (e.name === "NotAllowedError") reject(notAllowed("Audio blocked"));
-      else finish(false);
-    });
+    a.src = src;
+    a.play().catch((e: DOMException) => (e.name === "NotAllowedError" ? reject(notAllowed("Audio blocked")) : finish(false)));
+  }).finally(() => URL.revokeObjectURL(src));
+}
+
+function builtIn(text: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (!("speechSynthesis" in window) || !text) return reject(new Error("No voice available on this device"));
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.onend = () => resolve();
+    u.onerror = (e) => (e.error === "not-allowed" ? reject(notAllowed("Audio blocked")) : resolve());
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
   });
+}
+
+// Cache Storage needs https or localhost; anywhere else these quietly do nothing.
+const cacheKey = (voice: string, lang: Lang, text: string) => `/voca-voice/${encodeURIComponent(`${voice}|${lang}|${text}`)}`;
+async function fromCache(key: string) {
+  try {
+    return (await (await caches.open(CACHE)).match(key))?.blob();
+  } catch {}
+}
+async function save(key: string, blob: Blob) {
+  try {
+    const c = await caches.open(CACHE);
+    await c.put(key, new Response(blob, { headers: { "content-type": blob.type } }));
+    const keys = await c.keys();
+    for (const k of keys.slice(0, Math.max(0, keys.length - CACHE_MAX))) await c.delete(k);
+  } catch {}
+}
+/** "Clear saved voice" on the companion. */
+export async function clearSavedVoice() {
+  try {
+    await caches.delete(CACHE);
+  } catch {}
 }
 
 /**
@@ -42,8 +74,18 @@ function cloudVoice(url: string): Promise<boolean> {
  * browser blocks sound until a click (show an "Enable sound" button and call again from it).
  */
 export async function speak(s: { text: string; lang: Lang; audioUrl?: string }): Promise<void> {
-  if (!s.audioUrl) throw new Error("No voice: set GEMINI_API_KEY in .env.local");
-  if (!(await cloudVoice(s.audioUrl))) throw new Error("The Gemini voice didn't load. Try again.");
+  const voice = s.audioUrl ? new URL(s.audioUrl, location.href).searchParams.get("v") : null;
+  const key = voice && s.text ? cacheKey(voice, s.lang, s.text) : null;
+  let blob = key ? await fromCache(key) : undefined;
+  if (!blob && s.audioUrl) {
+    try {
+      const res = await fetch(s.audioUrl, { signal: AbortSignal.timeout(CLOUD_WAIT_MS) });
+      if (res.ok) blob = await res.blob();
+    } catch {}
+    if (blob && key) void save(key, blob);
+  }
+  if (blob && (await play(blob))) return;
+  await builtIn(s.text);
 }
 
 /** Call from the first user gesture so later sentences can play without one (Safari). */
@@ -52,8 +94,11 @@ export function unlockAudio() {
   if (a.src) return;
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   a.play().catch(() => {});
+  // iOS also needs one utterance from a tap before the built-in voice can speak on its own.
+  if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }
 
 export function stopSpeaking() {
   audioEl?.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
 }

@@ -4,6 +4,7 @@ import { getStore } from "@/lib/store/Store";
 import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
 import { audioUrl, pregenerate, setVoice, ttsStatuses, voiceOn } from "./tts";
+import { mark } from "./timing";
 
 const PARTIAL_MIN_MS = 80;
 /** How long panel ④ shows "No" before the next candidate (SPEC §7). */
@@ -38,6 +39,10 @@ function addTurn(who: ConversationTurn["who"], text: string) {
   convo.at = Date.now();
 }
 
+/** "Auto-speak clear speech" (companion setting). Off by default: every sentence waits for a Yes. */
+const ag = globalThis as typeof globalThis & { __vocaAutoSpeak?: boolean };
+const autoSpeak = () => ag.__vocaAutoSpeak === true;
+
 const texts = (r: Partial<InterpretResult>) => (r.candidates ?? []).map((c) => c.text);
 
 /** Starts audio for the candidate on screen (only that one: the TTS rate limit) and keeps state.tts in sync. */
@@ -46,7 +51,12 @@ function speakShown() {
   const text = s.phase === "confirming" ? s.result?.candidates?.[s.index]?.text : undefined;
   if (!text || !s.result) return;
   const { run, result } = s;
-  const sync = () => getState().run === run && dispatch({ type: "tts", run, tts: ttsStatuses(texts(result), getState().language) });
+  const sync = () => {
+    if (getState().run !== run) return;
+    const tts = ttsStatuses(texts(result), getState().language);
+    if (tts[getState().index] === "ready") mark(run, "voiceReady");
+    dispatch({ type: "tts", run, tts });
+  };
   pregenerate(run, text, s.language, sync);
   sync();
 }
@@ -64,6 +74,8 @@ async function runInterpret(capture: CaptureView) {
     pending = null;
   };
   const onPartial = (p: Partial<InterpretResult>) => {
+    if (p.transcript_guess) mark(run, "transcript");
+    if (p.candidates?.[0]?.text) mark(run, "firstGuess");
     pending = p;
     if (!timer) timer = setTimeout(flush, Math.max(0, last + PARTIAL_MIN_MS - Date.now()));
   };
@@ -88,13 +100,14 @@ async function runInterpret(capture: CaptureView) {
     );
     clearTimeout(timer);
     if (getState().run !== run) return;
+    mark(run, "guesses");
     addTurn("partner", result.partner_said || partnerLine(result.transcript_guess));
     // Only the other person spoke: remember it, then go back to listening without an error.
     if (!result.candidates.length && result.partner_said) return void dispatch({ type: "reset" });
     dispatch({ type: "result", run, result, tts: ttsStatuses(texts(result), getState().language) });
     speakShown();
-    // Clear speech needs no check (D-034): say it straight away, as if the wearer nodded.
-    if (result.clear) void confirm("nod");
+    // Clear speech skips the check only when the wearer turned on "Auto-speak clear speech" (off by default).
+    if (result.clear && autoSpeak()) void confirm("nod");
   } catch {
     clearTimeout(timer);
     dispatch({ type: "fail", run, error: INTERPRET_FAILED });
@@ -110,6 +123,7 @@ export function startCapture(frame: FrameUpload): number | null {
   const before = getState().run;
   const { run } = dispatch({ type: "captured" });
   if (run === before) return null;
+  mark(run, "received");
   const pending = g.__vocaPendingSpeech;
   g.__vocaPendingSpeech = null;
   // The glasses' own speech wins; the dashboard mic fills in when they sent none.
@@ -133,7 +147,9 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
     return true;
   }
 
-  const url = voiceOn() ? audioUrl(s.run, s.index, s.language) : undefined;
+  mark(s.run, "yes");
+  // No cloud audio (none configured, or it failed): the speaking phone uses its built-in voice.
+  const url = voiceOn() && s.tts[s.index] !== "failed" ? audioUrl(s.run, s.index, s.language) : undefined;
   const next = dispatch({ type: "yes", audioUrl: url });
   if (!next.spoken) return false;
   addTurn("wearer", next.spoken.text);
@@ -193,5 +209,8 @@ export function control(body: ControlBody): boolean {
       return before.phase === "confirming" && dispatch({ type: "reset" }) !== before;
     case "voice":
       return setVoice(body.voice);
+    case "auto-speak":
+      ag.__vocaAutoSpeak = body.on;
+      return true;
   }
 }

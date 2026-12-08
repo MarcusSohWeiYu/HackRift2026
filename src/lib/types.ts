@@ -125,7 +125,8 @@ export type ControlBody =
   | { action: "spoken" } // dashboard finished playing the sentence
   | { action: "browse"; delta: 1 | -1 }
   | { action: "dismiss" } // "Say this?" ignored for a while: drop it, keep the conversation
-  | { action: "voice"; voice: string }; // the wearer's Gemini voice (one of config VOICES)
+  | { action: "voice"; voice: string } // the wearer's Gemini voice (one of config VOICES)
+  | { action: "auto-speak"; on: boolean }; // "Auto-speak clear speech": skip "Say this?" for clear speech (off by default)
 
 export type TtsStatus = "none" | "pending" | "ready" | "failed";
 

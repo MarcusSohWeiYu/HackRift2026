@@ -9,7 +9,7 @@ import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { confirm, control, sendFrame } from "@/lib/api";
-import { speak } from "@/lib/tts/speak";
+import { clearSavedVoice, speak } from "@/lib/tts/speak";
 import { cn } from "@/lib/utils";
 
 /**
@@ -72,6 +72,11 @@ export function Companion() {
   useEffect(() => {
     if (connected) control({ action: "voice", voice });
   }, [connected, voice]);
+  // "Auto-speak clear speech": off by default, so every sentence waits for a Yes.
+  const autoSpeak = useSyncExternalStore(onAutoSpeakChange, savedAutoSpeak, () => false);
+  useEffect(() => {
+    if (connected) control({ action: "auto-speak", on: autoSpeak });
+  }, [connected, autoSpeak]);
   const [sampling, setSampling] = useState(false);
   const playSample = async () => {
     setSampling(true);
@@ -103,7 +108,13 @@ export function Companion() {
   else if (listening) body = <Status title="Listening…" sub="Let go to send" tone="text-red-600" />;
   else if (always && auto.status === "hearing") body = <Status title="Hearing you…" sub="Pause when you're done" tone="text-red-600" />;
   else if (s.phase === "capturing" || s.phase === "analysing")
-    body = <Status title="Thinking…" sub={s.result?.transcript_guess ? `Heard: "${s.result.transcript_guess}"` : undefined} />;
+    // The first guess shows as soon as it streams in; the Yes/No card follows when all guesses are in.
+    body = (
+      <Status
+        title={s.result?.candidates?.[0]?.text ? `"${s.result.candidates[0].text}"` : "Thinking…"}
+        sub={s.result?.transcript_guess ? `Heard: "${s.result.transcript_guess}"` : undefined}
+      />
+    );
   else if (s.phase === "speaking" && s.spoken)
     body = (
       <div className="flex flex-col items-center gap-3 text-center">
@@ -159,6 +170,18 @@ export function Companion() {
             disabled={sampling}
           >
             <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
+          </button>
+        </div>
+        <div className="flex flex-col items-center gap-3 text-sm">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="size-5" checked={autoSpeak} onChange={(e) => chooseAutoSpeak(e.target.checked)} />
+            Auto-speak clear speech (skip &quot;Say this?&quot;)
+          </label>
+          <button
+            className="text-muted-foreground underline"
+            onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}
+          >
+            Clear saved voice
           </button>
         </div>
       </div>
@@ -226,6 +249,25 @@ function chooseVoice(v: string) {
     localStorage.setItem(VOICE_KEY, v);
   } catch {}
   window.dispatchEvent(new Event("voca-voice"));
+}
+
+const AUTO_KEY = "voca-auto-speak";
+function savedAutoSpeak() {
+  try {
+    return localStorage.getItem(AUTO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function onAutoSpeakChange(cb: () => void) {
+  window.addEventListener(AUTO_KEY, cb);
+  return () => window.removeEventListener(AUTO_KEY, cb);
+}
+function chooseAutoSpeak(on: boolean) {
+  try {
+    localStorage.setItem(AUTO_KEY, on ? "1" : "0");
+  } catch {}
+  window.dispatchEvent(new Event(AUTO_KEY));
 }
 
 function Status({ title, sub, tone }: { title: string; sub?: string; tone?: string }) {
