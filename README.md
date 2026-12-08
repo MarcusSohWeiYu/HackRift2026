@@ -18,6 +18,14 @@ npm run build && npm start   # http://localhost:3000 (use npm run dev while codi
 
 Without keys the app runs on mock AI answers and stays silent. With `GEMINI_API_KEY`, Gemini also does the voice.
 
+## Host on Render (no laptop)
+
+1. Render dashboard → **New → Blueprint** → pick this GitHub repo. It reads `render.yaml`.
+2. Fill in `GEMINI_API_KEY` and choose a `VOCA_PASSWORD`. Deploy (about 3 minutes).
+3. Open `https://voca-xxxx.onrender.com/glasses` on the phone (mobile data is fine). The browser asks for the password once; any username works.
+
+History resets on every deploy. The `starter` plan stays awake; `free` sleeps after 15 minutes idle.
+
 ## Test each part on its own
 
 Every part works without the others, so each can be tested alone.

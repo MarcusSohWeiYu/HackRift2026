@@ -1,0 +1,22 @@
+# Render Blueprint (D-031): one always-on Node process, same code as `npm start` on the laptop.
+# Render dashboard → New → Blueprint → pick this repo. It asks for the two secrets below.
+services:
+  - type: web
+    name: voca
+    runtime: node
+    region: singapore
+    plan: starter # always on; "free" works too but sleeps after 15 min idle (~1 min to wake)
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /favicon.ico
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: TTS_PROVIDER
+        value: gemini
+      - key: GEMINI_TTS_VOICE
+        value: Charon
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: VOCA_PASSWORD # shared password for the site; the browser asks once
+        sync: false
