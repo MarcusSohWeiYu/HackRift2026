@@ -1,0 +1,140 @@
+"use client";
+
+import { useEffect, useEffectEvent } from "react";
+import { Check, Mic, RotateCcw, Volume2, X } from "lucide-react";
+import { toast } from "sonner";
+import { useMicRecorder } from "@/hooks/useMicRecorder";
+import { useSession } from "@/hooks/useSession";
+import { useSpeaker } from "@/hooks/useSpeaker";
+import { confirm, control, sendFrame } from "@/lib/api";
+import { cn } from "@/lib/utils";
+
+/**
+ * The phone on the wheelchair (D-033): the wearer's mic, the private "Say this?" check, Yes/No, and the
+ * loud voice for the other person. The glasses (another phone, or the XIAO) are only the camera.
+ */
+export function Companion() {
+  const { connected, state: s } = useSession();
+  const speaker = useSpeaker(s);
+  const mic = useMicRecorder();
+
+  const glasses = connected && s.glasses.connected;
+  const c = s.result?.candidates?.[s.index];
+  const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!c;
+  const ready = connected && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
+  const listening = mic.status === "requesting" || mic.status === "recording";
+
+  // With glasses the recording goes with their next frame; without, it's a capture with no picture.
+  const send = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+    if (glasses) control({ action: "capture-request", audio: r.audio, audioMime: r.mime });
+    else sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
+    mic.clear();
+  });
+  useEffect(() => {
+    if (mic.recording) send(mic.recording);
+  }, [mic.recording]);
+
+  useEffect(() => {
+    if (mic.status === "denied") toast.error("Microphone blocked. Allow it in Safari's site settings.");
+  }, [mic.status]);
+
+  useEffect(() => {
+    navigator.wakeLock?.request("screen").catch(() => {});
+  }, []);
+
+  const talk = {
+    onPointerDown: () => ready && void mic.start(),
+    onPointerUp: () => mic.stop(),
+    onPointerCancel: () => mic.stop(),
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  };
+
+  let body: React.ReactNode;
+  if (!connected) body = <Status title="Connecting to Voca…" />;
+  else if (listening) body = <Status title="Listening…" sub="Let go to send" tone="text-red-600" />;
+  else if (s.phase === "capturing" || s.phase === "analysing")
+    body = <Status title="Thinking…" sub={s.result?.transcript_guess ? `Heard: "${s.result.transcript_guess}"` : undefined} />;
+  else if (s.phase === "speaking" && s.spoken)
+    body = (
+      <div className="flex flex-col items-center gap-3 text-center">
+        <Volume2 className="size-10 text-emerald-600" aria-hidden />
+        <p className="text-3xl leading-tight font-semibold text-balance">{s.spoken.text}</p>
+      </div>
+    );
+  else if (confirmable)
+    body = (
+      <div className="flex w-full flex-col items-center gap-4 text-center">
+        <p className="text-sm tracking-wide text-muted-foreground uppercase">
+          Say this? {s.index + 1} / {s.result?.candidates?.length}
+        </p>
+        <p className="text-6xl leading-none" aria-hidden>
+          {c.icon}
+        </p>
+        <p className="text-3xl leading-tight font-semibold text-balance">{c.text}</p>
+        <div className="mt-2 grid w-full grid-cols-2 gap-3">
+          <button className="flex h-20 items-center justify-center gap-2 rounded-2xl bg-muted text-2xl font-semibold" onClick={() => confirm("shake")}>
+            <X className="size-7" /> No
+          </button>
+          <button className="flex h-20 items-center justify-center gap-2 rounded-2xl bg-emerald-600 text-2xl font-semibold text-white" onClick={() => confirm("nod")}>
+            <Check className="size-7" /> Yes
+          </button>
+        </div>
+        <p className="text-sm text-muted-foreground">{glasses ? "Or nod / shake the glasses" : " "}</p>
+      </div>
+    );
+  else if (s.phase === "confirming" && s.verdict === "no") body = <Status title="Next one…" />;
+  else if (s.phase === "error") body = <Status title={s.error ?? "Sorry, try again."} sub="Hold the button and speak again." />;
+  else if (s.exhausted) body = <Status title="No match" sub="Point again and hold to speak." />;
+  else
+    body = (
+      <Status
+        title={glasses ? "Point, then hold to speak" : "Hold to speak"}
+        sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+      />
+    );
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-background p-4 select-none">
+      <header className="flex items-center justify-between text-sm text-muted-foreground">
+        <span className="font-semibold text-foreground">Voca</span>
+        <span className="flex items-center gap-1.5">
+          <span className={cn("size-2 rounded-full", glasses ? "bg-emerald-500" : connected ? "bg-amber-500" : "bg-muted-foreground/50")} />
+          {glasses ? "Glasses on" : connected ? "No glasses" : "Offline"}
+        </span>
+      </header>
+      <main className="flex flex-1 items-center justify-center py-6" aria-live="polite">
+        {body}
+      </main>
+      {speaker.needsSound && (
+        <button className="mb-3 h-12 rounded-xl bg-amber-500 font-semibold text-white" onClick={() => speaker.enableSound()}>
+          Tap to turn on sound
+        </button>
+      )}
+      {s.phase === "error" || s.exhausted ? (
+        <button className="mb-3 flex h-12 items-center justify-center gap-2 rounded-xl bg-muted font-medium" onClick={() => control({ action: "retry" })}>
+          <RotateCcw className="size-5" /> Try the same recording again
+        </button>
+      ) : null}
+      <button
+        {...talk}
+        disabled={!ready && !listening}
+        className={cn(
+          "flex h-28 touch-none items-center justify-center gap-3 rounded-3xl text-2xl font-semibold text-white transition-colors disabled:opacity-40",
+          listening ? "bg-red-600" : "bg-foreground text-background",
+        )}
+      >
+        <Mic className="size-8" />
+        {listening ? `Listening ${(mic.elapsed / 1000).toFixed(1)}s` : "Hold to speak"}
+      </button>
+    </div>
+  );
+}
+
+function Status({ title, sub, tone }: { title: string; sub?: string; tone?: string }) {
+  return (
+    <div className="text-center">
+      <p className={cn("text-3xl font-semibold text-balance", tone)}>{title}</p>
+      {sub && <p className="mt-2 text-lg text-muted-foreground text-balance">{sub}</p>}
+    </div>
+  );
+}

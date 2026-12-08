@@ -158,8 +158,12 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
     if (bench) return;
     const phone = matchMedia("(pointer: coarse)").matches;
     device.current = phone ? DEVICES.phone : DEVICES.webcam;
-    setPhoneAlone(phone);
-    setSpeakHere(phone); // the phone is the speaker in the real product; the dashboard stays quiet (D-026)
+    // Default (D-033): the glasses are only a camera; the companion phone listens, shows and speaks.
+    // `?solo`: one phone does everything (hold to talk, prompt on screen, speaks).
+    const solo = phone && new URLSearchParams(location.search).has("solo");
+    setPhoneAlone(solo);
+    setSpeakHere(solo);
+    setDebugOn(solo);
     setLens(true);
     setSpeech("");
     selectSource("webcam");
@@ -517,7 +521,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           </button>
         )}
         {phoneAlone && <LensPrompt session={session} listening={mic.status === "recording"} needsSound={speaker.needsSound} />}
-        {detected ? (
+        {detected && phoneAlone ? (
           <p className="absolute inset-x-0 bottom-4 text-center text-base font-medium text-white" aria-live="polite">
             {detected.kind === "nod" ? "Nod: yes" : "Shake: no"}
             {detected.sent === "failed" && ", not sent"}
@@ -528,7 +532,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           session?.phase !== "confirming" && (
             <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
               Tap for full screen. Hold the phone sideways at eye level.{" "}
-              {phoneAlone ? "Point, then hold the screen and speak. Nod or shake to answer." : "Nod or shake it to answer."}
+              {phoneAlone ? "Point, then hold the screen and speak. Nod or shake to answer." : "Speak on the companion phone. Nod or shake to answer."}
             </p>
           )
         )}

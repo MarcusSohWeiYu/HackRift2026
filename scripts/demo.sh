@@ -21,7 +21,7 @@ npm run build --silent >/tmp/voca-build.log 2>&1 || { tail -30 /tmp/voca-build.l
 phone=""
 if [ -x "$TS" ] && "$TS" serve --bg --https=8443 http://localhost:3000 >/dev/null 2>&1; then
   host=$("$TS" status --json 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['Self']['DNSName'].rstrip('.'))" 2>/dev/null || true)
-  [ -n "$host" ] && phone="https://$host:8443/glasses"
+  [ -n "$host" ] && phone="https://$host:8443"
   # Only on Ctrl+C: if a newer `npm run demo` replaced this server, it owns the phone link now.
   trap '"$TS" serve --https=8443 off >/dev/null 2>&1 || true; exit 0' INT TERM
 fi
@@ -29,13 +29,16 @@ fi
 echo ""
 echo "  Dashboard (this laptop):  http://localhost:3000"
 if [ -n "$phone" ]; then
-  echo "  Phone (Tailscale on):     $phone"
+  echo "  Two phones (Tailscale on both):"
+  echo "    Glasses phone (camera only):     $phone/glasses"
+  echo "    Wheelchair phone (mic + voice):  $phone/companion"
+  echo "    One phone does everything:       $phone/glasses?solo"
 else
-  echo "  Phone: Tailscale isn't running, so the phone can't connect. Open the Tailscale app and rerun."
+  echo "  Phones: Tailscale isn't running, so phones can't connect. Open the Tailscale app and rerun."
 fi
 echo "  Laptop webcam instead:    http://localhost:3000/glasses"
 echo ""
-echo "  On the phone: tap once, point, HOLD the screen and speak, let go. Nod = say it, shake = next."
+echo "  Point with the glasses phone, HOLD to speak on the wheelchair phone. Yes/No there, or nod the glasses."
 echo "  Ctrl+C to stop."
 echo ""
 (sleep 2 && open http://localhost:3000) &
