@@ -76,7 +76,7 @@ export function HeardPanel({
           )}
           {!heardNothing && (
             <div className="flex flex-col gap-1">
-              <Label icon={<Ear />}>Rough transcript</Label>
+              <Label icon={<Ear />}>Heard without context (audio only)</Label>
               {result?.transcript_guess ? (
                 <p className="line-clamp-2 animate-in text-[2rem] leading-tight font-semibold fade-in-0 duration-200 ease-out motion-reduce:animate-none">
                   {result.transcript_guess}

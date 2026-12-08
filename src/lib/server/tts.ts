@@ -31,7 +31,7 @@ const keyOf = (text: string, lang: Lang, v = voice()) => `${v}:${lang}:${text}`;
 
 type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
-  // Gemini is the voice whenever there's a key; the phone's built-in voice is only the fallback (D-039).
+  // Gemini is the voice whenever there's a key; the phone's built-in voice is only the fallback (D-042).
   if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
   return process.env.GEMINI_API_KEY ? "gemini" : null;
 }

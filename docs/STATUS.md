@@ -119,5 +119,6 @@ _(issue · who found it · card ID)_
 - "chi... rice" is still heard as fried rice · Jeff · F04
 - A blank view or a scene moving on its own can read as head motion · Jeff · F08
 - Not tested on real dysarthric speech · Jeff · F13
-- A clear-sounding wrong transcript can be spoken without asking ("chi... rice" → "Fried rice.") · Jeff · F04
+- ~~A clear-sounding wrong transcript can be spoken without asking~~ fixed: auto-speak is now opt-in, off by default (D-042) · Jeff · F04
+- Gemini key out of prepaid credits (402) on 2026-12-08: no live answers or Gemini voice until topped up; the voice falls back to the built-in one · Jeff · F04
 - Render: `render.yaml` is ready, but no live deploy has been confirmed · Jeff · F15

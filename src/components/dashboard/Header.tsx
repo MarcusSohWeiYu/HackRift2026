@@ -1,7 +1,8 @@
-import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Mic, Pointer, ThumbsUp, Volume2 } from "lucide-react";
+import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Mic, Pointer, RotateCcw, ThumbsUp, Volume2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import type { StreamStatus } from "@/hooks/useSession";
+import { control } from "@/lib/api";
 import type { PipelineState } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -100,6 +101,10 @@ export function Header({
           <ExternalLink data-icon="inline-start" />
           Test bench
         </a>
+        <Button variant="outline" onClick={() => control({ action: "reset" })} className={cn("h-10 gap-2 px-3 text-base", focus)}>
+          <RotateCcw data-icon="inline-start" />
+          Reset
+        </Button>
         <Button
           onClick={onSpeak}
           disabled={!canCapture}
