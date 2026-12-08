@@ -28,9 +28,9 @@ for (const c of cases) {
   if (!res.ok) throw new Error(`${c.id}: ${r.error ?? res.status}`);
   if (r.source !== "gemini") throw new Error("Got the mock: set GEMINI_API_KEY and restart.");
   const texts = (r.candidates ?? []).map((x) => x.text);
-  const row = { id: c.id, mode: c.mode, top1: hit(texts[0] ?? "", c.expect), top3: texts.some((t) => hit(t, c.expect)), heard: r.transcript_guess, top: texts[0], conf: r.candidates?.[0]?.confidence, ms: r.latencyMs };
+  const row = { id: c.id, mode: c.mode, top1: hit(texts[0] ?? "", c.expect), top3: texts.some((t) => hit(t, c.expect)), heard: r.transcript_guess, auto: !!r.clear, top: texts[0], conf: r.candidates?.[0]?.confidence, ms: r.latencyMs };
   rows.push(row);
-  console.log(`${row.top1 ? "✓" : row.top3 ? "~" : "✗"} ${c.id.padEnd(16)} heard ${JSON.stringify(row.heard)} → ${row.top} (${row.conf})`);
+  console.log(`${row.top1 ? "✓" : row.top3 ? "~" : "✗"}${row.auto ? "🔊" : "  "} ${c.id.padEnd(16)} heard ${JSON.stringify(row.heard)} → ${row.top} (${row.conf})`);
 }
 const by = {};
 for (const r of rows) {
@@ -39,4 +39,6 @@ for (const r of rows) {
 }
 console.log("\nmode           top-1   top-3   avg s");
 for (const [m, s] of Object.entries(by)) console.log(`${m.padEnd(14)} ${s.top1}/${s.n}     ${s.top3}/${s.n}     ${(s.ms / s.n / 1000).toFixed(1)}`);
+const auto = rows.filter((r) => r.auto);
+console.log(`\n🔊 spoken without asking (D-034): ${auto.length}/${rows.length}, of which WRONG: ${auto.filter((r) => !r.top1).length} ${auto.filter((r) => !r.top1).map((r) => r.id).join(" ")}`);
 writeFileSync(new URL(`results-${label}.json`, dir), JSON.stringify({ rows, by }, null, 1));

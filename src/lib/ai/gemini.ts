@@ -37,10 +37,11 @@ const RESPONSE_SCHEMA = {
     mode: { type: "string", enum: ["reply", "request"] },
     partner_said: { type: "string", description: "the other person's words in this clip, or empty" },
     wearer_said: { type: "string", description: "the wearer's own sounds/words in this clip, as heard" },
+    clear: { type: "boolean", description: "true if wearer_said is already a clear, complete, sensible sentence" },
     visible_items: { type: "array", items: str, maxItems: 20 },
   },
   required: ["transcript_guess", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
-  propertyOrdering: ["transcript_guess", "mode", "partner_said", "wearer_said", "visible_items", "finger_seen", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
+  propertyOrdering: ["transcript_guess", "mode", "partner_said", "wearer_said", "clear", "visible_items", "finger_seen", "detected_object", "profile_hint", "candidates", "urgency", "reasoning_short"],
 };
 
 /** Returns the result if it has the InterpretResult shape, else null. */
@@ -103,24 +104,42 @@ const TRANSCRIBE_PROMPT = `Transcribe exactly what is said in this audio clip, w
 Do not guess, correct, complete or interpret. No context is given on purpose.
 If a word is unclear, write the sounds you hear (e.g. "teh... pe..."). Keep fillers and repeats.
 If two people speak, write "Partner: ... / Wearer: ..." (the wearer is usually the slower, less clear voice, and usually last).
-If nothing is said, return an empty string. Return only the transcript.`;
+If nothing is said, transcript is "".
+Also judge only by how it SOUNDS: wearer_fluent = true if the wearer (or the only speaker) spoke at a
+normal pace, clearly articulated, every word easy to make out. false if slurred, slow, effortful,
+mumbled, broken or any word was a guess.`;
+
+const TRANSCRIBE_SCHEMA = {
+  type: "object",
+  properties: { transcript: { type: "string" }, wearer_fluent: { type: "boolean" } },
+  required: ["transcript", "wearer_fluent"],
+};
+
+export type Heard = { text: string; fluent: boolean };
 
 /**
  * Step 1 (D-028): hear the words with no profile, menu or vocabulary in view, so context can't
- * change what was heard. Returns "" on failure; step 2 still has the audio.
+ * change what was heard. Also says whether the speech SOUNDED fluent (D-034: only fluent, clear
+ * speech is spoken without asking). Returns "" / not fluent on failure; step 2 still has the audio.
  */
-export async function transcribeAudio(input: { apiKey: string; audio: string; audioMime: string }): Promise<string> {
+export async function transcribeAudio(input: { apiKey: string; audio: string; audioMime: string }): Promise<Heard> {
   const ai = new GoogleGenAI({ apiKey: input.apiKey });
   try {
     const res = await ai.models.generateContent({
       model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
       contents: [{ role: "user", parts: [{ inlineData: { mimeType: input.audioMime, data: input.audio } }] }],
-      config: { systemInstruction: TRANSCRIBE_PROMPT, abortSignal: AbortSignal.timeout(config.interpret.timeoutMs) },
+      config: {
+        systemInstruction: TRANSCRIBE_PROMPT,
+        responseMimeType: "application/json",
+        responseJsonSchema: TRANSCRIBE_SCHEMA,
+        abortSignal: AbortSignal.timeout(config.interpret.timeoutMs),
+      },
     });
-    return (res.text ?? "").trim().slice(0, 500);
+    const r = JSON.parse(res.text ?? "{}") as { transcript?: unknown; wearer_fluent?: unknown };
+    return { text: typeof r.transcript === "string" ? r.transcript.trim().slice(0, 500) : "", fluent: r.wearer_fluent === true };
   } catch (e) {
     console.error("transcribe: failed:", e instanceof Error ? e.message : String(e));
-    return "";
+    return { text: "", fluent: false };
   }
 }
 

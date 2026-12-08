@@ -1,23 +1,246 @@
 [
-  { "id": "v-lime", "mode": "visual", "menu": "coffeeshop-drinks.jpg", "point": [1600, 760], "wearer": "lie... joo... pleas", "expect": ["lime juice"] },
-  { "id": "v-chestnut", "mode": "visual", "menu": "coffeeshop-drinks.jpg", "point": [1390, 720], "wearer": "wa... ches... nut", "expect": ["water chestnut"] },
-  { "id": "v-lemontea", "mode": "visual", "menu": "coffeeshop-drinks.jpg", "point": [1215, 690], "wearer": "le... tea... one", "expect": ["lemon tea"] },
-  { "id": "v-lychee", "mode": "visual", "menu": "changi-drinks.jpg", "point": [1250, 300], "wearer": "lie... chee", "expect": ["lychee"] },
-  { "id": "v-coconut-this", "mode": "visual", "menu": "changi-drinks.jpg", "point": [1480, 300], "wearer": "can I... have... this", "expect": ["coconut"] },
-  { "id": "v-pineapple", "mode": "visual", "menu": "changi-drinks.jpg", "point": [1010, 260], "wearer": "pine... one", "expect": ["pineapple"] },
-  { "id": "v-chickenrice", "mode": "visual", "menu": "changi-roast.jpg", "point": [990, 200], "wearer": "chi... rice", "expect": ["chicken rice"] },
-  { "id": "v-porridge", "mode": "visual", "menu": "changi-roast.jpg", "point": [1340, 280], "wearer": "duck... por...", "expect": ["porridge"] },
-  { "id": "v-duckrice-this", "mode": "visual", "menu": "changi-roast.jpg", "point": [550, 180], "wearer": "this... one... pleas", "expect": ["duck"] },
-
-  { "id": "c-howareyou", "mode": "conversation", "partner": "Hi Mr Lim, how are you today?", "wearer": "fi... fank", "expect": ["fine", "well", "good"] },
-  { "id": "c-water", "mode": "conversation", "partner": "Do you want some water?", "wearer": "ye... ye... pleas", "expect": ["yes"] },
-  { "id": "c-lunch", "mode": "conversation", "partner": "What did you have for lunch?", "wearer": "chi... rice", "expect": ["chicken rice"] },
-  { "id": "c-pain", "mode": "conversation", "partner": "Are you feeling any pain?", "wearer": "kne... hurt", "expect": ["knee"] },
-  { "id": "c-home", "mode": "conversation", "partner": "Shall we go home now?", "wearer": "not... yet... wait", "expect": ["not yet"] },
-  { "id": "c-visit", "mode": "conversation", "partner": "Who is coming to visit you this weekend?", "wearer": "my... dau... ter", "expect": ["daughter"] },
-  { "id": "c-weather", "mode": "conversation", "partner": "Is it too hot in here for you?", "wearer": "bit... hot... fan", "expect": ["fan"] },
-
-  { "id": "m-hotcold", "mode": "multi-turn", "conversation": [{ "who": "partner", "text": "Do you want tea or coffee?" }, { "who": "wearer", "text": "Coffee, please." }], "partner": "Hot or cold?", "wearer": "co... co", "expect": ["cold"] },
-  { "id": "m-grandson", "mode": "multi-turn", "conversation": [{ "who": "partner", "text": "Is that a photo of your grandson?" }, { "who": "wearer", "text": "Yes, that is my grandson." }], "partner": "How old is he now?", "wearer": "sev... sev", "expect": ["seven"] },
-  { "id": "m-sugar", "mode": "multi-turn", "conversation": [{ "who": "wearer", "text": "One kopi, please." }, { "who": "partner", "text": "Kopi, okay." }], "partner": "Sugar or no sugar?", "wearer": "no... kos", "expect": ["no sugar", "kosong"] }
+ {
+  "id": "v-lime",
+  "mode": "visual",
+  "menu": "coffeeshop-drinks.jpg",
+  "point": [
+   1600,
+   760
+  ],
+  "wearer": "lie... joo... pleas",
+  "expect": [
+   "lime juice"
+  ]
+ },
+ {
+  "id": "v-chestnut",
+  "mode": "visual",
+  "menu": "coffeeshop-drinks.jpg",
+  "point": [
+   1390,
+   720
+  ],
+  "wearer": "wa... ches... nut",
+  "expect": [
+   "water chestnut"
+  ]
+ },
+ {
+  "id": "v-lemontea",
+  "mode": "visual",
+  "menu": "coffeeshop-drinks.jpg",
+  "point": [
+   1215,
+   690
+  ],
+  "wearer": "le... tea... one",
+  "expect": [
+   "lemon tea"
+  ]
+ },
+ {
+  "id": "v-lychee",
+  "mode": "visual",
+  "menu": "changi-drinks.jpg",
+  "point": [
+   1250,
+   300
+  ],
+  "wearer": "lie... chee",
+  "expect": [
+   "lychee"
+  ]
+ },
+ {
+  "id": "v-coconut-this",
+  "mode": "visual",
+  "menu": "changi-drinks.jpg",
+  "point": [
+   1480,
+   300
+  ],
+  "wearer": "can I... have... this",
+  "expect": [
+   "coconut",
+   "can i have this"
+  ],
+  "note": "clear speech is said as is (D-034)"
+ },
+ {
+  "id": "v-pineapple",
+  "mode": "visual",
+  "menu": "changi-drinks.jpg",
+  "point": [
+   1010,
+   260
+  ],
+  "wearer": "pine... one",
+  "expect": [
+   "pineapple"
+  ]
+ },
+ {
+  "id": "v-chickenrice",
+  "mode": "visual",
+  "menu": "changi-roast.jpg",
+  "point": [
+   990,
+   200
+  ],
+  "wearer": "chi... rice",
+  "expect": [
+   "chicken rice"
+  ]
+ },
+ {
+  "id": "v-porridge",
+  "mode": "visual",
+  "menu": "changi-roast.jpg",
+  "point": [
+   1340,
+   280
+  ],
+  "wearer": "duck... por...",
+  "expect": [
+   "porridge"
+  ]
+ },
+ {
+  "id": "v-duckrice-this",
+  "mode": "visual",
+  "menu": "changi-roast.jpg",
+  "point": [
+   550,
+   180
+  ],
+  "wearer": "this... one... pleas",
+  "expect": [
+   "duck",
+   "this one"
+  ],
+  "note": "clear speech is said as is (D-034)"
+ },
+ {
+  "id": "c-howareyou",
+  "mode": "conversation",
+  "partner": "Hi Mr Lim, how are you today?",
+  "wearer": "fi... fank",
+  "expect": [
+   "fine",
+   "well",
+   "good"
+  ]
+ },
+ {
+  "id": "c-water",
+  "mode": "conversation",
+  "partner": "Do you want some water?",
+  "wearer": "ye... ye... pleas",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": "c-lunch",
+  "mode": "conversation",
+  "partner": "What did you have for lunch?",
+  "wearer": "chi... rice",
+  "expect": [
+   "chicken rice"
+  ]
+ },
+ {
+  "id": "c-pain",
+  "mode": "conversation",
+  "partner": "Are you feeling any pain?",
+  "wearer": "kne... hurt",
+  "expect": [
+   "knee"
+  ]
+ },
+ {
+  "id": "c-home",
+  "mode": "conversation",
+  "partner": "Shall we go home now?",
+  "wearer": "not... yet... wait",
+  "expect": [
+   "not yet"
+  ]
+ },
+ {
+  "id": "c-visit",
+  "mode": "conversation",
+  "partner": "Who is coming to visit you this weekend?",
+  "wearer": "my... dau... ter",
+  "expect": [
+   "daughter"
+  ]
+ },
+ {
+  "id": "c-weather",
+  "mode": "conversation",
+  "partner": "Is it too hot in here for you?",
+  "wearer": "bit... hot... fan",
+  "expect": [
+   "fan"
+  ]
+ },
+ {
+  "id": "m-hotcold",
+  "mode": "multi-turn",
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Do you want tea or coffee?"
+   },
+   {
+    "who": "wearer",
+    "text": "Coffee, please."
+   }
+  ],
+  "partner": "Hot or cold?",
+  "wearer": "co... co",
+  "expect": [
+   "cold"
+  ]
+ },
+ {
+  "id": "m-grandson",
+  "mode": "multi-turn",
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Is that a photo of your grandson?"
+   },
+   {
+    "who": "wearer",
+    "text": "Yes, that is my grandson."
+   }
+  ],
+  "partner": "How old is he now?",
+  "wearer": "sev... sev",
+  "expect": [
+   "seven"
+  ]
+ },
+ {
+  "id": "m-sugar",
+  "mode": "multi-turn",
+  "conversation": [
+   {
+    "who": "wearer",
+    "text": "One kopi, please."
+   },
+   {
+    "who": "partner",
+    "text": "Kopi, okay."
+   }
+  ],
+  "partner": "Sugar or no sugar?",
+  "wearer": "no... kos",
+  "expect": [
+   "no sugar",
+   "kosong"
+  ]
+ }
 ]

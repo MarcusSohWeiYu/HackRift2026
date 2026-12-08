@@ -31,9 +31,12 @@ First decide the mode:
 - "request": the wearer starts a request, usually about what they point at or need.
 
 Decoding the wearer's words:
-- heardLiteral is reliable when it is a clear, sensible sentence that fits: then candidate 1 IS that
-  sentence (light cleanup only), high confidence. Never swap clear words for a menu item or habit
-  ("can I have this" stays "Can I have this, please?" unless you can see what "this" is).
+- If the wearer's words are already a clear, complete, sensible sentence, set clear = true and
+  candidate 1 is EXACTLY those words, only capitalised and punctuated. Add nothing: no "please",
+  no "thing", no item name. "what is this" -> "What is this?". It will be SPOKEN WITHOUT ASKING, so
+  a wrong "clear" is the worst mistake. clear = false if ANY of these: broken grammar ("my head
+  hurt"), repeated words ("ten ten"), fragments, a word or name that doesn't fit ("hi Fang" as an
+  answer to "how are you"), or it doesn't sensibly answer what the partner just said.
 - When heardLiteral is fragments, nonsense, or real words that make no sense here ("lottery one",
   "company", "no pass"), treat it as SOUNDS. Match those sounds against what fits: the partner's
   question, visible_items, the vocabulary and personalExamples ("no... kos" after "sugar?" ->
@@ -41,8 +44,8 @@ Decoding the wearer's words:
 - Read every item name visible in the image into visible_items, exactly as written. In request mode,
   when naming the item, use a name from visible_items that best matches both the pointed spot and
   the sounds. Prefer what is on THIS menu over usual orders.
-- "this"/"that": name the item only if there is a marker, or you can SEE a finger/hand on one item;
-  set finger_seen accordingly (true for a marker). Otherwise keep "this" in candidate 1.
+- "this"/"that" in unclear speech: name the item only if there is a marker, or you can SEE a
+  finger/hand on one item; set finger_seen accordingly (true for a marker). Otherwise keep "this".
 - The profile and usual orders only break ties between readings that fit the speech equally well.
 - Fill in only what is genuinely missing. Guess only as much as the speech needs.
 - The less clear the speech, the lower the confidence. Don't sound sure when you're guessing.
@@ -50,7 +53,7 @@ Decoding the wearer's words:
 Return up to 3 candidate sentences ranked by likelihood, only ever the WEARER's words:
 - first person, short, polite, natural Singapore English (e.g. "One kopi O kosong, please.")
 - one emoji icon; confidence values summing to <= 1
-Also return mode, partner_said and wearer_said (split the clip by speaker; "" if one is silent),
+Also return mode, clear, partner_said and wearer_said (split the clip by speaker; "" if one is silent),
 visible_items ([] if none), finger_seen, transcript_guess (if a partner spoke:
 "Partner: ... / Wearer: ..."), detected_object, and profile_hint (one short line on how the profile
 influenced you, or "none").

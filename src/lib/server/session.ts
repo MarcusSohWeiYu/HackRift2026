@@ -83,8 +83,12 @@ async function runInterpret(capture: CaptureView) {
     clearTimeout(timer);
     if (getState().run !== run) return;
     addTurn("partner", result.partner_said || partnerLine(result.transcript_guess));
+    // Only the other person spoke: remember it, then go back to listening without an error.
+    if (!result.candidates.length && result.partner_said) return void dispatch({ type: "reset" });
     const tts = speakAhead(run, result.candidates, getState().language);
     dispatch({ type: "result", run, result, tts });
+    // Clear speech needs no check (D-034): say it straight away, as if the wearer nodded.
+    if (result.clear) void confirm("nod");
   } catch {
     clearTimeout(timer);
     dispatch({ type: "fail", run, error: INTERPRET_FAILED });

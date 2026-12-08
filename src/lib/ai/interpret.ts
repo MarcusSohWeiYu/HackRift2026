@@ -42,6 +42,28 @@ export function partnerLine(heard: string): string {
   return /partner:\s*(.+?)\s*(?:\/\s*)?(?:wearer:|$)/i.exec(heard)?.[1]?.trim() ?? "";
 }
 
+/** Repeats ("10. 10.", "I I want") or trailing-off fragments are aphasic speech, never "clear". */
+export function looksBroken(words: string) {
+  const w = norm(words).split(" ").filter(Boolean);
+  return !w.length || w.some((x, i) => i > 0 && x === w[i - 1]) || /\.\.\.|…/.test(words);
+}
+
+/** "what is this" -> "What is this?" (capital, end punctuation; words untouched). */
+export function tidy(words: string) {
+  const t = words.trim().replace(/\s+/g, " ");
+  if (!t) return t;
+  const q = /^(what|where|who|whom|why|when|how|which|can|could|do|does|did|is|are|am|will|would|shall|should|may)\b/i.test(t);
+  return t[0].toUpperCase() + t.slice(1) + (/[.?!]$/.test(t) ? "" : q ? "?" : ".");
+}
+
+/** Candidate 1 becomes the wearer's own words, verbatim; the model's version moves down. Mutates. */
+export function asSaid(result: InterpretResult, words: string) {
+  const text = tidy(words);
+  const rest = result.candidates.filter((c) => norm(c.text) !== norm(text));
+  const icon = result.candidates[0]?.icon ?? "💬";
+  result.candidates = [{ text, icon, confidence: Math.max(0.9, result.candidates[0]?.confidence ?? 0) }, ...rest].slice(0, 3);
+}
+
 /** Transcriber output that means "nobody spoke". */
 export const isSilence = (t: string) =>
   !t.trim() || /^[\s<[(]*(noise|silence|inaudible|no speech|music|background noise|unintelligible)[\s>\])]*\.?$/i.test(t);
@@ -74,7 +96,8 @@ export async function interpret(
     return { ...result, latencyMs: Date.now() - started };
   }
   try {
-    const raw = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    const step1 = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    const raw = step1?.text;
     const silent = !!req.audio && !req.speechText && isSilence(raw ?? "");
     const heard = silent ? undefined : raw || undefined;
     // Nothing said and nothing pointed at: say so instead of inventing a sentence.
@@ -84,8 +107,15 @@ export async function interpret(
     const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard } : p));
     const seen = !!req.point || result.finger_seen === true; // a drawn marker always counts as pointing
     if (silent && !seen) return notHeard(started);
+    // Only the partner spoke: nothing for the wearer to say (their line is kept as conversation context).
+    if (result.partner_said?.trim() && !result.wearer_said?.trim() && !seen) return { ...notHeard(started), partner_said: result.partner_said, reasoning_short: "" };
+    // Clear speech is said exactly as heard (D-034); the model may not dress it up.
+    // Spoken without asking only if it also SOUNDED fluent; a fluent-looking transcript of slurred
+    // speech ("my back hurts" for "kne... hurt") must still be checked. Typed speech never auto-speaks.
+    if (result.clear && (!step1?.fluent || looksBroken(result.wearer_said ?? ""))) result.clear = false;
+    if (result.clear) asSaid(result, result.wearer_said!);
     // Small models still name "this" from whatever is in view. With no finger seen, the plain reading goes first.
-    if (heard && !seen) keepHeardFirst(result, heard);
+    else if (heard && !seen) keepHeardFirst(result, heard);
     // Panel ② shows what was literally heard, never the interpreted version.
     return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {

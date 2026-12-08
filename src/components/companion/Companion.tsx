@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useEffectEvent } from "react";
-import { Check, Mic, RotateCcw, Volume2, X } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
+import { useAutoListen } from "@/hooks/useAutoListen";
+import { Check, Ear, EarOff, Mic, RotateCcw, Volume2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
@@ -23,16 +24,36 @@ export function Companion() {
   const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!c;
   const ready = connected && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
   const listening = mic.status === "requesting" || mic.status === "recording";
+  // Always listening by default (D-034); the hold button stays as a fallback for noisy places.
+  const [always, setAlways] = useState(true);
+  const [quietUntil, setQuietUntil] = useState(0);
 
   // With glasses the recording goes with their next frame; without, it's a capture with no picture.
-  const send = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+  const sendClip = (r: { audio: string; mime: string }) => {
     if (glasses) control({ action: "capture-request", audio: r.audio, audioMime: r.mime });
     else sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
+  };
+  const send = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+    sendClip(r);
     mic.clear();
   });
   useEffect(() => {
     if (mic.recording) send(mic.recording);
   }, [mic.recording]);
+
+  // Pause while Voca thinks, asks or speaks (it must not hear itself), and a moment after it spoke.
+  const wasSpeaking = s.phase === "speaking";
+  useEffect(() => {
+    if (!wasSpeaking) return;
+    return () => setQuietUntil(Date.now() + 1200);
+  }, [wasSpeaking]);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (quietUntil <= Date.now()) return;
+    const id = setTimeout(() => setNow(Date.now()), quietUntil - Date.now());
+    return () => clearTimeout(id);
+  }, [quietUntil]);
+  const auto = useAutoListen(always, ready && !listening && now >= quietUntil, (r) => sendClip(r));
 
   useEffect(() => {
     if (mic.status === "denied") toast.error("Microphone blocked. Allow it in Safari's site settings.");
@@ -52,6 +73,7 @@ export function Companion() {
   let body: React.ReactNode;
   if (!connected) body = <Status title="Connecting to Voca…" />;
   else if (listening) body = <Status title="Listening…" sub="Let go to send" tone="text-red-600" />;
+  else if (always && auto.status === "hearing") body = <Status title="Hearing you…" sub="Pause when you're done" tone="text-red-600" />;
   else if (s.phase === "capturing" || s.phase === "analysing")
     body = <Status title="Thinking…" sub={s.result?.transcript_guess ? `Heard: "${s.result.transcript_guess}"` : undefined} />;
   else if (s.phase === "speaking" && s.spoken)
@@ -88,7 +110,7 @@ export function Companion() {
   else
     body = (
       <Status
-        title={glasses ? "Point, then hold to speak" : "Hold to speak"}
+        title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
         sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
       />
     );
@@ -97,6 +119,14 @@ export function Companion() {
     <div className="flex min-h-dvh flex-col bg-background p-4 select-none">
       <header className="flex items-center justify-between text-sm text-muted-foreground">
         <span className="font-semibold text-foreground">Voca</span>
+        <button
+          className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", always ? "bg-emerald-100 text-emerald-800" : "bg-muted")}
+          onClick={() => setAlways((v) => !v)}
+          aria-pressed={always}
+        >
+          {always ? <Ear className="size-4" /> : <EarOff className="size-4" />}
+          {always ? (auto.status === "denied" ? "Mic blocked" : "Always listening") : "Listening off"}
+        </button>
         <span className="flex items-center gap-1.5">
           <span className={cn("size-2 rounded-full", glasses ? "bg-emerald-500" : connected ? "bg-amber-500" : "bg-muted-foreground/50")} />
           {glasses ? "Glasses on" : connected ? "No glasses" : "Offline"}

@@ -21,6 +21,8 @@ export type InterpretResult = {
   /** Split of the clip: the partner's words and the wearer's own sounds (either may be empty). */
   partner_said?: string;
   wearer_said?: string;
+  /** The wearer's words were clear and complete: said as heard, no confirmation (D-034). */
+  clear?: boolean;
   /** Item names read off the menu/scene in the image, exactly as written. */
   visible_items?: string[];
   /** "gemini" when a real model answered, "mock" when GEMINI_API_KEY is unset. */
