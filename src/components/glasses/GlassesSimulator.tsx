@@ -84,6 +84,8 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   const [lensTapped, setLensTapped] = useState(false);
   /** Phone on its own: hold the screen to talk, the prompt shows on screen, nod/shake to answer, the phone speaks. */
   const [phoneAlone, setPhoneAlone] = useState(false);
+  /** A phone stands in for the glasses and shows the glasses mock-up; a laptop webcam IS the glasses camera, shown plain. */
+  const [onPhone, setOnPhone] = useState(false);
   const mic = useMicRecorder();
   const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
 
@@ -158,6 +160,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
     if (bench) return;
     const phone = matchMedia("(pointer: coarse)").matches;
     device.current = phone ? DEVICES.phone : DEVICES.webcam;
+    setOnPhone(phone);
     // Default (D-033): the glasses are only a camera; the companion phone listens, shows and speaks.
     // `?solo`: one phone does everything (hold to talk, prompt on screen, speaks).
     const solo = phone && new URLSearchParams(location.search).has("solo");
@@ -497,7 +500,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           aria-label="Glasses camera view"
           className="block size-full object-cover"
         />
-        <GlassesFrame />
+        {onPhone && <GlassesFrame />}
         <div
           aria-hidden
           className={cn(
@@ -512,7 +515,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           aria-live="polite"
         >
           <span className={cn("size-1.5 rounded-full", connected ? "bg-emerald-400" : "bg-amber-400")} />
-          {connected ? "Voca glasses" : "Connecting to Voca…"}
+          {connected ? (onPhone ? "Voca glasses" : "Glasses camera") : "Connecting to Voca…"}
         </p>
         {debugOn ? (
           <DebugStrip
@@ -546,8 +549,11 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           cam === "live" &&
           session?.phase !== "confirming" && (
             <p className="absolute inset-x-0 bottom-4 text-center text-sm text-white/80">
-              Tap for full screen. Hold the phone sideways at eye level.{" "}
-              {phoneAlone ? "Point, then hold the screen and speak. Nod or shake to answer." : "Speak on the companion phone. Nod or shake to answer."}
+              {!onPhone
+                ? "This webcam is the glasses camera. Speak and answer on the companion phone."
+                : phoneAlone
+                  ? "Tap for full screen. Hold the phone sideways at eye level. Point, then hold the screen and speak. Nod or shake to answer."
+                  : "Tap for full screen. Hold the phone sideways at eye level. Speak on the companion phone. Nod or shake to answer."}
             </p>
           )
         )}

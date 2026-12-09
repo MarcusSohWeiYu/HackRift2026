@@ -199,3 +199,8 @@ Template:
 ### 2026-12-09 · Jeff (via Claude) · revert: Gemini voice for the demo · main
 - Done: D-050. `CLOUD_VOICE = true`; the voice picker and "Hear it" are back in the companion's settings.
 - Files touched: src/config.ts, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · feat: /glasses on a laptop is the plain glasses camera · main
+- Done: on a laptop, `/glasses` shows the webcam as it is (no glasses mock-up), labelled "Glasses camera": the webcam is treated as the real glasses camera (D-030). The glasses-frame mock-up only shows when a phone opens `/glasses` to stand in for the glasses. Page title "Glasses camera". Typecheck + lint pass.
+- Not done / next: not checked in a browser (a second `/glasses` would have joined the live session as another camera). The test bench (`/glasses/test`) is unchanged.
+- Files touched: src/components/glasses/GlassesSimulator.tsx, src/app/glasses/page.tsx, docs/WORKLOG.md.
