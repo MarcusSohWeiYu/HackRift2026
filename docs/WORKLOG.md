@@ -151,3 +151,9 @@ Template:
 - Not done / next: not tried in a real room yet (typecheck + lint only). Set the voice level again after this change (it was measured with auto gain on). Volume can't tell voices apart; if others still get through, use Hold to speak on stage or a headset/lapel mic near the mouth.
 - Gotchas: tapping Yes within ~1 s of "Say this?" plays the phone's built-in voice (Gemini TTS takes ~4 s, the phone waits 4 s). With the laptop webcam as the glasses, the dashboard also speaks: mute that tab.
 - Files touched: src/hooks/useAutoListen.ts, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · chore: phones can open `npm run dev` over Tailscale · main
+- Done: `allowedDevOrigins: ["**.ts.net"]` in next.config.ts. Before, phones on the `npm run phone` link stuck on "Connecting…"/"Loading…" because Next dev blocks other hostnames. Checked `/companion` and `/helper` over https://…ts.net:8443 in a browser: both load, no errors.
+- Not done / next: nothing. `npm start` / `npm run demo` ignore this setting.
+- Gotchas: `*.ts.net` doesn't work; the Tailscale host has two labels before ts.net, so it needs `**`.
+- Files touched: next.config.ts, docs/WORKLOG.md.
