@@ -333,3 +333,8 @@ Template:
 - Hold to speak: always-listening now lets go of the mic before the hold recording opens it (iPhone may refuse a second open), and a failed open shows a toast instead of doing nothing. Also no Web Audio resume on taps.
 - Mic and Camera toggles are back in the header (moved into Settings in 9d230fe); Settings keeps them too.
 - Tested with Playwright: Chrome and WebKit (iPhone 15 profile), 3× hold → Yes → hold, header toggles. Not tested on a real iPhone: needs the user's phone.
+
+### 2026-12-09 · fix: confirmed sentences play at media volume on iPhone, not call volume
+- Live test: after the mic was used, the iPhone played Voca's voice at call volume (quiet). `useSpeaker` now sets `navigator.audioSession.type = "playback"` (media volume) only while a confirmed sentence plays, and back to `"auto"` after, so the mic still opens next turn (the mic is always closed while speaking). The "Hear it" sample is left alone because always-listening may still hold the mic then.
+- Checked: typecheck, lint, build; WebKit accepts auto → playback → auto. Not checked: loudness and the next mic turn on a real iPhone.
+- Demo setup note: the UGREEN USB webcam is the glasses camera now (`CAMERA="UGREEN Camera" npm run glasses`).
