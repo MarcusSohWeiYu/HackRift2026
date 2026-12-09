@@ -164,8 +164,6 @@ export function unlockAudio() {
   if (unlocked || !a.paused) return; // never cut off a sentence that is already playing
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   a.play().then(() => (unlocked = true), () => {});
-  // Web Audio (the streamed voice) also needs a tap on iPhone. (Don't set audioSession to "playback": it blocks the mic.)
-  if (typeof AudioContext !== "undefined") void audioCtx().resume();
   // iOS also needs one utterance from a tap before the built-in voice can speak on its own.
   if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }

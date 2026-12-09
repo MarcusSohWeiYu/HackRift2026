@@ -327,3 +327,9 @@ Template:
 ### 2026-12-09 · fix: hold to speak broke after a voice played; voice picker = 4 tested voices (D-058)
 - Hold to speak stopped working after the first spoken sentence: the streamed-voice change set `navigator.audioSession.type = "playback"` on tap, which blocks the iPhone mic. Removed.
 - Voice picker: 4 voices mapped to ElevenLabs + Gemini (D-058), each tested through the server.
+
+### 2026-12-09 · fix: companion lag, hold to speak on iPhone, Mic/Camera buttons back on the home screen
+- Lag: always-listening set an unused mic level 60 times a second, so the whole companion re-rendered every frame. Removed; idle page now ~0 script time (Chrome, 5 s).
+- Hold to speak: always-listening now lets go of the mic before the hold recording opens it (iPhone may refuse a second open), and a failed open shows a toast instead of doing nothing. Also no Web Audio resume on taps.
+- Mic and Camera toggles are back in the header (moved into Settings in 9d230fe); Settings keeps them too.
+- Tested with Playwright: Chrome and WebKit (iPhone 15 profile), 3× hold → Yes → hold, header toggles. Not tested on a real iPhone: needs the user's phone.

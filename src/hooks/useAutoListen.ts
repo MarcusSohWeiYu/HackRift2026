@@ -23,7 +23,6 @@ export type AutoStatus = "off" | "starting" | "waiting" | "hearing" | "paused" |
  */
 export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Recording) => void, wearerLevel?: number) {
   const [status, setStatus] = useState<AutoStatus>("off");
-  const [level, setLevel] = useState(0);
   const activeRef = useRef(active);
   const clipRef = useRef(onClip);
   const startRef = useRef(START_RMS);
@@ -90,7 +89,6 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
         analyser.getFloatTimeDomainData(buf);
         const rms = Math.sqrt(buf.reduce((a, v) => a + v * v, 0) / buf.length);
         const now = performance.now();
-        setLevel(Math.min(100, Math.sqrt(rms) * 220));
         if (calRef.current) {
           if (rms > STOP_RMS) calRef.current.push(rms); // the wearer's calibration sentence is never sent
           if (rec) finish(false);
@@ -137,5 +135,5 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
       }, CALIBRATE_MS);
     });
 
-  return { status, level, calibrate };
+  return { status, calibrate };
 }
