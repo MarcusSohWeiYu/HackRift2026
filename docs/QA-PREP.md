@@ -40,7 +40,7 @@ Say the real numbers, and that they are small tests:
 - **12 clips of a real speaker with CP** (public interview, audio only, no picture): 4–5 of 12 right first try (D-040). Bigger models weren't better on short clips and took 11–15 s.
 - **30 real TORGO sentences** (speakers with CP/ALS, audio only): mild 11/15, severe 2/15 (RESEARCH-speech.md).
 - **19 synthetic ordering/chat cases** (stand-in voices, with picture + conversation): 13–15 of 19 right first try (STATUS F12).
-- **With vs without context** (F12, 30 synthetic café orders, one run): 14/30 both ways. Mild 8→9, moderate 3→4, severe 3→1. With the menu in view, Gemini sometimes swapped what was said for a menu item. So we **can't claim context helps yet**; the next step is a prompt fix (keep the heard words, use the menu only for unclear ones) and a re-run. <!-- NUMBERS FROM F12 -->
+- **With vs without context** (F12, 30 synthetic café orders, v2 run after the D-055 prompt fix, one run): with menu + conversation **15/30** right first try (17/30 in the top 3) vs audio only **10/30**. Severe: 3/10 with context vs 1/10 audio only. n = 10 per level, one run, synthetic speech: these differences are within run-to-run noise. The prompt fix stopped the menu overwriting what was said in several cases (v1 had 14/30 both ways). Say: "context changes the guesses, but doesn't yet reliably fix severe speech; that's why every sentence is confirmed." <!-- NUMBERS FROM F12 -->
 - **Not tested with a real user with CP yet.** That's why every sentence waits for a Yes.
 
 ## 4. What if it guesses wrong? Isn't that dangerous? (GovTech)

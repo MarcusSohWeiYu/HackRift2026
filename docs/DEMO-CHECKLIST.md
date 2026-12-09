@@ -26,8 +26,9 @@
 | Everything is broken | Play the backup video. |
 
 ## 60-second demo script
-1. (0 s) "Sam has cerebral palsy. People often can't understand her speech." Point the camera at the drinks menu: panel ① shows the live view.
-2. (10 s) Sam (or the presenter) says the order, slurred. Panel ② shows the transcript **without context**: wrong.
+Same story as deck slide 10: Sam orders **"One teh peng, less sweet, please."** from the drinks menu (`/menus`, or the test bench scenario **Order teh peng, less sweet**).
+1. (0 s) "Sam has cerebral palsy. People often can't understand her speech." Point the camera at Teh Peng on the drinks menu: panel ① shows the live view.
+2. (10 s) Sam (or the presenter) says "teh… peng… siew…" (less sweet), slurred. Panel ② shows the transcript **without context**: usually broken or wrong.
 3. (20 s) Panel ③ (ringed while it works): what the camera sees + the profile give 3 sentences with confidence.
 4. (30 s) Panel ④: "Say this?" Shake / press **N** on the first if it's not right, the next one comes up. Nod / press **Y**.
 5. (40 s) Panel ⑤: the sentence is spoken out loud in Sam's chosen voice.

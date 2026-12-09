@@ -66,7 +66,7 @@ All small tests. None with a real user with CP yet.
 | 12 clips of a real speaker with CP (public interview), audio only | 4–5 of 12 right first try, ~3 s | D-040 |
 | 30 TORGO sentences (real speakers with CP/ALS), audio only | mild 11/15, severe 2/15 | RESEARCH-speech.md |
 | 19 synthetic cases (stand-in voices), with picture + conversation | 13–15 of 19 right first try; ordering 9/9; ~3.5 s | STATUS F12 |
-| 30 synthetic café orders, audio only vs with menu + conversation (one run) | 14/30 both ways: mild 8→9, moderate 3→4, severe 3→1. Context sometimes replaced what was said with a menu item, so context doesn't help yet; prompt fix next. <!-- NUMBERS FROM F12 --> | `scripts/context-ab.mjs`, RESEARCH-speech.md |
+| 30 synthetic café orders, audio only vs with menu + conversation (one run after the D-055 prompt fix) | With context 15/30 first try (17/30 top 3) vs audio only 10/30; severe 3/10 vs 1/10. n = 10 per level, one run: within noise. The fix stopped the menu overwriting what was said in several cases. Context changes the guesses but doesn't yet reliably fix severe speech, so every sentence is confirmed. <!-- NUMBERS FROM F12 --> | `scripts/context-ab.mjs`, RESEARCH-speech.md |
 | Interview: two Year 4 speech and language therapy students (9 Dec) | They think it can work for people whose language is intact but speech is unclear. Their caregiver-app idea became `/helper`. | docs/interviews |
 
 Latency: transcript ~1.4 s, first sentence ~3.3–3.9 s, voice ~3–4 s after Yes (WORKLOG).
