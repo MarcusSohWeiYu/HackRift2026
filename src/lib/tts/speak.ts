@@ -97,12 +97,13 @@ export async function speak(s: { text: string; lang: Lang; audioUrl?: string }):
   await builtIn(s.text);
 }
 
-/** Call from the first user gesture so later sentences can play without one (Safari). */
+let unlocked = false;
+/** Call from user taps until it works, so later sentences can play without one (Safari). */
 export function unlockAudio() {
   const a = el();
-  if (a.src) return;
+  if (unlocked || !a.paused) return; // never cut off a sentence that is already playing
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-  a.play().catch(() => {});
+  a.play().then(() => (unlocked = true), () => {});
   // iOS also needs one utterance from a tap before the built-in voice can speak on its own.
   if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }

@@ -35,12 +35,13 @@ export function useSpeaker(state: SessionState, enabled = true) {
     start(key);
   }, [key]);
 
-  // Autoplay policy: the first click or key press unlocks audio for later automatic playback.
+  // Autoplay policy: a tap or key press unlocks audio for later automatic playback (tried until it works).
+  // click, not pointerdown: iPhone Safari doesn't count a touch pointerdown as a user gesture.
   useEffect(() => {
-    window.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
-    window.addEventListener("keydown", unlockAudio, { once: true, capture: true });
+    window.addEventListener("click", unlockAudio, { capture: true });
+    window.addEventListener("keydown", unlockAudio, { capture: true });
     return () => {
-      window.removeEventListener("pointerdown", unlockAudio, { capture: true });
+      window.removeEventListener("click", unlockAudio, { capture: true });
       window.removeEventListener("keydown", unlockAudio, { capture: true });
       stopSpeaking();
     };

@@ -179,3 +179,8 @@ Template:
 - Done: D-048. Removed the option from `config.VOICES`, its server guard and the companion's sample branch. A phone that saved it falls back to Charon. The fallback still picks the best device voice. Server voice set back to Charon.
 - Not done / next: faster cloud voice later (Jeff).
 - Files touched: src/config.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · fix: no "Tap to turn on sound" after Yes on iPhone · main
+- Done: sound is unlocked on `click` (iPhone Safari doesn't treat a touch `pointerdown` as a gesture, so the old one-time unlock never counted) and retried on every tap until it works, instead of once. The Yes tap itself now unlocks, so the sentence plays on its own. An unlock never cuts off a sentence that is playing. Typecheck + lint pass.
+- Not done / next: not checked on a real iPhone yet. A nod (no tap) as the very first action after loading the page can still need one tap.
+- Files touched: src/hooks/useSpeaker.ts, src/lib/tts/speak.ts, docs/WORKLOG.md.
