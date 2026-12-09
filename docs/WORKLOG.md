@@ -307,3 +307,7 @@ Template:
 ### 2026-12-09 · Jeff (via Claude) · outreach closed
 - Team decision: no more interviews before submission. Marcus contacted organisations; in the time available only the two speech therapy students were interviewed. QA-PREP and SUBMISSION no longer say "we're writing to CPAS and ISAAC Singapore"; the deck's ask (introductions for a pilot) stays.
 - Demo video: Marcus will add it to the repo; review it then.
+
+### 2026-12-09 · Jeff (via Claude) · voice not playing in the demo test
+- Cause: Gemini TTS `gemini-3.8-flash-lite-tts` timed out (8 s in the app, 30 s in a direct test). `gemini-3.1-flash-tts-preview` answered in ~5 s (raw PCM, so the louder voice of D-053 still applies). Set `GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview` in `.env.local` (no code change); `.env.example` notes the fallback. `gemini-3.8-flash-tts` also worked (4.5 s) but returns WAV, which skips the loudness boost.
+- Demo camera: `npm run glasses` (webcam as the standalone glasses camera, D-051), `NODS=0`; answer on the companion.
