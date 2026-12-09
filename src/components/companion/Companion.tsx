@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
  */
 export function Companion() {
   const { connected, state: s } = useSession("companion");
-  const speaker = useSpeaker(s);
+  useSpeaker(s);
   const mic = useMicRecorder();
 
   const glasses = connected && s.glasses.connected;
@@ -281,11 +281,6 @@ export function Companion() {
       <main className="flex flex-1 items-center justify-center py-6" aria-live="polite">
         {body}
       </main>
-      {speaker.needsSound && (
-        <button className="mb-3 h-12 rounded-xl bg-amber-500 font-semibold text-white" onClick={() => speaker.enableSound()}>
-          Tap to turn on sound
-        </button>
-      )}
       {s.phase === "error" || s.exhausted ? (
         <button className="mb-3 flex h-12 items-center justify-center gap-2 rounded-xl bg-muted font-medium" onClick={() => control({ action: "retry" })}>
           <RotateCcw className="size-5" /> Try the same recording again

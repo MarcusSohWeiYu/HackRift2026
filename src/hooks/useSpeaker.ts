@@ -25,8 +25,16 @@ export function useSpeaker(state: SessionState, enabled = true) {
     // Only while speaking (the mic is closed then): "playback" blocks the mic, so back to "auto" after.
     const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
     if (session) session.type = "playback";
+    const wait = tts === "ready" ? 3000 : tts === "pending" ? 8000 : 0;
     try {
-      await speak(s, tts === "ready" ? 3000 : tts === "pending" ? 8000 : 0);
+      try {
+        await speak(s, wait);
+      } catch (e) {
+        // "playback" can lose iPhone's "mic is on, so sound may play" allowance: try once more as "auto" (no tap needed).
+        if ((e as Error).name !== "NotAllowedError" || !session) throw e;
+        session.type = "auto";
+        await speak(s, wait);
+      }
     } catch (e) {
       if ((e as Error).name === "NotAllowedError") return setBlocked({ key: k, spoken: s });
       toast.error((e as Error).message);
@@ -45,13 +53,13 @@ export function useSpeaker(state: SessionState, enabled = true) {
   }, [key]);
 
   // Autoplay policy: a tap or key press unlocks audio for later automatic playback (tried until it works).
-  // click, not pointerdown: iPhone Safari doesn't count a touch pointerdown as a user gesture.
+  // click/touchend, not pointerdown: iPhone Safari doesn't count a touch pointerdown as a user gesture.
+  // touchend: letting go of hold to speak unlocks it too, so no separate "turn on sound" tap.
   useEffect(() => {
-    window.addEventListener("click", unlockAudio, { capture: true });
-    window.addEventListener("keydown", unlockAudio, { capture: true });
+    const events = ["click", "touchend", "keydown"];
+    for (const e of events) window.addEventListener(e, unlockAudio, { capture: true });
     return () => {
-      window.removeEventListener("click", unlockAudio, { capture: true });
-      window.removeEventListener("keydown", unlockAudio, { capture: true });
+      for (const e of events) window.removeEventListener(e, unlockAudio, { capture: true });
       stopSpeaking();
     };
   }, []);

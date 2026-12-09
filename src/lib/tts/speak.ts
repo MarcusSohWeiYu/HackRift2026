@@ -160,6 +160,8 @@ async function playStream(url: string, waitMs: number): Promise<boolean | Blob> 
 let unlocked = false;
 /** Call from user taps until it works, so later sentences can play without one (Safari). */
 export function unlockAudio() {
+  // Web Audio (the streamed Gemini voice) also needs a tap on iPhone; resume only once, when it's not running.
+  if (typeof AudioContext !== "undefined" && audioCtx().state !== "running") void audioCtx().resume();
   const a = el();
   if (unlocked || !a.paused) return; // never cut off a sentence that is already playing
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
