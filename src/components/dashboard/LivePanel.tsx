@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CircleDot, ExternalLink, Glasses } from "lucide-react";
+import { GlassesFrame, useFrameToggle } from "@/components/glasses/GlassesFrame";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { TracePoint } from "@/hooks/useSession";
@@ -56,6 +57,7 @@ export function LivePanel({
   className?: string;
 }) {
   const Arrow = ARROWS[motion.direction];
+  const [frameOn, toggleFrame] = useFrameToggle("voca-live-frame");
   return (
     <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} active={active} className={className}>
       {!connected ? (
@@ -84,7 +86,15 @@ export function LivePanel({
           ) : (
             <Skeleton className="absolute inset-0 rounded-none bg-neutral-800" />
           )}
+          {frameOn && <GlassesFrame />}
           <Badge className="absolute top-3 left-3 h-7 px-2.5 text-sm">{frozen ? "Captured" : "Live"}</Badge>
+          <button
+            aria-pressed={frameOn}
+            onClick={toggleFrame}
+            className="absolute top-3 right-3 h-7 rounded-md bg-background/90 px-2.5 text-sm font-medium shadow-sm"
+          >
+            Glasses frame {frameOn ? "on" : "off"}
+          </button>
           <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-background/95 py-1 pr-3 pl-1 shadow-md">
             <MotionTrace trace={trace} />
             <Arrow className={cn("size-7 transition-transform duration-150", motion.direction === "still" && "text-muted-foreground")} aria-hidden />

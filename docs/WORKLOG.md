@@ -361,3 +361,8 @@ Template:
 ### 2026-12-09 · feat: glasses-frame overlay on /glasses, switchable
 - The glasses-frame mock-up (darkened outside two lenses) now shows on the /glasses lens view on any device, laptop webcam included (before: phones only). A "frame on/off" button top-right toggles it; the choice is kept on that device (localStorage `voca-glasses-frame`).
 - Checked: typecheck, lint, build; Chrome on a separate port-3001 server (live session untouched): frame on, off, and off kept after reload.
+
+### 2026-12-09 · feat: glasses frame on the dashboard Live view; smoother webcam Live view
+- Dashboard panel ① gets the same glasses-frame overlay, with a "Glasses frame on/off" button (kept per device, `voca-live-frame`). The frame moved to `src/components/glasses/GlassesFrame.tsx` (shared with /glasses, plus `useFrameToggle`).
+- `npm run glasses` sends the Live view at 15 fps (was 4): measured 73 previews in 5 s on the dashboard stream. Phones on /glasses still send `config.previewFps` (4) over Wi-Fi.
+- Checked: typecheck, lint, build; dashboard on a port-3001 test server in Chrome: frame on, off, off kept after reload.

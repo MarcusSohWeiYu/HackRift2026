@@ -14,7 +14,7 @@ import { spawn, spawnSync } from "node:child_process";
 
 const URL_ = (process.env.VOCA_URL || "http://localhost:3000").replace(/\/$/, "");
 const CAMERA = process.env.CAMERA || "0";
-const PREVIEW_FPS = 4; // matches config.previewFps
+const PREVIEW_FPS = 15; // smooth Live view: this runs on the laptop next to the server (phones send config.previewFps over Wi-Fi)
 const LONG_EDGE = 768; // matches config.frameMaxPx
 /** Head tracking frames: size and rate the server's nod check needs (15 fps is the least that passes its check). */
 const MOTION_W = 96, MOTION_H = 54, MOTION_FPS = 20;
