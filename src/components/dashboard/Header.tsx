@@ -39,12 +39,12 @@ export function PipelineStepper({ phase, connected }: { phase: PipelineState; co
             <span
               aria-current={active ? "step" : undefined}
               className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-base font-medium whitespace-nowrap transition-colors duration-200",
+                "inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-lg font-medium whitespace-nowrap transition-colors duration-200",
                 active ? "bg-primary text-primary-foreground" : done ? "text-foreground" : "text-muted-foreground",
                 error && "bg-destructive text-white",
               )}
             >
-              {done ? <Check className="size-4" aria-hidden /> : <Icon className="size-4" aria-hidden />}
+              {done ? <Check className="size-5" aria-hidden /> : <Icon className="size-5" aria-hidden />}
               {label}
             </span>
           </li>

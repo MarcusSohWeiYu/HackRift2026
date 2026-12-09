@@ -100,10 +100,13 @@ export function Dashboard() {
     };
   }, []);
 
+  // The panel for the step happening now (Header's stepper shows the same).
+  const step = listening || s.phase === "capturing" ? 2 : s.phase === "analysing" ? 3 : s.phase === "speaking" ? 5 : s.phase === "idle" && !s.exhausted ? (glasses ? 1 : 0) : 4;
+
   const frozen = !!capture && ["analysing", "confirming", "speaking", "error"].includes(s.phase);
 
   return (
-    <div className="flex min-h-dvh flex-col gap-3 bg-muted/60 p-3 text-foreground selection:bg-primary selection:text-primary-foreground">
+    <div className="voca-dashboard flex min-h-dvh flex-col gap-3 bg-muted/60 p-3 text-foreground selection:bg-primary selection:text-primary-foreground">
       <Header
         phase={s.phase}
         stream={status}
@@ -115,16 +118,18 @@ export function Dashboard() {
       />
       <main className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(min-content,0.9fr)_minmax(min-content,1.1fr)_auto]">
         <LivePanel
-          connected={glasses}
+          // Keep the captured picture up for the whole turn, even after the glasses (or a recorded clip) stop sending.
+          connected={glasses || (frozen && !!capture.image)}
           device={s.glasses.device ?? null}
           frame={frozen ? (capture.image ?? null) : (preview?.image ?? null)}
           frozen={frozen}
           motion={preview?.motion ?? STILL}
           trace={trace}
+          active={step === 1}
           className="min-h-80 lg:min-h-0"
         />
-        <HeardPanel phase={listening ? "capturing" : s.phase} source={listening || !glasses ? "laptop" : "glasses"} capture={capture} result={s.result} />
-        <DecisionPanel state={s} className="lg:order-4" />
+        <HeardPanel phase={listening ? "capturing" : s.phase} source={listening || !glasses ? "laptop" : "glasses"} capture={capture} result={s.result} active={step === 2} />
+        <DecisionPanel state={s} active={step === 3} className="lg:order-4" />
         <ConfirmPanel
           state={s}
           canCapture={canCapture || canListen}
@@ -132,9 +137,10 @@ export function Dashboard() {
           onNo={no}
           onRetry={() => control({ action: "retry" })}
           onCapture={onSpeak}
+          active={step === 4}
           className="lg:order-3"
         />
-        <SpokenPanel state={s} needsSound={speaker.needsSound} onEnableSound={speaker.enableSound} className="lg:order-5 lg:col-span-2" />
+        <SpokenPanel state={s} needsSound={speaker.needsSound} onEnableSound={speaker.enableSound} active={step === 5} className="lg:order-5 lg:col-span-2" />
       </main>
     </div>
   );

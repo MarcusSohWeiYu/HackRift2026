@@ -24,6 +24,7 @@ export function HeardPanel({
   source,
   capture,
   result,
+  active,
   className,
 }: {
   phase: PipelineState;
@@ -31,12 +32,13 @@ export function HeardPanel({
   source: "glasses" | "laptop";
   capture: CaptureView | null;
   result: Partial<InterpretResult> | null;
+  active?: boolean;
   className?: string;
 }) {
   const heardNothing = capture && !capture.audio && !capture.speechText?.trim();
 
   return (
-    <Panel n="②" title="What we heard" className={className}>
+    <Panel n="②" title="What we heard" active={active} className={className}>
       {phase === "capturing" ? (
         <StateSwap>
           <EmptyState icon={<Mic />} title="Listening…">

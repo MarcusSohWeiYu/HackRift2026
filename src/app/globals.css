@@ -128,3 +128,10 @@
     @apply font-sans;
   }
 }
+/* Dashboard on a laptop or projector: scale every rem with the screen, so 1280×720 shows the same
+   layout as 1920×1080 (16px) and the Yes/No buttons and panel ⑤ never fall below the fold. */
+@media (min-width: 1024px) {
+  html:has(.voca-dashboard) {
+    font-size: clamp(9px, min(1.4815vh, 1vw), 16px);
+  }
+}

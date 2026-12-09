@@ -42,6 +42,7 @@ export function LivePanel({
   frozen,
   motion,
   trace,
+  active,
   className,
 }: {
   connected: boolean;
@@ -51,11 +52,12 @@ export function LivePanel({
   frozen: boolean;
   motion: Motion;
   trace: TracePoint[];
+  active?: boolean;
   className?: string;
 }) {
   const Arrow = ARROWS[motion.direction];
   return (
-    <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} className={className}>
+    <Panel n="①" title="Live glasses view" action={<ConnectionBadge connected={connected} device={device} />} active={active} className={className}>
       {!connected ? (
         <EmptyState icon={<Glasses />} title="No glasses connected">
           <p>Open the camera on your phone or this laptop. No camera? Use the test bench, or hold Space to talk.</p>

@@ -15,6 +15,7 @@ export function ConfirmPanel({
   onNo,
   onRetry,
   onCapture,
+  active,
   className,
 }: {
   state: SessionState;
@@ -23,6 +24,7 @@ export function ConfirmPanel({
   onNo: () => void;
   onRetry: () => void;
   onCapture: () => void;
+  active?: boolean;
   className?: string;
 }) {
   const { phase, result, index, verdict } = state;
@@ -34,6 +36,7 @@ export function ConfirmPanel({
     <Panel
       n="④"
       title="Confirmation"
+      active={active}
       className={className}
       action={
         showCandidate && (
@@ -66,7 +69,7 @@ export function ConfirmPanel({
               ) : (
                 <span className="flex flex-col">
                   <span>Waiting for nod…</span>
-                  <span className="flex items-center gap-4 text-base font-medium text-muted-foreground">
+                  <span className="flex items-center gap-4 text-lg font-medium text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <ArrowDownUp className="size-4" aria-hidden /> nod = yes
                     </span>

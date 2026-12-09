@@ -41,7 +41,7 @@ function CandidateSkeleton() {
   );
 }
 
-export function DecisionPanel({ state, className }: { state: SessionState; className?: string }) {
+export function DecisionPanel({ state, active, className }: { state: SessionState; active?: boolean; className?: string }) {
   const { phase, result, index, verdict, tts } = state;
   const analysing = phase === "analysing";
   const live = phase === "confirming" || phase === "speaking";
@@ -57,7 +57,7 @@ export function DecisionPanel({ state, className }: { state: SessionState; class
         </Badge>
       )}
       {complete && (
-        <Badge variant="outline" className={cn("h-7 px-2.5 text-sm tabular-nums", FILL_IN)}>
+        <Badge variant="outline" className={cn("h-8 px-3 text-base tabular-nums", FILL_IN)}>
           {result.source === "gemini" ? "Gemini" : "Mock"}
           {result.latencyMs !== undefined && ` · ${(result.latencyMs / 1000).toFixed(1)} s`}
         </Badge>
@@ -66,7 +66,7 @@ export function DecisionPanel({ state, className }: { state: SessionState; class
   );
 
   return (
-    <Panel n="③" title="How the AI decided" action={action} className={className}>
+    <Panel n="③" title="How the AI decided" action={action} active={active} className={className}>
       {!result && !analysing ? (
         <EmptyState icon={<Sparkles />} title="Waiting for a capture">
           <p>The AI combines what the glasses see, what was said and the wearer&apos;s profile into 3 sentences.</p>
@@ -84,7 +84,7 @@ export function DecisionPanel({ state, className }: { state: SessionState; class
               const text = c?.text;
               if (!text) return analysing ? <CandidateSkeleton key={i} /> : null;
               const current = live && i === index;
-              const rejected = live && i < index;
+              const rejected = state.exhausted || (live && i < index);
               const confirmed = current && verdict === "yes";
               const pct = typeof c.confidence === "number" ? Math.round(c.confidence * 100) : null;
               return (

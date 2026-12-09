@@ -18,7 +18,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | F18 Head-tilt + gesture mode (D-037/38) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
 | | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
 | F13 Eval dataset (19 synthetic + 30 real TORGO + 72 fake; interviews next) · all | | | F02 Voice capture |
-| F14 UI polish · Jeff | | | F04 AI interpreter |
+| | | F14 UI polish · Jeff · check on the real projector | F04 AI interpreter |
 | F15 Demo kit · Dom | | | F05 AI decision panel |
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |
 | | | | F07 Speak out |
@@ -97,11 +97,14 @@ Done as `/glasses/test` (drawn scenes, typed speech, Nod/Shake) and `npm run dem
 - **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices, slowed and muffled as a stand-in for slurred speech, plus 6 APROCSA clips from people with aphasia (`npm run samples`, now less relevant).
 - **Still to do:** real dysarthric speech: TORGO / UA-Speech (speakers with CP, research licences) and consented interview recordings. Replace `m-sugar` ("kosong" is a Singapore word, D-036). Reach 30 cases.
 
-### ⬜ F14 · UI polish
+### 👀 F14 · UI polish
 Readable from 3 m on a projector; every error state handled.
+- 2026-12-09: the dashboard scales with the screen (1280×720 and 1024×768 show the same layout as 1920×1080, nothing below the fold); the panel for the current step gets a thick ring; bigger panel titles, labels and stepper; captured picture stays up for the whole turn (`demo:order`); after 3 No's all candidates are struck through; the last spoken sentence is greyed during a new turn. Checked in headless Chrome with the mock at 1920×1080, 1366×768, 1280×720, 1024×768.
+- **Still to do:** look at it on the real projector from 3 m; the error state was not triggered (the mock never fails).
 
 ### ⬜ F15 · Demo kit
 Printed drinks menu (or `/menus`), seated wearer, speaker, `npm run demo` checklist, rehearsal, **backup demo video**. Decide laptop vs Render for the venue.
+- Note (Jeff, 2026-12-09): checklist, fallbacks and a 60 s script are in [DEMO-CHECKLIST.md](DEMO-CHECKLIST.md). Dom: adjust to the final pitch; the backup video is still to do.
 
 ### ⬜ F16 · Pitch + submission
 Slides with the eval chart and user research quotes, submission write-up, submit by 10:30am Thu 10 Dec.

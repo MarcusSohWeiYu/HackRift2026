@@ -7,6 +7,7 @@ export function Panel({
   n,
   title,
   action,
+  active,
   className,
   bodyClassName,
   children,
@@ -14,15 +15,20 @@ export function Panel({
   n: string;
   title: string;
   action?: ReactNode;
+  /** The pipeline step happening now: a thick ring so the audience knows where to look. */
+  active?: boolean;
   className?: string;
   bodyClassName?: string;
   children: ReactNode;
 }) {
   return (
-    <Card className={cn("min-h-0 gap-3 py-4 text-base ring-foreground/15", className)}>
+    <Card
+      data-active={active || undefined}
+      className={cn("min-h-0 gap-3 py-4 text-base ring-foreground/15 transition-shadow duration-200", active && "ring-4 ring-primary", className)}
+    >
       <div className="flex min-h-8 items-center justify-between gap-3 px-5">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          <span className="mr-1.5 text-muted-foreground" aria-hidden>
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          <span className={cn("mr-1.5", active ? "text-foreground" : "text-muted-foreground")} aria-hidden>
             {n}
           </span>
           {title}
@@ -50,7 +56,7 @@ export function Skeleton({ className }: { className?: string }) {
 /** Small field label (labels may be < 28px). */
 export function Label({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 text-base font-medium text-muted-foreground [&_svg]:size-4">
+    <div className="flex items-center gap-1.5 text-lg font-medium text-muted-foreground [&_svg]:size-5">
       {icon}
       {children}
     </div>
