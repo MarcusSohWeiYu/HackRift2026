@@ -140,3 +140,8 @@ Template:
 - Done: replaced `docs/Voca_Pitch_Deck.pdf` with `docs/Voca_Pitch_Deck.html`: same 15 slides as a self-contained viewer (← → keys, N = speaker notes with timings, F = full screen, swipe on phones). Open it in a browser.
 - Gotchas: the slides are embedded JPEG images (base64), so slide text can't be edited in the HTML; only the speaker notes (`const N=[...]` near the end of the file) and the viewer are plain text. Edit slide visuals in the original deck tool and re-export. The file is ~4.9 MB.
 - Files touched: docs/Voca_Pitch_Deck.{pdf→html}, docs/WORKLOG.md.
+
+### 2026-12-09 · Marcus (via Claude) · pitch deck editable HTML · main
+- Done: replaced `docs/Voca_Pitch_Deck.html` with a version built as real HTML/CSS (15 slides, ← → keys, F = full screen, swipe). Slide text is now plain text you can edit directly in the file; only photos/renders are embedded images. ~3.7 MB.
+- Gotchas: this version has no speaker notes (the old `N` key notes are gone). Slides 6, 7, 13 and 14 still say the glasses work end to end; the prototype is webcam + phone (D-030). Slide 4 is mostly stroke numbers despite the CP focus (D-035).
+- Files touched: docs/Voca_Pitch_Deck.html, docs/WORKLOG.md.
