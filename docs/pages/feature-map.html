@@ -72,7 +72,7 @@ const N = [
   {id:"point",x:80,y:490,g:"cap",s:"check",l:"Pointing",d:"Point at a menu item: Gemini finds the finger and reads the item's name. Still needs the 8-out-of-10 check on real menus."},
   {id:"glasses",x:80,y:585,g:"cap",s:"dropped",l:"Real smart glasses",d:"The team's Hyper glasses give no camera or mic access, so the webcam and phones stand in. A small ESP32 camera could post to the same API later."},
   // Hear
-  {id:"asr",x:290,y:210,g:"hear",s:"built",l:"Voca speech model",d:"Our own Whisper-medium + LoRA, fine-tuned on slurred speech, runs on the laptop (npm run asr, ~2.3 s on an M1). Writes down the words with 2 alternatives. 49% word errors on unseen speakers vs 57% for plain Whisper. Now running r3_demo6, trained on Jeff's voice.",w:"npm run asr · 127.0.0.1:8000"},
+  {id:"asr",x:290,y:210,g:"hear",s:"built",l:"Voca speech model",d:"Our own Whisper-medium + LoRA, fine-tuned on slurred speech, runs on the laptop (npm run asr, ~2.3 s on an M1). Writes down the words with 2 alternatives. 49% word errors on unseen speakers vs 57% for plain Whisper. Which one runs is VOCA_ASR_MODEL in .env.local (plain Whisper until an adapter is on the laptop).",w:"npm run asr · 127.0.0.1:8000"},
   {id:"gem",x:290,y:310,g:"hear",s:"built",l:"Gemini hearing",d:"Takes over the transcript whenever our model is off, slow (40 s) or returns nothing. Panel ② shows which one heard."},
   // Understand
   {id:"helper",x:500,y:120,g:"und",s:"built",l:"Helper page",d:"A carer's phone page: pick a person, see their recent turns, fix a wrong guess, edit their name, needs and notes. Each person has their own history.",w:"/helper"},
