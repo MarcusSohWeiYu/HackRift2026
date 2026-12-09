@@ -18,10 +18,11 @@ export function useSpeaker(state: SessionState, enabled = true) {
 
   async function say(k: string, s: Spoken) {
     setBlocked(null);
-    // Never make the wearer wait on a slow cloud voice: not ready yet → the phone's own voice speaks now.
-    const ready = state.tts[Number(new URL(s.audioUrl ?? "/", location.href).searchParams.get("i"))] === "ready";
+    // Natural Gemini voice over the robotic built-in one: wait for it while it's still being made
+    // (~6 s per sentence, started when the card shows); only a failed one falls back at once.
+    const tts = state.tts[Number(new URL(s.audioUrl ?? "/", location.href).searchParams.get("i"))];
     try {
-      await speak(s, ready ? 1500 : 0);
+      await speak(s, tts === "ready" ? 3000 : tts === "pending" ? 8000 : 0);
     } catch (e) {
       if ((e as Error).name === "NotAllowedError") return setBlocked({ key: k, spoken: s });
       toast.error((e as Error).message);

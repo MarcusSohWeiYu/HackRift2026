@@ -4,7 +4,6 @@ import type { Lang } from "@/lib/types";
 // Gemini (or ElevenLabs) voice, then the phone's built-in voice when the cloud one is missing,
 // fails or is too slow. Only confirmed sentences reach here; the wearer's own speech is never saved.
 
-/** How long to wait for cloud audio before using the built-in voice. */
 /** Saved sentences on this phone (Cache Storage); the oldest go first. */
 const CACHE = "voca-voice-2"; // -2: louder voice (D-053), so quiet copies saved earlier aren't replayed
 const CACHE_MAX = 50;

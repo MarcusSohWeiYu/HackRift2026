@@ -315,3 +315,6 @@ Template:
 
 ### 2026-12-09 · fix: confirmed sentence never waits on a slow cloud voice
 - The phone now plays Gemini's voice only if the server says it's already "ready" (1.5 s fetch cap); otherwise the iPhone's built-in voice speaks at once. The "Hear it" sample still waits up to 8 s. Reason: `gemini-3.8-flash-lite-tts` times out today and the 3.1 preview takes ~5–6 s, so waiting made Yes → speech slow.
+
+### 2026-12-09 · fix: wait for the natural Gemini voice instead of the robotic fallback
+- Feedback in the live test: the iPhone built-in voice sounds robotic. The phone now waits up to 8 s for a Gemini voice still being made ("pending"), 3 s for a "ready" one, and uses the built-in voice only when Gemini failed. Timing today: `gemini-3.8-flash-lite-tts` times out (32 s), `gemini-3.8-flash-tts` 5.6 s, `gemini-3.1-flash-tts-preview` 6.5 s (in use).
