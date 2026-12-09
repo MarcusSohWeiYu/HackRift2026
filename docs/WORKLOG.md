@@ -210,3 +210,9 @@ Template:
 - Not done / next: the real webcam is not checked (my shell has no macOS camera permission; the first run in Terminal asks for it). The capture path (`capture-request` → capture) is not run live, so it didn't start a Gemini turn in Jeff's session; it uses the same `/api/frame` body as `/glasses`.
 - Gotchas: close any `/glasses` tab while it runs, or two cameras take turns as the glasses. The UGREEN camera needs `-pixel_format nv12` (set).
 - Files touched: scripts/glasses-cam.mjs, package.json, README.md, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · feat: server-side nod/shake for camera-only glasses · main
+- Done: D-052. New `POST /api/motion` (`src/app/api/motion/route.ts`) + `src/lib/server/headMotion.ts`; `npm run glasses` now also streams 96×54 grey frames at 20 fps (a second ffmpeg output on fd 3). Checked on an isolated copy (port 3100, no Gemini key, mock AI): capture → candidate "Can I have some water, please?" → a still head gives nothing → a synthetic 0.6 s nod → Yes, phase speaking. Bad frame size → 400. The script with an ffmpeg test pattern sends ~20 frames/s.
+- Not done / next: not tried with a real head-mounted camera. Shake goes through the same detector (camera.check passes at 15 and 20 fps; fails at 10).
+- Gotchas: a fixed desk webcam can read people walking past as a shake: `NODS=0`. Ctrl-C prints ffmpeg "Broken pipe" lines; harmless.
+- Files touched: src/app/api/motion/route.ts, src/lib/server/headMotion.ts, scripts/glasses-cam.mjs, README.md, docs/DECISIONS.md, docs/WORKLOG.md.
