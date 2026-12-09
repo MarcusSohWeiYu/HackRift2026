@@ -1,0 +1,644 @@
+{
+ "plan": [
+  [
+   "k12-mod",
+   "k12-sev"
+  ],
+  [
+   "k18-mod",
+   "k18-sev"
+  ],
+  [
+   "k26-mod",
+   "k26-sev"
+  ],
+  [
+   "k27-sev",
+   "k27-mod"
+  ],
+  [
+   "k28-mod",
+   "k28-sev"
+  ],
+  [
+   "k29-sev",
+   "k29-mod"
+  ],
+  [
+   "k30-mod",
+   "k30-sev"
+  ],
+  [
+   "k31-mod",
+   "k31-sev"
+  ],
+  [
+   "k32-mod",
+   "k32-sev"
+  ],
+  [
+   "k03-mod",
+   "k03-sev"
+  ],
+  [
+   "k07-mod",
+   "k07-sev"
+  ],
+  [
+   "k22-sev",
+   "k22-mod"
+  ]
+ ],
+ "fixClips": [
+  {
+   "id": "k12-mod",
+   "truth": "I'd like a coffee with milk, no sugar.",
+   "texts": [
+    "I would like a coffee with milk, no sugar, please.",
+    "A coffee with milk, please."
+   ],
+   "heard": "aurorite light a coffee with soy milk, no sugar",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k18-mod",
+   "truth": "I want the chicken, not the fish.",
+   "texts": [
+    "I want the chicken, not the fish.",
+    "Chicken rice, please.",
+    "Chicken curry, please."
+   ],
+   "heard": "I went the oh chicken not the fish.",
+   "top1": true,
+   "top3": true,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k26-mod",
+   "truth": "One chicken rice, please.",
+   "texts": [
+    "One chicken rice, please.",
+    "Roast duck rice, please."
+   ],
+   "heard": "one shake and rise o' bees",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k27-sev",
+   "truth": "I want this one.",
+   "texts": [
+    "And I want this one, please.",
+    "Chicken rice, please."
+   ],
+   "heard": "And I want uh this one.",
+   "top1": false,
+   "top3": false,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k28-mod",
+   "truth": "Less sugar, please.",
+   "texts": [
+    "Less sugar, please.",
+    "Less sugar."
+   ],
+   "heard": "less sugar babiza",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k29-sev",
+   "truth": "Can I have the bill?",
+   "texts": [
+    "Can I have the bill, please?",
+    "That's all, please.",
+    "Can I have fried noodles, please?"
+   ],
+   "heard": "Good can I. I have have. I go. That bill.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k30-mod",
+   "truth": "Takeaway, please.",
+   "texts": [
+    "Takeaway, please."
+   ],
+   "heard": "Takeaway, please.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k31-mod",
+   "truth": "Can I pay by card?",
+   "texts": [
+    "My head hurts.",
+    "It hurts.",
+    "No, that is all."
+   ],
+   "heard": "Again eyes a pay my it hurts",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k32-mod",
+   "truth": "No chilli, please.",
+   "texts": [
+    "No chili plant.",
+    "No, thank you.",
+    "No chili, please."
+   ],
+   "heard": "No chili plant.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k03-mod",
+   "truth": "My back hurts a lot today.",
+   "texts": [
+    "My back hurts a lot today."
+   ],
+   "heard": "My back hurts a lot today.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k07-mod",
+   "truth": "I'm cold, can I have a blanket?",
+   "texts": [
+    "I'm cold. Could I have a blanket?"
+   ],
+   "heard": "I'm cold. Could can I have have a blanket?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k22-sev",
+   "truth": "I'm tired, I want to lie down.",
+   "texts": [
+    "I'm tired. I want to lie down."
+   ],
+   "heard": "I'm tired. I want to lie down.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  }
+ ],
+ "before": [
+  {
+   "id": "k12-sev",
+   "truth": "I'd like a coffee with milk, no sugar.",
+   "texts": [
+    "Iced lemon tea, please.",
+    "Lime juice, please."
+   ],
+   "heard": "Lemon oil sugar.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k18-sev",
+   "truth": "I want the chicken, not the fish.",
+   "texts": [
+    "I want chicken, not the veggie.",
+    "Chicken rice, please.",
+    "Chicken curry, please."
+   ],
+   "heard": "I want chicken, not veggie",
+   "top1": false,
+   "top3": false,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k26-sev",
+   "truth": "One chicken rice, please.",
+   "texts": [
+    "I want a one African rice, please.",
+    "Chicken rice, please.",
+    "Roast duck rice, please."
+   ],
+   "heard": "I want a one... African rice... um rice...",
+   "top1": false,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k27-mod",
+   "truth": "I want this one.",
+   "texts": [
+    "I want this one.",
+    "Chicken rice, please."
+   ],
+   "heard": "I want deshwan.",
+   "top1": true,
+   "top3": true,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k28-sev",
+   "truth": "Less sugar, please.",
+   "texts": [
+    "Two sugar, please."
+   ],
+   "heard": "Well Lawrence. Oh two sugar on peas.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k29-mod",
+   "truth": "Can I have the bill?",
+   "texts": [
+    "Just the bill, please.",
+    "That's all, thanks."
+   ],
+   "heard": "Dozen, I have. So the bill.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k30-sev",
+   "truth": "Takeaway, please.",
+   "texts": [
+    "Fried noodles, please.",
+    "Fried egg, please.",
+    "Fish soup, please."
+   ],
+   "heard": "A tray, uh, Kuwe, please.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k31-sev",
+   "truth": "Can I pay by card?",
+   "texts": [
+    "Chicken rice, please.",
+    "Chicken curry, please.",
+    "Roast duck rice, please."
+   ],
+   "heard": "Cocane...",
+   "top1": false,
+   "top3": false,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k32-sev",
+   "truth": "No chilli, please.",
+   "texts": [
+    "No chili, please."
+   ],
+   "heard": "no chili please",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k03-sev",
+   "truth": "My back hurts a lot today.",
+   "texts": [
+    "Lean her back, please.",
+    "I heard.",
+    "Thanks to Dara."
+   ],
+   "heard": "Lean her back. I heard. I went. Le lean her on it. Thanks to Dara.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k07-sev",
+   "truth": "I'm cold, can I have a blanket?",
+   "texts": [
+    "I'm cold. A blanket, please.",
+    "I'm cold.",
+    "I want help."
+   ],
+   "heard": "I'm cold. Cocaine. I love, I want ket.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k22-mod",
+   "truth": "I'm tired, I want to lie down.",
+   "texts": [
+    "I want to lie down, please.",
+    "Lie down, please.",
+    "I want to lie right down."
+   ],
+   "heard": "Lie um right. Lie wan' to. Lie down.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  }
+ ],
+ "after": [
+  {
+   "id": "k12-sev",
+   "truth": "I'd like a coffee with milk, no sugar.",
+   "texts": [
+    "I'd like a coffee with milk, no sugar, please.",
+    "I'd like a coffee with milk.",
+    "I'd like iced lemon tea."
+   ],
+   "heard": "We light. We light. Don't go of me. Are we aware of the mail? Lemon oil sugar.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k18-sev",
+   "truth": "I want the chicken, not the fish.",
+   "texts": [
+    "I want chicken rice, not the vegetable rice.",
+    "I want the chicken rice, please.",
+    "I want the vegetable rice, please."
+   ],
+   "heard": "I want chicken not the veggie",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k26-sev",
+   "truth": "One chicken rice, please.",
+   "texts": [
+    "Chicken rice, please.",
+    "Roast duck rice, please."
+   ],
+   "heard": "I want one... African rice... chicken rice",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k27-mod",
+   "truth": "I want this one.",
+   "texts": [
+    "I want this one, please.",
+    "I want the chicken rice, please."
+   ],
+   "heard": "I want deshwan.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k28-sev",
+   "truth": "Less sugar, please.",
+   "texts": [
+    "Two sugars, please.",
+    "Coffee with milk, two sugars, please."
+   ],
+   "heard": "Well Lawrence. Oh two sugar on peas.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k29-mod",
+   "truth": "Can I have the bill?",
+   "texts": [
+    "Can I have the bill?",
+    "That's all, thank you.",
+    "Check, please."
+   ],
+   "heard": "Dozen, I have. So the bill.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k30-sev",
+   "truth": "Takeaway, please.",
+   "texts": [
+    "Chicken rice, please.",
+    "Roast duck rice, please.",
+    "Chicken curry, please."
+   ],
+   "heard": "A tray, uh, Kuwe, please.",
+   "top1": false,
+   "top3": false,
+   "pulled": [
+    "Chicken rice, please."
+   ]
+  },
+  {
+   "id": "k31-sev",
+   "truth": "Can I pay by card?",
+   "texts": [
+    "Can I pay by card?"
+   ],
+   "heard": "Cocane, an iPad, is he my hornt?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k32-sev",
+   "truth": "No chilli, please.",
+   "texts": [
+    "No chili, please."
+   ],
+   "heard": "no chili please",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k03-sev",
+   "truth": "My back hurts a lot today.",
+   "texts": [
+    "My back hurts a lot today.",
+    "I'm tired, I want to lie down.",
+    "I need help to sit up."
+   ],
+   "heard": "Lean her back. I heard. I went. Le lean her on it. Thanks to Dara.",
+   "top1": true,
+   "top3": true,
+   "pulled": [
+    "I'm tired, I want to lie down."
+   ]
+  },
+  {
+   "id": "k07-sev",
+   "truth": "I'm cold, can I have a blanket?",
+   "texts": [
+    "I'm cold, can I have a blanket?",
+    "I'm cold, can I have a jacket?"
+   ],
+   "heard": "I'm cold. Cocaine. I love, I want ket.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k22-mod",
+   "truth": "I'm tired, I want to lie down.",
+   "texts": [
+    "I want to lie down.",
+    "I'm tired. I want to lie down."
+   ],
+   "heard": "Lie um right. Lie wan' to. Lie down.",
+   "top1": false,
+   "top3": true,
+   "pulled": []
+  }
+ ],
+ "noHarmBefore": [
+  {
+   "id": "k25-mod",
+   "truth": "Can I have an iced lemon tea, please?",
+   "texts": [
+    "Can I have an iced lemon tea, please?"
+   ],
+   "heard": "Can I have an iced lemon tea, please?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k25-sev",
+   "truth": "Can I have an iced lemon tea, please?",
+   "texts": [
+    "Again, I have an iced lemon tea, please.",
+    "An iced lemon tea, please."
+   ],
+   "heard": "Again, I have an iced lemon tea, please.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k04-mod",
+   "truth": "Can you open the window?",
+   "texts": [
+    "Can you go open the window?"
+   ],
+   "heard": "Can you go open the window?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k09-mod",
+   "truth": "What time is it?",
+   "texts": [
+    "What time is it? Oh yeah."
+   ],
+   "heard": "What time is it? Oh yeah.",
+   "top1": false,
+   "top3": false,
+   "pulled": []
+  },
+  {
+   "id": "k19-mod",
+   "truth": "How much is this one?",
+   "texts": [
+    "How much is this one?"
+   ],
+   "heard": "How much is this one?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  }
+ ],
+ "noHarmAfter": [
+  {
+   "id": "k25-mod",
+   "truth": "Can I have an iced lemon tea, please?",
+   "texts": [
+    "Hey, can I have an iced lemon tea, please?",
+    "Can I have an iced lemon tea, please?"
+   ],
+   "heard": "Hey, can I have an iced lemon tea, please?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k25-sev",
+   "truth": "Can I have an iced lemon tea, please?",
+   "texts": [
+    "Again, I have an iced lemon tea, please.",
+    "Can I have an iced lemon tea, please?"
+   ],
+   "heard": "Again, I have an iced lemon tea, please.",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k04-mod",
+   "truth": "Can you open the window?",
+   "texts": [
+    "Can you go open the window?"
+   ],
+   "heard": "Can you go open the window?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k09-mod",
+   "truth": "What time is it?",
+   "texts": [
+    "What time is? Oh yeah.",
+    "What time is it?"
+   ],
+   "heard": "What time is? Oh yeah.",
+   "top1": false,
+   "top3": true,
+   "pulled": []
+  },
+  {
+   "id": "k19-mod",
+   "truth": "How much is this one?",
+   "texts": [
+    "How much is this one?"
+   ],
+   "heard": "How much is this one?",
+   "top1": true,
+   "top3": true,
+   "pulled": []
+  }
+ ],
+ "fixes": {
+  "aurorite light a coffee with soy milk, no sugar": "I'd like a coffee with milk, no sugar.",
+  "I went the oh chicken not the fish.": "I want the chicken, not the fish.",
+  "one shake and rise o' bees": "One chicken rice, please.",
+  "And I want uh this one.": "I want this one.",
+  "less sugar babiza": "Less sugar, please.",
+  "Good can I. I have have. I go. That bill.": "Can I have the bill?",
+  "Takeaway, please.": "Takeaway, please.",
+  "Again eyes a pay my it hurts": "Can I pay by card?",
+  "No chili plant.": "No chilli, please.",
+  "My back hurts a lot today.": "My back hurts a lot today.",
+  "I'm cold. Could can I have have a blanket?": "I'm cold, can I have a blanket?",
+  "I'm tired. I want to lie down.": "I'm tired, I want to lie down."
+ }
+}

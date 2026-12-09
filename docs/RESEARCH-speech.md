@@ -133,3 +133,52 @@ What changed:
 - Audio only got worse (14 → 10), although that condition has no menu or partner line. Most of the change is the hearing step: step 1 runs before the interpreter and is unchanged, yet its transcript differed between the two runs on 23 of 39 clips. Some losses do look like candidate 1 being too literal ("I went there. Or chicken not? Or the fish.", "And I want uh this one.").
 
 Honest reading: in the same run, context now helps (15 vs 10 top-1; severe 3 vs 1), where v1 showed no gain. Against v1, with context moved only +1 top-1 (+3 normalised), which is within the run-to-run noise of a single run with n = 10 per level. Synthetic speech, one run, small n. Kept the prompt because it removes the failure that hurt most in v1 (context replacing the request) and the with-context condition is what the demo uses. Claim for the pitch: "with the menu and conversation, more of the hardest clips were understood first time in this run", not a general accuracy gain.
+
+### Is the hearing step stable? (2026-12-09, D-056)
+Step 1 (`transcribeAudio`, context-free transcript) gave a different transcript for the same clip in the two v2 passes on 23 of 39 clips. Test: 10 order-ab clips (k12-mod, k12-sev, k18-mod, k18-sev, k26-mod, k27-mod, k28-sev, k30-sev, k31-mod, k03-sev), step 1 called twice per clip per config, 60 calls, `node --env-file=.env.local scripts/hear-ab.mjs data/datasets/order-ab <ids>`. Raw: [eval-hear-ab-2026-12-09.json](eval-hear-ab-2026-12-09.json).
+
+| Config | Same transcript both times | Mean WER vs truth | Median WER |
+| --- | --- | --- | --- |
+| Current (no sampling settings) | 4/10 | 115% | 90% |
+| `temperature: 0` | 2/10 | 109% | 93% |
+| `seed: 42` | **10/10** | 127% | 123% |
+
+Google's notes for Gemini 3.6 Flash / 3.5 Flash-Lite say temperature, top_p and top_k are deprecated and ignored, which matches temperature 0 being no more stable. A fixed seed makes the same recording heard the same way. Accuracy: these are mostly moderate/severe clips and none of the 60 transcripts is within 25% WER, so the WER gap is the luck of one draw per clip (seed better on 2 clips, worse on 4, equal on 4), not a real loss. Kept the seed for step 1 only (D-056). It makes evals and replayed clips repeatable; it doesn't make new live speech any better heard.
+
+## Learns with use: one helper fix (2026-12-09)
+Question: after a helper corrects a wrong guess once on `/helper` ("sounds like → means", stored in the person's `knownSubstitutions`, D-045), is a **different recording** of the same sentence understood next time? Checked with live Gemini for the first time (before: offline mock only).
+
+- **Clips:** the 12 sentences with a clip that failed top-1 with context in the v2 run above. For each, one clip made the fix and another level of the same sentence was tested: fix from moderate → test severe for k12, k18, k26, k28, k30, k31, k32, k03, k07; fix from severe → test moderate for k27, k29, k22.
+- **How:** `node scripts/learn-ab.mjs data/datasets/order-ab <url>`. With no fixes stored, it runs each fix clip and each test clip ("before") and 5 no-harm clips, all with menu + partner line. It then saves 12 fixes through `POST /api/patients`, exactly as `/helper` does: the key is what Voca heard on the fix clip (`wearer_said`, as shown on `/helper`), the value is the intended sentence. Then it runs the test clips and the no-harm clips again ("after") and restores the patient. Isolated server (APFS clone, port 3220, empty history, `GEMINI_DAILY_CALLS=120`), Gemini 3.5 Flash-Lite with the step-1 seed (D-056), one run, 92 calls. Raw: [eval-learn-ab-2026-12-09.json](eval-learn-ab-2026-12-09.json). Chart: [eval-learning-chart.svg](eval-learning-chart.svg).
+
+| Test clips (n = 12) | Before the fix | After one fix |
+| --- | --- | --- |
+| Top-1 (first try) | 1/12 | **7/12** |
+| Top-3 (in the 3 choices) | 2/12 | **8/12** |
+
+| Fix clip → test clip | Before (candidate 1) | After (candidate 1) |
+| --- | --- | --- |
+| k12-mod → k12-sev | Iced lemon tea, please. ✗ | I'd like a coffee with milk, no sugar, please. ✓ |
+| k18-mod → k18-sev | I want chicken, not the veggie. ✗ | I want chicken rice, not the vegetable rice. ✗ |
+| k26-mod → k26-sev | I want a one African rice, please. (top-3) | Chicken rice, please. ✓ |
+| k27-sev → k27-mod | I want this one. ✓ | I want this one, please. ✓ |
+| k28-mod → k28-sev | Two sugar, please. ✗ | Two sugars, please. ✗ |
+| k29-sev → k29-mod | Just the bill, please. ✗ | Can I have the bill? ✓ |
+| k30-mod → k30-sev | Fried noodles, please. ✗ | Chicken rice, please. ✗ |
+| k31-mod → k31-sev | Chicken rice, please. ✗ | Can I pay by card? ✓ |
+| k32-mod → k32-sev | No chili, please. ✗ (spelling) | No chili, please. ✗ (spelling) |
+| k03-mod → k03-sev | Lean her back, please. ✗ | My back hurts a lot today. ✓ |
+| k07-mod → k07-sev | I'm cold. A blanket, please. ✗ | I'm cold, can I have a blanket? ✓ |
+| k22-sev → k22-mod | I want to lie down, please. ✗ | I want to lie down. (right one is #2) |
+
+**No-harm:** 5 clips of sentences with no fix (k25-mod, k25-sev "Can I have an iced lemon tea, please?"; k04-mod "Can you open the window?", k09-mod "What time is it?", k19-mod "How much is this one?" from the fake-kokoro set, given the food menu + "Anything else?"), run before and after the fixes were stored. Top-1 4/5 both times, and **none of the 10 answers turned into a fixed sentence** (k19 "How much is this one?" stayed, next to the fix for "I want this one").
+
+Caveats, read before quoting:
+- **Synthetic speech** (Kokoro + distortion), not real patients; one run; n = 12. The interpreter isn't seeded, so a single clip can flip between runs.
+- **Best case for the fixes:** the 12 stored fixes are exactly the 12 sentences tested, so the model had a short list of this person's sentences to pick from. Part of the gain is likely "the profile now lists what this person says", not matching the sounds. 3 fixes even map a clean transcript to itself ("My back hurts a lot today." → same) because the fix clip was heard well this time; a real helper wouldn't type those, yet k03-sev still came right.
+- No test clip was heard exactly like a fix, so the server's exact-match rule (`applyFix`) never fired; every gain came from the prompt reading the fixes.
+- The fix was made whether or not the fix clip itself was wrong in this run (5 of 12 were wrong).
+- WER ≤ 25% is strict on spelling: "No chili, please." counts as wrong although the fix said "No chilli, please."
+- Not tested: many fixes for many different sentences (does a long list start pulling unrelated speech?), and fixes made weeks earlier for a voice that changed.
+
+Honest claim: "In a test with synthetic slurred speech, after a helper corrected each sentence once, Voca got 7 of 12 new recordings of those sentences right first time, up from 1 of 12, without changing unrelated sentences."

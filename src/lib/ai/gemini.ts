@@ -134,6 +134,8 @@ export async function transcribeAudio(input: { apiKey: string; audio: string; au
         systemInstruction: TRANSCRIBE_PROMPT,
         responseMimeType: "application/json",
         responseJsonSchema: TRANSCRIBE_SCHEMA,
+        // Same clip -> same hearing (D-056). Temperature is ignored by Gemini 3.5+, a fixed seed isn't.
+        seed: 42,
         abortSignal: AbortSignal.timeout(config.interpret.timeoutMs),
       },
     });

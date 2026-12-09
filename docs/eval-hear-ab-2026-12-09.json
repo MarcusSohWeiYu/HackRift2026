@@ -1,0 +1,162 @@
+[
+ {
+  "id": "k12-mod",
+  "truth": "I'd like a coffee with milk, no sugar.",
+  "current": [
+   "our red light a coffee with no milk no sugar",
+   "A light coffee with warm milk, no sugar."
+  ],
+  "temp0": [
+   "A light coffee with warm milk, no sugar.",
+   "oat milk light a coffee with soy milk, no sugar"
+  ],
+  "seed": [
+   "aurorite light a coffee with soy milk, no sugar",
+   "aurorite light a coffee with soy milk, no sugar"
+  ]
+ },
+ {
+  "id": "k12-sev",
+  "truth": "I'd like a coffee with milk, no sugar.",
+  "current": [
+   "all I need, all I need, don't go with me, why we are well-named? You know, sugar.",
+   "A light. Blue light. No golf. Royel wear the mail. A little sugar."
+  ],
+  "temp0": [
+   "live live live live wear the mail know sugar",
+   "all I need all I need go away with all real mail I know sugar"
+  ],
+  "seed": [
+   "We light. We light. Don't go of me. Are we aware of the mail? Lemon oil sugar.",
+   "We light. We light. Don't go of me. Are we aware of the mail? Lemon oil sugar."
+  ]
+ },
+ {
+  "id": "k18-mod",
+  "truth": "I want the chicken, not the fish.",
+  "current": [
+   "I went there. Or chicken not? Or the fish?",
+   "I went there. Or chicken not? Or the fish?"
+  ],
+  "temp0": [
+   "I win the a chicken not the fish.",
+   "I went there. A chicken not. The fish."
+  ],
+  "seed": [
+   "I went the oh chicken not the fish.",
+   "I went the oh chicken not the fish."
+  ]
+ },
+ {
+  "id": "k18-sev",
+  "truth": "I want the chicken, not the fish.",
+  "current": [
+   "another woman other chicken not the Aversive",
+   "another woman other chicken not the a virgie"
+  ],
+  "temp0": [
+   "another woman other chicken not the Aji",
+   "A no woman ah the chicken not the ah virgi"
+  ],
+  "seed": [
+   "I know woman other chicken not the a veggie",
+   "I know woman other chicken not the a veggie"
+  ]
+ },
+ {
+  "id": "k26-mod",
+  "truth": "One chicken rice, please.",
+  "current": [
+   "one shake and rise o bees",
+   "one shake and rise o bees"
+  ],
+  "temp0": [
+   "one shake and rise o bees",
+   "one shake and rise, A B's."
+  ],
+  "seed": [
+   "one shake and rise o' bees",
+   "one shake and rise o' bees"
+  ]
+ },
+ {
+  "id": "k27-mod",
+  "truth": "I want this one.",
+  "current": [
+   "I want the Shwan.",
+   "I want the Shwan."
+  ],
+  "temp0": [
+   "I want the Shwan.",
+   "I want the Shwan."
+  ],
+  "seed": [
+   "I want deshwan.",
+   "I want deshwan."
+  ]
+ },
+ {
+  "id": "k28-sev",
+  "truth": "Less sugar, please.",
+  "current": [
+   "no onions, oh, two sugar on peas",
+   "Well Lawrence, oh you like sugar on peas?"
+  ],
+  "temp0": [
+   "More lanes. Oh, huge sugar on peas.",
+   "more lentils are huge sugar on peas"
+  ],
+  "seed": [
+   "Well Lawrence. Oh two sugar on peas.",
+   "Well Lawrence. Oh two sugar on peas."
+  ]
+ },
+ {
+  "id": "k30-sev",
+  "truth": "Takeaway, please.",
+  "current": [
+   "latte yakult please",
+   "latte yakult please"
+  ],
+  "temp0": [
+   "Atea, Kawaii, please.",
+   "latte e qua, please"
+  ],
+  "seed": [
+   "A tray, uh, Kuwe, please.",
+   "A tray, uh, Kuwe, please."
+  ]
+ },
+ {
+  "id": "k31-mod",
+  "truth": "Can I pay by card?",
+  "current": [
+   "Again I. Up pay my. Heart.",
+   "Again I'll pay my heart"
+  ],
+  "temp0": [
+   "Again I'll pay my heart.",
+   "Again I'll pay my heart."
+  ],
+  "seed": [
+   "again eyes  a pay my  it hurts",
+   "again eyes  a pay my  it hurts"
+  ]
+ },
+ {
+  "id": "k03-sev",
+  "truth": "My back hurts a lot today.",
+  "current": [
+   "Lean her back. I heard. I went. Le le let on it. Thank you, Dora.",
+   "Lean her back. I heard. I rent. It it are at. Thank to you, Dora."
+  ],
+  "temp0": [
+   "Lean her back. I heard I'm little on it. Tank to the",
+   "Lean her back. I heard I've been They let her let her out. Thanks to Dera."
+  ],
+  "seed": [
+   "Lean her back. I heard. I went. Le lean her on it. Thanks to Dara.",
+   "Lean her back. I heard. I went. Le lean her on it. Thanks to Dara."
+  ]
+ }
+]
