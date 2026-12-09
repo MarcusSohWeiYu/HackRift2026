@@ -54,6 +54,8 @@ export const VOICES = [
   { name: "Gacrux", label: "Gacrux · female, mature" },
   { name: "Achernar", label: "Achernar · female, soft" },
   { name: "Sulafat", label: "Sulafat · female, warm" },
+  // No Gemini call: the phone speaks with its best installed English voice (Premium > Enhanced), e.g. iOS "Ava (Premium)".
+  { name: "device", label: "This phone's voice · free, instant" },
 ] as const;
 export const VOICE_SAMPLE = "Hi, this is my voice.";
 /** "Say this?" goes away after this long with no touch: the wearer has moved on. */

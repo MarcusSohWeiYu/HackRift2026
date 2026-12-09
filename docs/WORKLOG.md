@@ -157,3 +157,9 @@ Template:
 - Not done / next: nothing. `npm start` / `npm run demo` ignore this setting.
 - Gotchas: `*.ts.net` doesn't work; the Tailscale host has two labels before ts.net, so it needs `**`.
 - Files touched: next.config.ts, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · feat: "This phone's voice" option · main
+- Done: D-047. New last option in `/companion`'s voice picker. No Gemini TTS call with it; `speak.ts` now always picks the best English device voice (Premium > Enhanced > default) for the built-in voice, so the fallback sounds better too. Checked in Chrome (iPhone emulation): picking it and tapping "Hear it" made no /api/tts request and toasted "Voice: Samantha" (the Mac has no Premium voice).
+- Not done / next: not tried on a real iPhone. If the toast doesn't say Ava after downloading it, iOS Safari isn't exposing that voice to web pages.
+- Gotchas: the voice choice is global on the server (last phone to connect wins), same as before.
+- Files touched: src/config.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.

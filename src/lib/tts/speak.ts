@@ -35,11 +35,20 @@ function play(blob: Blob): Promise<boolean> {
   }).finally(() => URL.revokeObjectURL(src));
 }
 
+/** The best English voice on this device: a downloaded Premium voice, then Enhanced, then the default. */
+export function deviceVoice() {
+  const rank = (v: SpeechSynthesisVoice) => (/premium/i.test(v.voiceURI + v.name) ? 2 : /enhanced/i.test(v.voiceURI + v.name) ? 1 : 0);
+  const en = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith("en"));
+  return en.sort((a, b) => rank(b) - rank(a) || Number(b.lang.endsWith("US")) - Number(a.lang.endsWith("US")))[0];
+}
+
 function builtIn(text: string): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!("speechSynthesis" in window) || !text) return reject(new Error("No voice available on this device"));
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
+    const v = deviceVoice();
+    if (v) u.voice = v;
     u.onend = () => resolve();
     u.onerror = (e) => (e.error === "not-allowed" ? reject(notAllowed("Audio blocked")) : resolve());
     speechSynthesis.cancel();
