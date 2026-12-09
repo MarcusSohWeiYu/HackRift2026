@@ -73,3 +73,15 @@ Two test sets, audio only (no picture, no conversation, so the hardest case), sc
 | Fake mild / moderate / severe | 21/24 · 22/24 · 19/24 | fakes are much easier than real speech |
 
 Hearing model (step 1 only, 30 TORGO clips, transcript ≤ 25% WER): flash-lite 13/30 at 1.2 s; gemini-4-hydrogen 16/30 at 4.9 s; gemini-4-carbon 14/30 at 5.8 s; gemini-3.8-flash 10/30 at 7.5 s. Severe speakers stay at 2–4/15 for every model.
+
+## More realistic fake speech with Kokoro (2026-12-09)
+`uv run --python 3.12 --with kokoro-onnx --with soundfile python scripts/make-fake-kokoro.py` makes 32 sentences (24 everyday + 8 ordering) × mild/moderate/severe in `data/datasets/fake-kokoro/` in about 2.5 min (the model, ~350 MB, downloads once). Listen in `review.html`. Changes from the macOS set: exact phonemes (dropped/glottal final stops, b→m and d→n, distorted s, weak k/g, drawn-out and nasal vowels, flat stress), short breath groups at uneven speeds with audible breaths instead of dead silence, and a nasal, breathy, shaky voice with room noise. `--from me.m4a severe` gives a real recording (e.g. a teammate speaking slowly) the same voice quality.
+
+Realism check with local Whisper (small.en, free, no Gemini), share understood (WER ≤ 25%):
+| Set | Mild | Moderate | Severe |
+| --- | --- | --- | --- |
+| Real TORGO | 14/15 | – | 3/15 |
+| Old fake (macOS `say`) | 23/24 | 17/24 | 13/24 |
+| New fake (Kokoro) | 28/32 | 9/32 | 2/32 |
+
+The new severe and mild clips are about as hard as real ones; the old severe ones were far too easy. Spectrograms also match better (background noise and breaths in the gaps instead of digital silence). Still synthetic: not checked by a speech therapist, and not yet run through Gemini.

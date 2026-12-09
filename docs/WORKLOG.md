@@ -129,3 +129,9 @@ Template:
 - Done: added the 15-slide pitch deck as `docs/Voca_Pitch_Deck.pdf` (title, who we build for, problem, Singapore numbers, today's options, Meet Voca, how it works, speech + pointing, yes/no by head, live demo, SLT student interview, 3-year cost, parts, what's next, thank you).
 - Not done / next: deck still pitches **glasses with built-in mics/camera** and "~US$50 to build"; the prototype is a webcam/phone (D-030), so say "concept" for the hardware in the video and pitch. Slide 11 uses interview findings: quote/clip permission from the students is still pending (no names or quotes are on the slide).
 - Files touched: docs/Voca_Pitch_Deck.pdf, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · F13 realistic fake speech (Kokoro) · main
+- Done: D-046. `scripts/make-fake-kokoro.py`: 96 clips (32 sentences incl. 8 ordering lines × 3 levels) in `data/datasets/fake-kokoro/` (git-ignored) with `review.html`; `--from <file> <level>` processes a real recording. Results in RESEARCH-speech.md: by local Whisper, new fakes are about as hard as real TORGO (severe 2/32 vs real 3/15; old fakes 13/24).
+- Not done / next: not run through Gemini (`node scripts/eval-speech.mjs data/datasets/fake-kokoro` costs ~192 calls; ask first). Not checked by ear by a speech therapist.
+- Gotchas: needs `uv` and ffmpeg; Python 3.12 (kokoro-onnx has no wheels for 3.15). Severe clips make Whisper invent words (WER > 100%).
+- Files touched: scripts/make-fake-kokoro.py, docs/{DECISIONS,RESEARCH-speech,WORKLOG}.md.
