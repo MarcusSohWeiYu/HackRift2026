@@ -99,11 +99,22 @@ Sources: the kickoff slides, the [HackRift 2026 site](https://sitxaws.vercel.app
 
 ### 2026 judges
 
-**Not published yet.** Neither the website, the club CMS, nor any Devpost page lists them. Build Learning and NCS sponsored both 2025 and 2026, so judges from those companies are likely again. That is a guess, not a confirmed fact. Ask the organisers, or check the finals programme.
+Published 2026-12-09 (event poster; also on the Devpost page). Background from public profiles, checked 2026-12-09. Lines marked "unconfirmed" are our best match, not a fact.
+
+| Judge | Role (poster) | What their public work says they care about |
+| --- | --- | --- |
+| Jayne Leow | Sustainability Director, NCS | Joined NCS in 2022 to run sustainability programmes (climate action, water efficiency, Singtel group CSR). Posts on #LeaveNoOneBehind and "Company of Good". |
+| Yeo Beng Huay | Director, Digital Transformation Governance, GovTech | Leads whole-of-government ICT governance (IM8 policy reform, GRCX). Ex-CIO of Singapore Customs. Interested in whether policies work in practice. |
+| Tan Chung Hong | Technical Program Manager, Google | Google Singapore, builds AI systems; won the grand prize at Google Singapore's HelloAI hackathon 2024 (per LinkedIn, unconfirmed match). |
+| Varick Lim | Founder, Standard Gen | A Singapore "creative technologist" (software engineer who makes AI videos) by that name may be him; unconfirmed. |
+| Ash (Shi Han) Ang | Co-founder, Build Learning | Stanford Learning Design & Technology, class of 2025. Build Learning was her master's project: "empowers students to stay deeply human". Human-centred design, language learning. |
+| Mohamed Hardi | Hon. Treasurer, SCS; COO ASEAN, MISUMI | Ex-Director & CIO, National Heritage Board (serverless, "phygital" museum experiences). Now AI and robotics at MISUMI.AI. |
+| Raymond Too | Senior Technical Account Manager, AWS | AWS AI/ML Technical Field Community ("TFC Legend" 2025). Previously at GovTech. Cares about cost, reliability and architecture. |
+
+**Panel shape:** two governance/public sector (GovTech, ex-NHB), two big-cloud engineers (Google, AWS), two founders (ed-tech, creative tech), one sustainability lead. Expect "is it safe and governed", "what does it cost to run" and "did you talk to real users".
 
 ## Open questions for the organisers
 
-1. Who are the 2026 judges?
-2. Which award list is final: six awards or seven?
-3. Is the deadline exactly 11:00 on Thu 10 Dec, and where do we submit?
-4. Who were the 2025 Champion and 1st Runner-up, and the 2024 podium?
+1. Which award list is final: six awards or seven?
+2. Is the deadline exactly 11:00 on Thu 10 Dec, and where do we submit?
+3. Who were the 2025 Champion and 1st Runner-up, and the 2024 podium?

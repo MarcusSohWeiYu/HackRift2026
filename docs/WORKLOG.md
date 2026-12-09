@@ -226,3 +226,8 @@ Template:
 - Done: D-054. A friend's model may later replace Gemini's step-1 transcript. The seam is `transcribeAudio()` → `{ text, fluent }`, with one caller in `interpret()`; a comment there points to D-054. No code change beyond the comment.
 - Not done / next: nothing to plug in yet. When the model is ready: wrap it in a function with the same result, compare on the TORGO set, then switch.
 - Files touched: src/lib/ai/gemini.ts (comment), docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · docs: 2026 judges background · main
+- Done: filled "2026 judges" in docs/past-hackrift-research.md from the poster and public profiles (no contact details). Tan Chung Hong and Varick Lim matches are marked unconfirmed.
+- Not done / next: per-judge pitch/Q&A ideas are in the chat, not decided; nothing built.
+- Files touched: docs/past-hackrift-research.md, docs/WORKLOG.md.
