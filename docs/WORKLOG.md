@@ -135,3 +135,8 @@ Template:
 - Not done / next: not run through Gemini (`node scripts/eval-speech.mjs data/datasets/fake-kokoro` costs ~192 calls; ask first). Not checked by ear by a speech therapist.
 - Gotchas: needs `uv` and ffmpeg; Python 3.12 (kokoro-onnx has no wheels for 3.15). Severe clips make Whisper invent words (WER > 100%).
 - Files touched: scripts/make-fake-kokoro.py, docs/{DECISIONS,RESEARCH-speech,WORKLOG}.md.
+
+### 2026-12-09 · Marcus (via Claude) · pitch deck PDF → HTML · main
+- Done: replaced `docs/Voca_Pitch_Deck.pdf` with `docs/Voca_Pitch_Deck.html`: same 15 slides as a self-contained viewer (← → keys, N = speaker notes with timings, F = full screen, swipe on phones). Open it in a browser.
+- Gotchas: the slides are embedded JPEG images (base64), so slide text can't be edited in the HTML; only the speaker notes (`const N=[...]` near the end of the file) and the viewer are plain text. Edit slide visuals in the original deck tool and re-export. The file is ~4.9 MB.
+- Files touched: docs/Voca_Pitch_Deck.{pdf→html}, docs/WORKLOG.md.
