@@ -105,3 +105,9 @@ Template:
 - Not done / next: not tried with real voices in a room or on an iPhone; the 50% share is a guess, tune `LEVEL_SHARE` in `useAutoListen.ts` if partners still trigger or the wearer gets missed.
 - Gotchas: if the wearer keeps talking past the 4 s window, the rest of that sentence starts a normal clip.
 - Files touched: src/hooks/useAutoListen.ts, src/components/companion/Companion.tsx, docs/{DECISIONS,WORKLOG}.md.
+
+### 2026-12-09 · Marcus (via Claude) · F17 user research · main
+- Done: interview with two Year 4 SIT speech therapy students (online, recorded with consent). Transcript (anonymised, lightly cleaned) and summary in `docs/interviews/`. Key findings: the idea "can work" for people whose speech is intact but unclear; eye gaze AAC costs 10–20k, needs calibrating every use, and a ~10-word sentence takes a new user a few minutes; a Google app (likely Project Relate) does phrase-trained slurred-speech interpretation; suggested a speaker on/off switch and a caregiver app for common phrases. Lead: ISAAC Singapore (volunteer AAC group, IG/email).
+- Not done / next: ask the students for quote and clip permission before using names, quotes or video in the pitch or demo video. Contact ISAAC Singapore. Team debrief leaning: target = can move a bit and mumble words (not non-speaking), forward camera only, no eye tracking; caregiver correction log feeding predictions (overlaps D-032 `personalExamples`). Not written to DECISIONS.md yet.
+- Gotchas: real names are in `docs/interviews/names.local.md` (git-ignored). The patient story in the transcript is a stroke/aphasia patient, not CP.
+- Files touched: docs/interviews/2026-12-09-slt-students-{transcript,summary}.md, docs/WORKLOG.md.
