@@ -140,7 +140,8 @@ export type ControlBody =
   | { action: "browse"; delta: 1 | -1 }
   | { action: "dismiss" } // "Say this?" ignored for a while: drop it, keep the conversation
   | { action: "voice"; voice: string } // the wearer's Gemini voice (one of config VOICES)
-  | { action: "auto-speak"; on: boolean }; // "Auto-speak clear speech": skip "Say this?" for clear speech (off by default)
+  | { action: "auto-speak"; on: boolean } // "Auto-speak clear speech": skip "Say this?" for clear speech (off by default)
+  | { action: "camera"; on: boolean }; // the glasses camera, switched on/off from the companion
 
 export type TtsStatus = "none" | "pending" | "ready" | "failed";
 
@@ -150,7 +151,8 @@ export type SessionState = {
   /** Bumped per capture; stale async results for older runs are dropped. */
   run: number;
   language: Lang;
-  glasses: { connected: boolean; device?: GlassesInfo };
+  /** cameraOff: switched off on the companion; the glasses page stops its camera and sends no frames. */
+  glasses: { connected: boolean; device?: GlassesInfo; cameraOff?: boolean };
   /** Filled in live while Gemini streams; complete once phase is "confirming". */
   result: Partial<InterpretResult> | null;
   index: number;

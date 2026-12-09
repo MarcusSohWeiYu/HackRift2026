@@ -354,7 +354,8 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
 
   const sendPreview = useEffectEvent(() => {
     const src = sourceCanvas.current;
-    if (!src || previewBusy.current) return;
+    // Camera switched off on the companion: send nothing, so Voca goes speech-only after glassesTimeoutMs.
+    if (!src || previewBusy.current || session?.glasses.cameraOff) return;
     previewBusy.current = true;
     post("/api/frame", {
       kind: "preview",
@@ -373,6 +374,20 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
     const id = setInterval(() => sendPreview(), 1000 / config.previewFps);
     return () => clearInterval(id);
   }, []);
+
+  // The companion's camera switch: stop the camera (light goes off) or start it again.
+  const cameraOff = !!session?.glasses.cameraOff;
+  const applyCameraSwitch = useEffectEvent(() => {
+    if (bench || source !== "webcam") return;
+    if (cameraOff) {
+      stopWebcam();
+      setCam("off");
+    } else if (cam === "off") void startWebcam();
+  });
+  useEffect(() => {
+    const id = setTimeout(applyCameraSwitch, 0);
+    return () => clearTimeout(id);
+  }, [cameraOff]);
 
   // ─── Downlink: Server-Sent Events ──────────────────────────────────────────
 
@@ -771,7 +786,9 @@ function CameraOverlay({ cam, onRetry }: { cam: CamState; onRetry: () => void })
             title: "Camera blocked",
             body: "Click the site settings icon left of the address bar, set Camera to Allow, then retry.",
           }
-        : cam === "insecure"
+        : cam === "off"
+          ? { title: "Camera off", body: "Switched off on the companion phone. Switch it on there." }
+          : cam === "insecure"
           ? { title: "Camera needs https", body: "Open the https link that `npm run phone` prints on the laptop, plus /glasses." }
           : { title: "No camera available", body: "Connect a webcam or pick a built-in scene." };
   return (

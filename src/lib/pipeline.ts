@@ -18,7 +18,8 @@ export type Action =
   | { type: "spoken" }
   | { type: "reset" }
   | { type: "tts"; run: number; tts: TtsStatus[] }
-  | { type: "glasses"; connected: boolean; device?: GlassesInfo };
+  | { type: "glasses"; connected: boolean; device?: GlassesInfo }
+  | { type: "camera"; on: boolean };
 
 export function initialState(language: Lang = "en"): SessionState {
   return {
@@ -88,6 +89,8 @@ export function reducer(s: SessionState, a: Action): SessionState {
       if (a.run !== s.run) return s;
       return { ...s, tts: a.tts };
     case "glasses":
-      return { ...s, glasses: { connected: a.connected, device: a.device ?? s.glasses.device } };
+      return { ...s, glasses: { ...s.glasses, connected: a.connected, device: a.device ?? s.glasses.device } };
+    case "camera":
+      return { ...s, glasses: { ...s.glasses, cameraOff: !a.on } };
   }
 }

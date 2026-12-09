@@ -168,3 +168,9 @@ Template:
 - Done: "Hearing you…" now replaces only the status line on `/companion`, not the whole screen, so Voice, Hear it, auto-speak and voice level stay usable in a noisy room. Typecheck + lint pass.
 - Not done / next: the settings still hide while a card, "Thinking…" or speaking is on screen (by design). Turn off "Always listening" (top) to configure in peace.
 - Files touched: src/components/companion/Companion.tsx, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · feat: companion top bar: mute, camera switch, settings anytime · main
+- Done: `/companion` top bar has **Mic** (tap to mute: no always-listening and no hold to speak), **Camera** (switches the `/glasses` camera off/on from the phone) and a **⚙ settings** sheet that opens on any screen (voice, Hear it, always listening, auto-speak, voice level, clear saved voice). The settings left the idle screen; "Always listening" moved from the top bar into settings. Checked in Chrome (iPhone emulation): mute, settings and the camera state all switch; no page errors.
+- ⚠ BREAKING (additive): `SessionState.glasses.cameraOff?: boolean`, `ControlBody` `{ action: "camera"; on }`, pipeline action `{ type: "camera" }`. Camera off: `/glasses` stops its camera and sends no previews, so after `glassesTimeoutMs` (3 s) Voca goes speech-only.
+- Not done / next: the `/glasses` side of the camera switch is not checked in a browser (it would have taken over the live laptop camera); check that the webcam light goes off. Mute is not remembered after a reload.
+- Files touched: src/components/companion/Companion.tsx, src/components/glasses/GlassesSimulator.tsx, src/lib/types.ts, src/lib/pipeline.ts, src/lib/server/session.ts, src/lib/server/validate.ts, docs/WORKLOG.md.

@@ -234,5 +234,7 @@ export function control(body: ControlBody): boolean {
     case "auto-speak":
       ag.__vocaAutoSpeak = body.on;
       return true;
+    case "camera":
+      return dispatch({ type: "camera", on: body.on }) !== before;
   }
 }

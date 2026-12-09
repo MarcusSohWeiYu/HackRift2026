@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
-import { Check, Ear, EarOff, Mic, Play, RotateCcw, Volume2, X } from "lucide-react";
+import { Camera, CameraOff, Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
 import { CONFIRM_IDLE_MS, VOICE_SAMPLE, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
@@ -27,9 +27,13 @@ export function Companion() {
   const ready = connected && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
   const listening = mic.status === "requesting" || mic.status === "recording";
   // Holding to speak over "Say this?" drops it and starts a new turn.
-  const canHold = ready || confirmable;
+  // Mute: no listening at all (always-listening and hold to speak) until unmuted.
+  const [muted, setMuted] = useState(false);
+  const canHold = (ready || confirmable) && !muted;
   // Always listening by default (D-034); the hold button stays as a fallback for noisy places.
   const [always, setAlways] = useState(true);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const cameraOff = !!s.glasses.cameraOff;
   const [quietUntil, setQuietUntil] = useState(0);
 
   // With glasses the recording goes with their next frame; without, it's a capture with no picture.
@@ -59,7 +63,7 @@ export function Companion() {
   }, [quietUntil]);
   // The wearer's voice level, set on this phone: quieter voices (other people, farther away) don't start a clip.
   const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
-  const auto = useAutoListen(always, ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
+  const auto = useAutoListen(always && !muted, ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
   const [calibrating, setCalibrating] = useState(false);
   const setMyLevel = async () => {
     setCalibrating(true);
@@ -163,79 +167,96 @@ export function Companion() {
   else if (s.exhausted) body = <Status title="No match" sub="Point again and hold to speak." />;
   else
     body = (
-      <div className="flex flex-col items-center gap-8">
-        {/* Hearing only swaps this line, so the settings below stay usable in a noisy room. */}
-        {always && auto.status === "hearing" ? (
-          <Status title="Hearing you…" sub="Pause when you're done" tone="text-red-600" />
-        ) : (
-          <Status
-            title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
-            sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
-          />
-        )}
-        <div className="flex items-center gap-2 text-sm">
-          <label htmlFor="voice" className="text-muted-foreground">
-            Voice
-          </label>
-          <select id="voice" value={voice} onChange={(e) => chooseVoice(e.target.value)} className="h-10 rounded-lg border bg-background px-2">
-            {VOICES.map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.label}
-              </option>
-            ))}
-          </select>
-          <button
-            className="flex h-10 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50"
-            onClick={playSample}
-            disabled={sampling}
-          >
-            <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
-          </button>
-        </div>
-        <div className="flex flex-col items-center gap-3 text-sm">
-          <label className="flex items-center gap-2">
-            <input type="checkbox" className="size-5" checked={autoSpeak} onChange={(e) => chooseAutoSpeak(e.target.checked)} />
-            Auto-speak clear speech (skip &quot;Say this?&quot;)
-          </label>
-          {always && (
-            <div className="flex items-center gap-3">
-              <button className="h-10 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={setMyLevel} disabled={calibrating}>
-                {calibrating ? "Listening… say a sentence" : "Set my voice level"}
-              </button>
-              {wearerLevel > 0 && (
-                <button className="text-muted-foreground underline" onClick={() => chooseLevel(0)}>
-                  Reset
-                </button>
-              )}
-            </div>
-          )}
-          <button
-            className="text-muted-foreground underline"
-            onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}
-          >
-            Clear saved voice
-          </button>
-        </div>
-      </div>
+      <Status
+        title={muted ? "Muted" : always && auto.status === "hearing" ? "Hearing you…" : always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
+        sub={muted ? "Tap Mic at the top to unmute" : always && auto.status === "hearing" ? "Pause when you're done" : s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+        tone={!muted && always && auto.status === "hearing" ? "text-red-600" : undefined}
+      />
     );
+
+  // Settings open from the top bar on any screen (a card, "Thinking…", hearing), not only when idle.
+  const settings = (
+    <div className="flex flex-col gap-5 text-base">
+      <div className="flex items-center gap-2">
+        <label htmlFor="voice" className="text-muted-foreground">
+          Voice
+        </label>
+        <select id="voice" value={voice} onChange={(e) => chooseVoice(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-2">
+          {VOICES.map((v) => (
+            <option key={v.name} value={v.name}>
+              {v.label}
+            </option>
+          ))}
+        </select>
+        <button className="flex h-11 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={playSample} disabled={sampling}>
+          <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
+        </button>
+      </div>
+      <label className="flex items-center gap-3">
+        <input type="checkbox" className="size-5" checked={always} onChange={(e) => setAlways(e.target.checked)} />
+        Always listening (off: hold to speak only)
+      </label>
+      <label className="flex items-center gap-3">
+        <input type="checkbox" className="size-5" checked={autoSpeak} onChange={(e) => chooseAutoSpeak(e.target.checked)} />
+        Auto-speak clear speech (skip &quot;Say this?&quot;)
+      </label>
+      <div className="flex items-center gap-3">
+        <button className="h-11 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={setMyLevel} disabled={calibrating || !always || muted}>
+          {calibrating ? "Listening… say a sentence" : "Set my voice level"}
+        </button>
+        {wearerLevel > 0 && (
+          <button className="text-muted-foreground underline" onClick={() => chooseLevel(0)}>
+            Reset
+          </button>
+        )}
+      </div>
+      <button className="self-start text-muted-foreground underline" onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}>
+        Clear saved voice
+      </button>
+    </div>
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-background p-4 select-none" onPointerDown={() => setTouchedAt(Date.now())}>
-      <header className="flex items-center justify-between text-sm text-muted-foreground">
-        <span className="font-semibold text-foreground">Voca</span>
-        <button
-          className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", always ? "bg-emerald-100 text-emerald-800" : "bg-muted")}
-          onClick={() => setAlways((v) => !v)}
-          aria-pressed={always}
-        >
-          {always ? <Ear className="size-4" /> : <EarOff className="size-4" />}
-          {always ? (auto.status === "denied" ? "Mic blocked" : "Always listening") : "Listening off"}
-        </button>
-        <span className="flex items-center gap-1.5">
-          <span className={cn("size-2 rounded-full", glasses ? "bg-emerald-500" : connected ? "bg-amber-500" : "bg-muted-foreground/50")} />
-          {glasses ? "Glasses on" : connected ? "No glasses" : "Offline"}
-        </span>
+      <header className="flex items-center justify-between gap-2 text-sm">
+        <span className="font-semibold">Voca</span>
+        <div className="flex items-center gap-2">
+          <button
+            className={cn("flex h-10 items-center gap-1 rounded-full px-3 font-medium", muted || auto.status === "denied" ? "bg-red-600 text-white" : "bg-emerald-100 text-emerald-800")}
+            onClick={() => setMuted((m) => !m)}
+            aria-pressed={muted}
+          >
+            {muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+            {muted ? "Muted" : auto.status === "denied" ? "Mic blocked" : "Mic"}
+          </button>
+          <button
+            className={cn(
+              "flex h-10 items-center gap-1 rounded-full px-3 font-medium disabled:opacity-50",
+              cameraOff ? "bg-muted text-muted-foreground" : glasses ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
+            )}
+            onClick={() => control({ action: "camera", on: cameraOff })}
+            disabled={!connected}
+            aria-pressed={!cameraOff}
+          >
+            {cameraOff ? <CameraOff className="size-4" /> : <Camera className="size-4" />}
+            {cameraOff ? "Camera off" : glasses ? "Camera" : "No camera"}
+          </button>
+          <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(true)} aria-label="Settings">
+            <Settings className="size-5" />
+          </button>
+        </div>
       </header>
+      {settingsOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background p-4" role="dialog" aria-label="Settings">
+          <div className="mb-5 flex items-center justify-between">
+            <span className="text-xl font-semibold">Settings</span>
+            <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(false)} aria-label="Close settings">
+              <X className="size-5" />
+            </button>
+          </div>
+          {settings}
+        </div>
+      )}
       <main className="flex flex-1 items-center justify-center py-6" aria-live="polite">
         {body}
       </main>
@@ -258,7 +279,7 @@ export function Companion() {
         )}
       >
         <Mic className="size-8" />
-        {listening ? `Listening ${(mic.elapsed / 1000).toFixed(1)}s` : "Hold to speak"}
+        {listening ? `Listening ${(mic.elapsed / 1000).toFixed(1)}s` : muted ? "Muted" : "Hold to speak"}
       </button>
     </div>
   );

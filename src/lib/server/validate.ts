@@ -103,12 +103,14 @@ export function validateControl(b: unknown): ControlBody | string {
       return { action: b.action };
     case "auto-speak":
       return typeof b.on === "boolean" ? { action: "auto-speak", on: b.on } : "on must be true or false";
+    case "camera":
+      return typeof b.on === "boolean" ? { action: "camera", on: b.on } : "on must be true or false";
     case "voice":
       return typeof b.voice === "string" && b.voice.length <= 40 ? { action: "voice", voice: b.voice } : "voice must be a voice name";
     case "browse":
       return b.delta === 1 || b.delta === -1 ? { action: "browse", delta: b.delta } : "delta must be 1 or -1";
     default:
-      return "action must be capture-request, retry, reset, spoken, browse, dismiss, voice or auto-speak";
+      return "action must be capture-request, retry, reset, spoken, browse, dismiss, voice, auto-speak or camera";
   }
 }
 
