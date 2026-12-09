@@ -163,3 +163,8 @@ Template:
 - Not done / next: not tried on a real iPhone. If the toast doesn't say Ava after downloading it, iOS Safari isn't exposing that voice to web pages.
 - Gotchas: the voice choice is global on the server (last phone to connect wins), same as before.
 - Files touched: src/config.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · fix: companion settings usable while it hears speech · main
+- Done: "Hearing you…" now replaces only the status line on `/companion`, not the whole screen, so Voice, Hear it, auto-speak and voice level stay usable in a noisy room. Typecheck + lint pass.
+- Not done / next: the settings still hide while a card, "Thinking…" or speaking is on screen (by design). Turn off "Always listening" (top) to configure in peace.
+- Files touched: src/components/companion/Companion.tsx, docs/WORKLOG.md.

@@ -122,7 +122,6 @@ export function Companion() {
   let body: React.ReactNode;
   if (!connected) body = <Status title="Connecting to Voca…" />;
   else if (listening) body = <Status title="Listening…" sub="Let go to send" tone="text-red-600" />;
-  else if (always && auto.status === "hearing") body = <Status title="Hearing you…" sub="Pause when you're done" tone="text-red-600" />;
   else if (s.phase === "capturing" || s.phase === "analysing")
     // The first guess shows as soon as it streams in; the Yes/No card follows when all guesses are in.
     body = (
@@ -165,10 +164,15 @@ export function Companion() {
   else
     body = (
       <div className="flex flex-col items-center gap-8">
-        <Status
-          title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
-          sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
-        />
+        {/* Hearing only swaps this line, so the settings below stay usable in a noisy room. */}
+        {always && auto.status === "hearing" ? (
+          <Status title="Hearing you…" sub="Pause when you're done" tone="text-red-600" />
+        ) : (
+          <Status
+            title={always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
+            sub={s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+          />
+        )}
         <div className="flex items-center gap-2 text-sm">
           <label htmlFor="voice" className="text-muted-foreground">
             Voice
