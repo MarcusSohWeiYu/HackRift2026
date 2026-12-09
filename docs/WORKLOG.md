@@ -366,3 +366,8 @@ Template:
 - Dashboard panel ① gets the same glasses-frame overlay, with a "Glasses frame on/off" button (kept per device, `voca-live-frame`). The frame moved to `src/components/glasses/GlassesFrame.tsx` (shared with /glasses, plus `useFrameToggle`).
 - `npm run glasses` sends the Live view at 15 fps (was 4): measured 73 previews in 5 s on the dashboard stream. Phones on /glasses still send `config.previewFps` (4) over Wi-Fi.
 - Checked: typecheck, lint, build; dashboard on a port-3001 test server in Chrome: frame on, off, off kept after reload.
+
+### 2026-12-10 · feat: companion big Mic/Camera buttons; tap to speak setting
+- Users have limited hand control: Mic and Camera are now two big buttons (80 px tall, half width each) under the header, not small pills. Settings and close buttons grew to 56 px.
+- New setting "Tap to speak": tap once to start, tap again to stop, instead of press-and-hold. Kept per phone (localStorage `voca-tap-to-speak`), off by default. The clip also ends at the usual max length.
+- Checked: typecheck, lint, build; Chrome at phone width on a port-3001 test server: tap → "Tap to stop · 1.4s", tap → "Tap to speak". Not checked on a real iPhone.

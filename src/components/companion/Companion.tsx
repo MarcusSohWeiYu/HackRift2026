@@ -43,9 +43,11 @@ export function Companion() {
     if (glasses) control({ action: "capture-request", audio: r.audio, audioMime: r.mime });
     else sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
   };
+  const [holding, setHolding] = useState(false);
   const send = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
     sendClip(r);
     mic.clear();
+    queueMicrotask(() => setHolding(false)); // tap mode: the clip can also end at the time limit
   });
   useEffect(() => {
     if (mic.recording) send(mic.recording);
@@ -66,7 +68,6 @@ export function Companion() {
   // The wearer's voice level, set on this phone: quieter clips (other people, farther away) are context only.
   const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
   // Holding to speak: always-listening lets go of the mic first (iPhone won't open it twice).
-  const [holding, setHolding] = useState(false);
   const startHold = useEffectEvent(() => void mic.start());
   useEffect(() => {
     if (holding) startHold();
@@ -125,12 +126,19 @@ export function Companion() {
     navigator.wakeLock?.request("screen").catch(() => {});
   }, []);
 
-  const talk = {
-    onPointerDown: () => canHold && setHolding(true),
-    onPointerUp: () => (setHolding(false), mic.stop()),
-    onPointerCancel: () => (setHolding(false), mic.stop()),
-    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
-  };
+  // Tap mode (a setting) for people who can't hold a press: tap to start, tap again to stop.
+  const tapMode = useSyncExternalStore(onTapModeChange, savedTapMode, () => false);
+  const talk = tapMode
+    ? {
+        onClick: () => (listening ? (setHolding(false), mic.stop()) : canHold && (holding ? void mic.start() : setHolding(true))),
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+      }
+    : {
+        onPointerDown: () => canHold && setHolding(true),
+        onPointerUp: () => (setHolding(false), mic.stop()),
+        onPointerCancel: () => (setHolding(false), mic.stop()),
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+      };
 
   let body: React.ReactNode;
   if (!connected) body = <Status title="Connecting to Voca…" />;
@@ -177,8 +185,8 @@ export function Companion() {
   else
     body = (
       <Status
-        title={muted ? "Muted" : always && auto.status === "hearing" ? "Hearing you…" : always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
-        sub={muted ? "Tap the red button at the top to unmute" : always && auto.status === "hearing" ? "Pause when you're done" : s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+        title={muted ? "Muted" : always && auto.status === "hearing" ? "Hearing you…" : always ? (glasses ? "Point and speak" : "Just speak") : glasses ? `Point, then ${tapMode ? "tap" : "hold"} to speak` : tapMode ? "Tap to speak" : "Hold to speak"}
+        sub={muted ? "Tap the red Muted button to unmute" : always && auto.status === "hearing" ? "Pause when you're done" : s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
         tone={!muted && always && auto.status === "hearing" ? "text-red-600" : undefined}
       />
     );
@@ -216,6 +224,10 @@ export function Companion() {
         Always listening (off: hold to speak only)
       </label>
       <label className="flex items-center gap-3">
+        <input type="checkbox" className="size-5" checked={tapMode} onChange={(e) => chooseTapMode(e.target.checked)} />
+        Tap to speak (tap to start, tap again to stop) instead of holding
+      </label>
+      <label className="flex items-center gap-3">
         <input type="checkbox" className="size-5" checked={autoSpeak} onChange={(e) => chooseAutoSpeak(e.target.checked)} />
         Auto-speak clear speech (skip &quot;Say this?&quot;)
       </label>
@@ -239,40 +251,41 @@ export function Companion() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background p-4 select-none" onPointerDown={() => setTouchedAt(Date.now())}>
-      <header className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-semibold">Voca</span>
-        <div className="flex items-center gap-2">
-          <button
-            className={cn("flex h-10 items-center gap-1 rounded-full px-3 font-medium", muted || auto.status === "denied" ? "bg-red-600 text-white" : "bg-emerald-100 text-emerald-800")}
-            onClick={() => setMuted((m) => !m)}
-            aria-pressed={muted}
-          >
-            {muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-            {muted ? "Muted" : auto.status === "denied" ? "Mic blocked" : "Mic"}
-          </button>
-          <button
-            className={cn(
-              "flex h-10 items-center gap-1 rounded-full px-3 font-medium disabled:opacity-50",
-              cameraOff ? "bg-muted text-muted-foreground" : glasses ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
-            )}
-            onClick={() => control({ action: "camera", on: cameraOff })}
-            disabled={!connected}
-            aria-pressed={!cameraOff}
-          >
-            {cameraOff ? <CameraOff className="size-4" /> : <Camera className="size-4" />}
-            {cameraOff ? "Camera off" : glasses ? "Camera" : "No camera"}
-          </button>
-          <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(true)} aria-label="Settings">
-            <Settings className="size-5" />
-          </button>
-        </div>
+      <header className="flex items-center justify-between gap-2">
+        <span className="text-lg font-semibold">Voca</span>
+        <button className="flex size-14 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(true)} aria-label="Settings">
+          <Settings className="size-7" />
+        </button>
       </header>
+      {/* Big targets: users have limited hand control. */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button
+          className={cn("flex h-20 items-center justify-center gap-2 rounded-2xl text-xl font-semibold", muted || auto.status === "denied" ? "bg-red-600 text-white" : "bg-emerald-100 text-emerald-800")}
+          onClick={() => setMuted((m) => !m)}
+          aria-pressed={muted}
+        >
+          {muted ? <MicOff className="size-8" /> : <Mic className="size-8" />}
+          {muted ? "Muted" : auto.status === "denied" ? "Mic blocked" : "Mic on"}
+        </button>
+        <button
+          className={cn(
+            "flex h-20 items-center justify-center gap-2 rounded-2xl text-xl font-semibold disabled:opacity-50",
+            cameraOff ? "bg-muted text-muted-foreground" : glasses ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
+          )}
+          onClick={() => control({ action: "camera", on: cameraOff })}
+          disabled={!connected}
+          aria-pressed={!cameraOff}
+        >
+          {cameraOff ? <CameraOff className="size-8" /> : <Camera className="size-8" />}
+          {cameraOff ? "Camera off" : glasses ? "Camera on" : "No camera"}
+        </button>
+      </div>
       {settingsOpen && (
         <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background p-4" role="dialog" aria-label="Settings">
           <div className="mb-5 flex items-center justify-between">
             <span className="text-xl font-semibold">Settings</span>
-            <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(false)} aria-label="Close settings">
-              <X className="size-5" />
+            <button className="flex size-14 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(false)} aria-label="Close settings">
+              <X className="size-7" />
             </button>
           </div>
           {settings}
@@ -295,7 +308,7 @@ export function Companion() {
         )}
       >
         <Mic className="size-8" />
-        {listening ? `Listening ${(mic.elapsed / 1000).toFixed(1)}s` : muted ? "Muted" : "Hold to speak"}
+        {listening ? `${tapMode ? "Tap to stop · " : "Listening "}${(mic.elapsed / 1000).toFixed(1)}s` : muted ? "Muted" : tapMode ? "Tap to speak" : "Hold to speak"}
       </button>
     </div>
   );
@@ -337,6 +350,25 @@ function chooseAutoSpeak(on: boolean) {
     localStorage.setItem(AUTO_KEY, on ? "1" : "0");
   } catch {}
   window.dispatchEvent(new Event(AUTO_KEY));
+}
+
+const TAP_KEY = "voca-tap-to-speak";
+function savedTapMode() {
+  try {
+    return localStorage.getItem(TAP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function onTapModeChange(cb: () => void) {
+  window.addEventListener(TAP_KEY, cb);
+  return () => window.removeEventListener(TAP_KEY, cb);
+}
+function chooseTapMode(on: boolean) {
+  try {
+    localStorage.setItem(TAP_KEY, on ? "1" : "0");
+  } catch {}
+  window.dispatchEvent(new Event(TAP_KEY));
 }
 
 const LEVEL_KEY = "voca-voice-level";
