@@ -1,4 +1,4 @@
-import { INTERPRET_FAILED, interpret } from "@/lib/ai/interpret";
+import { INTERPRET_FAILED, interpret, SYSTEM_ERRORS } from "@/lib/ai/interpret";
 import { audioMimeOf, isBase64, MAX_AUDIO_CHARS, MAX_IMAGE_CHARS, MAX_SPEECH_CHARS, readBody } from "@/lib/server/validate";
 import type { InterpretRequest } from "@/lib/types";
 
@@ -51,7 +51,8 @@ export async function POST(request: Request) {
   if (req instanceof Response) return req;
   try {
     return Response.json(await interpret(req));
-  } catch {
-    return Response.json({ error: INTERPRET_FAILED }, { status: 502 });
+  } catch (e) {
+    const msg = (e as Error)?.message;
+    return Response.json({ error: SYSTEM_ERRORS.includes(msg as never) ? msg : INTERPRET_FAILED }, { status: 502 });
   }
 }

@@ -7,7 +7,23 @@ import { type Heard, interpretWithGemini, transcribeAudio } from "./gemini";
 import { mockInterpret } from "./mock";
 import { buildContext } from "./prompt";
 
-export const INTERPRET_FAILED = "Sorry, try again.";
+export const INTERPRET_FAILED = "Voca's AI didn't answer. Not your speech: try again.";
+/** Failures on Voca's side, worded so the wearer knows it isn't their speech. */
+export const SYSTEM_ERRORS = [
+  INTERPRET_FAILED,
+  "Voca's AI is out of credits or over its limit. Not your speech: tell your helper.",
+  "Voca's AI key isn't working. Not your speech: tell your helper.",
+  "Voca used up today's AI limit. Not your speech: tell your helper.",
+] as const;
+
+/** Which SYSTEM_ERRORS message fits a Gemini error (the SDK's ApiError carries the HTTP status). */
+export function systemError(e: unknown): string {
+  const status = (e as { status?: number })?.status;
+  const msg = e instanceof Error ? e.message : String(e);
+  if (status === 402 || status === 429 || /quota|billing|credit|prepa|RESOURCE_EXHAUSTED/i.test(msg)) return SYSTEM_ERRORS[1];
+  if (status === 401 || status === 403 || /api key|PERMISSION_DENIED|UNAUTHENTICATED/i.test(msg)) return SYSTEM_ERRORS[2];
+  return INTERPRET_FAILED;
+}
 const MOCK_STEP_MS = 150;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -92,7 +108,7 @@ const notHeard = (started: number): InterpretResult => ({
   latencyMs: Date.now() - started,
 });
 
-/** Throws Error(INTERPRET_FAILED) when Gemini fails twice. Never logs the key or payloads. */
+/** Throws an Error whose message is one of SYSTEM_ERRORS when Gemini fails. Never logs the key or payloads. */
 export async function interpret(
   req: InterpretRequest,
   onPartial?: (partial: Partial<InterpretResult>) => void,
@@ -111,7 +127,7 @@ export async function interpret(
     if (onPartial) await streamMock(result, onPartial);
     return { ...result, latencyMs: Date.now() - started };
   }
-  if (!allowGeminiCalls(req.audio ? 2 : 1)) throw new Error(INTERPRET_FAILED);
+  if (!allowGeminiCalls(req.audio ? 2 : 1)) throw new Error(SYSTEM_ERRORS[3]);
   try {
     const step1 = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
     const raw = step1?.text;
@@ -141,6 +157,6 @@ export async function interpret(
     return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {
     console.error("interpret: Gemini failed:", e instanceof Error ? e.message : String(e));
-    throw new Error(INTERPRET_FAILED);
+    throw new Error(systemError(e));
   }
 }

@@ -121,7 +121,7 @@ export type Heard = { text: string; fluent: boolean };
 /**
  * Step 1 (D-028): hear the words with no profile, menu or vocabulary in view, so context can't
  * change what was heard. Also says whether the speech SOUNDED fluent (D-034: only fluent, clear
- * speech is spoken without asking). Returns "" / not fluent on failure; step 2 still has the audio.
+ * speech is spoken without asking). Returns "" / not fluent on other failures; step 2 still has the audio.
  */
 export async function transcribeAudio(input: { apiKey: string; audio: string; audioMime: string }): Promise<Heard> {
   const ai = new GoogleGenAI({ apiKey: input.apiKey });
@@ -140,6 +140,9 @@ export async function transcribeAudio(input: { apiKey: string; audio: string; au
     return { text: typeof r.transcript === "string" ? r.transcript.trim().slice(0, 500) : "", fluent: r.wearer_fluent === true };
   } catch (e) {
     console.error("transcribe: failed:", e instanceof Error ? e.message : String(e));
+    // A 4xx (out of credits, bad key) fails step 2 too: throw so the wearer isn't told "I didn't catch that".
+    const status = (e as { status?: number }).status ?? 0;
+    if (status >= 400 && status < 500) throw e;
     return { text: "", fluent: false };
   }
 }

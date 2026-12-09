@@ -1,5 +1,5 @@
 // Server only. What the API routes ask the pipeline to do: captures, gestures and dashboard controls.
-import { INTERPRET_FAILED, interpret, partnerLine, tidy } from "@/lib/ai/interpret";
+import { INTERPRET_FAILED, interpret, partnerLine, SYSTEM_ERRORS, tidy } from "@/lib/ai/interpret";
 import { getStore } from "@/lib/store/Store";
 import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, HelperTurn, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
@@ -121,9 +121,10 @@ async function runInterpret(capture: CaptureView) {
     speakShown();
     // Clear speech skips the check only when the wearer turned on "Auto-speak clear speech" (off by default).
     if (result.clear && autoSpeak()) void confirm("nod");
-  } catch {
+  } catch (e) {
     clearTimeout(timer);
-    dispatch({ type: "fail", run, error: INTERPRET_FAILED });
+    const msg = (e as Error)?.message;
+    dispatch({ type: "fail", run, error: SYSTEM_ERRORS.includes(msg as never) ? msg : INTERPRET_FAILED });
   }
 }
 

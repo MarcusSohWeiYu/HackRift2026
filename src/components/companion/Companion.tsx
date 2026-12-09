@@ -157,7 +157,7 @@ export function Companion() {
       </div>
     );
   else if (s.phase === "confirming" && s.verdict === "no") body = <Status title="Next one…" />;
-  else if (s.phase === "error") body = <Status title={s.error ?? "Sorry, try again."} sub="Hold the button and speak again." />;
+  else if (s.phase === "error") body = <Status title="Voca problem" sub={s.error ?? "Not your speech: try again."} />;
   else if (s.exhausted) body = <Status title="No match" sub="Point again and hold to speak." />;
   else
     body = (

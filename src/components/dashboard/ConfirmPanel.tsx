@@ -97,7 +97,7 @@ export function ConfirmPanel({
         </div>
       ) : phase === "error" ? (
         <StateSwap>
-          <EmptyState icon={<CircleAlert className="text-destructive" />} title="Sorry, try again.">
+          <EmptyState icon={<CircleAlert className="text-destructive" />} title="System problem (not the speaker)">
             <p>{state.error ?? "Something went wrong."}</p>
             <Button className={cn(BIG_BUTTON, "mt-3")} onClick={onRetry}>
               <RotateCcw /> Retry

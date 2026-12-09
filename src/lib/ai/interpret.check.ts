@@ -1,6 +1,6 @@
 // Self-check: npx tsx src/lib/ai/interpret.check.ts
 import assert from "node:assert/strict";
-import { applyFix, asSaid, isSilence, looksBroken, keepHeardFirst, partnerLine, tidy } from "./interpret";
+import { applyFix, asSaid, INTERPRET_FAILED, SYSTEM_ERRORS, systemError, isSilence, looksBroken, keepHeardFirst, partnerLine, tidy } from "./interpret";
 import type { InterpretResult } from "@/lib/types";
 
 const r = { candidates: [{ text: "Can I have this lime juice, please?", icon: "", confidence: 0.8 }, { text: "Can I have this?", icon: "", confidence: 0.2 }] } as InterpretResult;
@@ -31,3 +31,12 @@ assert.equal(f.clear, false);
 applyFix(f, "something else", { "wah tah": "Tea." });
 assert.equal(f.candidates[0].text, "Water, please.");
 console.log("interpret.check: pass");
+
+// Gemini failures are blamed on Voca, never the speaker; credits/key problems say so.
+const apiErr = (status: number, message: string) => Object.assign(new Error(message), { status });
+assert.equal(systemError(apiErr(429, "RESOURCE_EXHAUSTED")), SYSTEM_ERRORS[1]);
+assert.equal(systemError(apiErr(402, "Payment required")), SYSTEM_ERRORS[1]);
+assert.equal(systemError(new Error("Your prepayment credits are depleted")), SYSTEM_ERRORS[1]);
+assert.equal(systemError(apiErr(400, "API key not valid. Please pass a valid API key.")), SYSTEM_ERRORS[2]);
+assert.equal(systemError(apiErr(503, "overloaded")), INTERPRET_FAILED);
+assert.equal(systemError(new Error("Gemini returned invalid JSON")), INTERPRET_FAILED);
