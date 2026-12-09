@@ -412,3 +412,8 @@ Template:
 - Done: removed the laptop speech model (`scripts/asr_server.py`, `npm run asr`, the demo.sh auto-start, `models/`); Dom's Kaggle notebook already serves it through ngrok. `.env.local`: `VOCA_ASR_URL` = the ngrok link, `VOCA_ASR_MODEL=r3_demo6`. DEMO-CHECKLIST step 0 is the Kaggle Run All again. Feature map says Kaggle via ngrok, r3_demo6.
 - Checked: ngrok `/health` lists r2_general, r1_personal, r3_demo6; `npm run demo` + one clip on :3000 → heardBy "voca", 4.3 s turn; lint clean.
 - Files touched: scripts/demo.sh, scripts/asr_server.py (deleted), package.json, .env.example, .gitignore, README.md, src/lib/ai/voca.ts, docs/DEMO-CHECKLIST.md, docs/DECISIONS.md, docs/pages/feature-map.html
+
+### 2026-12-10 · Jeff (via Claude) · webcam live view no longer freezes in a background tab
+- Done: `/glasses` redrew the camera picture only on requestAnimationFrame, which Chrome stops for a hidden tab, so the dashboard's live view froze on one frame when the dashboard tab was in front (and after ~5 min Chrome throttles the tab's timers to once a minute). The preview now redraws before each send and ticks from a tiny Web Worker, which Chrome doesn't throttle.
+- Checked: on :3001 with animation frames stopped in the glasses page, 33 different preview frames in 8 s (previewFps 4); lint + tsc clean.
+- Files touched: src/components/glasses/GlassesSimulator.tsx

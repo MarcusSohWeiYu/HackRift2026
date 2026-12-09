@@ -359,6 +359,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   // ─── Preview stream: one POST in flight at most ────────────────────────────
 
   const sendPreview = useEffectEvent(() => {
+    renderFrame(); // a hidden tab gets no animation frames: draw the camera's current picture now
     const src = sourceCanvas.current;
     // Camera switched off on the companion: send nothing, so Voca goes speech-only after glassesTimeoutMs.
     if (!src || previewBusy.current || session?.glasses.cameraOff) return;
@@ -377,8 +378,10 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   });
 
   useEffect(() => {
-    const id = setInterval(() => sendPreview(), 1000 / config.previewFps);
-    return () => clearInterval(id);
+    // Ticks from a worker: Chrome slows a background tab's own timers to once a minute after 5 min.
+    const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${1000 / config.previewFps})`])));
+    w.onmessage = () => sendPreview();
+    return () => w.terminate();
   }, []);
 
   // The companion's camera switch: stop the camera (light goes off) or start it again.
