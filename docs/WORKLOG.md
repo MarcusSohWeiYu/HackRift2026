@@ -145,3 +145,9 @@ Template:
 - Done: replaced `docs/Voca_Pitch_Deck.html` with a version built as real HTML/CSS (15 slides, ← → keys, F = full screen, swipe). Slide text is now plain text you can edit directly in the file; only photos/renders are embedded images. ~3.7 MB.
 - Gotchas: this version has no speaker notes (the old `N` key notes are gone). Slides 6, 7, 13 and 14 still say the glasses work end to end; the prototype is webcam + phone (D-030). Slide 4 is mostly stroke numbers despite the CP focus (D-035).
 - Files touched: docs/Voca_Pitch_Deck.html, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · fix: always-listening picks up other people · main
+- Done: tested the whole flow in real Chrome as a user (laptop `/glasses` + dashboard, wearer `/companion`, helper `/helper`, real TORGO "cake" clip): works end to end. Then Jeff found `/companion` still recorded other people with the voice level set. Cause: the mic's auto gain boosts far voices up to the wearer's loudness, so the level gate barely works. `useAutoListen` now asks for `autoGainControl: false`, and `LEVEL_SHARE` is 0.5 → 0.7.
+- Not done / next: not tried in a real room yet (typecheck + lint only). Set the voice level again after this change (it was measured with auto gain on). Volume can't tell voices apart; if others still get through, use Hold to speak on stage or a headset/lapel mic near the mouth.
+- Gotchas: tapping Yes within ~1 s of "Say this?" plays the phone's built-in voice (Gemini TTS takes ~4 s, the phone waits 4 s). With the laptop webcam as the glasses, the dashboard also speaks: mute that tab.
+- Files touched: src/hooks/useAutoListen.ts, docs/WORKLOG.md.

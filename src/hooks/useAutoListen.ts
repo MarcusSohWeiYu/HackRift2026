@@ -10,7 +10,7 @@ const QUIET_MS = 1300; // pause that ends a clip; aphasic speech has long gaps, 
 const MIN_MS = 500; // shorter bursts (a cough, a clink) are dropped
 const MAX_MS = 12_000; // a partner question + the reply fit in this
 /** With a set voice level, only sound at least this share of the wearer's level starts a clip (others are farther from the mic). */
-const LEVEL_SHARE = 0.5;
+const LEVEL_SHARE = 0.7;
 const CALIBRATE_MS = 4000;
 const MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
 
@@ -49,7 +49,8 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
 
     (async () => {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        // Auto gain off: it boosts far voices up to the wearer's loudness, which defeats the voice level.
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
       } catch (e) {
         if (!stopped) setStatus((e as DOMException).name === "NotAllowedError" ? "denied" : "unavailable");
         return;
