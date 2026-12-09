@@ -86,6 +86,20 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
   const [phoneAlone, setPhoneAlone] = useState(false);
   /** A phone stands in for the glasses and shows the glasses mock-up; a laptop webcam IS the glasses camera, shown plain. */
   const [onPhone, setOnPhone] = useState(false);
+  /** Glasses-frame mock-up over the lens view; on by default, toggled with the "frame" button and kept on this device. */
+  const [frameOn, setFrameOn] = useState(true);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("voca-glasses-frame") === "off") queueMicrotask(() => setFrameOn(false));
+    } catch {}
+  }, []);
+  const toggleFrame = () =>
+    setFrameOn((on) => {
+      try {
+        localStorage.setItem("voca-glasses-frame", on ? "off" : "on");
+      } catch {}
+      return !on;
+    });
   const mic = useMicRecorder();
   const speaker = useSpeaker(session ?? EMPTY_SESSION, speakHere);
 
@@ -500,7 +514,7 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
           aria-label="Glasses camera view"
           className="block size-full object-cover"
         />
-        {onPhone && <GlassesFrame />}
+        {frameOn && <GlassesFrame />}
         <div
           aria-hidden
           className={cn(
@@ -538,6 +552,14 @@ export function GlassesSimulator({ bench = false }: { bench?: boolean }) {
             debug
           </button>
         )}
+        <button
+          aria-pressed={frameOn}
+          className="absolute top-2 right-2 rounded bg-white/10 px-2 py-1 font-mono text-[10px] text-white/60"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => (e.stopPropagation(), toggleFrame())}
+        >
+          frame {frameOn ? "on" : "off"}
+        </button>
         {phoneAlone && <LensPrompt session={session} listening={mic.status === "recording"} needsSound={speaker.needsSound} />}
         {detected && phoneAlone ? (
           <p className="absolute inset-x-0 bottom-4 text-center text-base font-medium text-white" aria-live="polite">
@@ -816,7 +838,7 @@ function CameraOverlay({ cam, onRetry }: { cam: CamState; onRetry: () => void })
 const LENS_L = "M130 240 Q440 205 760 240 Q790 470 690 640 Q440 760 220 650 Q100 470 130 240 Z";
 const LENS_R = "M1470 240 Q1160 205 840 240 Q810 470 910 640 Q1160 760 1380 650 Q1500 470 1470 240 Z";
 
-/** Mock-up only: darkens everything outside two lenses, like looking through the glasses. */
+/** Mock-up only (toggle: "frame" button): darkens everything outside two lenses, like looking through the glasses. */
 function GlassesFrame() {
   // The dark rect reaches far past the viewBox so "meet" scaling leaves no gaps in any orientation.
   const outside = { x: -4000, y: -4000, width: 9600, height: 8900 };

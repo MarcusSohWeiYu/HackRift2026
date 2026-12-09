@@ -357,3 +357,7 @@ Template:
 - Live test: the wearer can't be expected to tap a sound button. Removed it from the companion.
 - Sound now unlocks on any touch, including letting go of hold to speak (`touchend`), and the Web Audio context (streamed Gemini voice) is resumed on that touch again. If iPhone still blocks a sentence under the "playback" session, `useSpeaker` retries once as "auto" (playing while the mic is open is allowed).
 - Checked: typecheck, lint, build. Not checked on a real iPhone. If sound is still blocked there, the companion shows nothing and the server moves on after its speaking timeout. Dashboard and glasses page keep their button.
+
+### 2026-12-09 · feat: glasses-frame overlay on /glasses, switchable
+- The glasses-frame mock-up (darkened outside two lenses) now shows on the /glasses lens view on any device, laptop webcam included (before: phones only). A "frame on/off" button top-right toggles it; the choice is kept on that device (localStorage `voca-glasses-frame`).
+- Checked: typecheck, lint, build; Chrome on a separate port-3001 server (live session untouched): frame on, off, and off kept after reload.
