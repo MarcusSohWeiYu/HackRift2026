@@ -6,6 +6,7 @@ import { allowGeminiCalls } from "./budget";
 import { type Heard, interpretWithGemini, transcribeAudio } from "./gemini";
 import { mockInterpret } from "./mock";
 import { buildContext } from "./prompt";
+import { transcribeWithVoca } from "./voca";
 
 export const INTERPRET_FAILED = "Voca's AI didn't answer. Not your speech: try again.";
 /** Failures on Voca's side, worded so the wearer knows it isn't their speech. */
@@ -127,18 +128,22 @@ export async function interpret(
     if (onPartial) await streamMock(result, onPartial);
     return { ...result, latencyMs: Date.now() - started };
   }
-  if (!allowGeminiCalls(req.audio ? 2 : 1)) throw new Error(SYSTEM_ERRORS[3]);
+  // Step 1 on Voca's own model first (free, D-057); Gemini hears only if it's off or returns nothing.
+  const voca = req.audio ? await transcribeWithVoca(req.audio, req.audioMime) : undefined;
+  if (!allowGeminiCalls(req.audio && !voca ? 2 : 1)) throw new Error(SYSTEM_ERRORS[3]);
+  const heardBy = req.audio ? (voca ? "voca" : "gemini") : undefined;
   try {
-    const step1 = req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined;
+    const step1 = voca ?? (req.audio ? await transcribeAudio({ apiKey, audio: req.audio, audioMime: req.audioMime }) : undefined);
     const raw = step1?.text;
     const silent = !!req.audio && !req.speechText && isSilence(raw ?? "");
     const heard = silent ? undefined : raw || undefined;
     // Nothing said and nothing pointed at: say so instead of inventing a sentence.
     if (silent && !req.pointing) return notHeard(started);
-    if (heard) onPartial?.({ transcript_guess: heard });
+    if (heard) onPartial?.({ transcript_guess: heard, heardBy });
     if (heard && step1) onHeard?.(step1);
-    const context = buildContext({ ...req, heard, profile, history, hasAudio: !!req.audio && !silent, hasImage: !!req.image });
-    const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard } : p));
+    const alsoHeard = heard ? voca?.alternatives : undefined;
+    const context = buildContext({ ...req, heard, alsoHeard, profile, history, hasAudio: !!req.audio && !silent, hasImage: !!req.image });
+    const result = await interpretWithGemini({ ...req, apiKey, context }, (p) => onPartial?.(heard ? { ...p, transcript_guess: heard, heardBy } : p));
     const seen = !!req.point || result.finger_seen === true; // a drawn marker always counts as pointing
     if (silent && !seen) return notHeard(started);
     // Only the partner spoke: nothing for the wearer to say (their line is kept as conversation context).
@@ -154,7 +159,7 @@ export async function interpret(
     else if (heard && !seen) keepHeardFirst(result, heard);
     applyFix(result, result.wearer_said || heard || "", profile.knownSubstitutions);
     // Panel ② shows what was literally heard, never the interpreted version.
-    return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
+    return { ...result, ...(heard && { transcript_guess: heard, heardBy }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {
     console.error("interpret: Gemini failed:", e instanceof Error ? e.message : String(e));
     throw new Error(systemError(e));

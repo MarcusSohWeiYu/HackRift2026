@@ -1,7 +1,9 @@
 import { Ear, Keyboard, MicOff, Mic } from "lucide-react";
 import { useWaveform } from "@/hooks/useWaveform";
 import type { CaptureView, InterpretResult, PipelineState } from "@/lib/types";
+import { cn } from "@/lib/utils";
 import { EmptyState, Label, Panel, Skeleton, StateSwap } from "./Panel";
+import { type Clip, UploadClip } from "./UploadClip";
 
 function Waveform({ audio }: { audio: string }) {
   const bars = useWaveform(audio);
@@ -26,8 +28,17 @@ export function HeardPanel({
   result,
   active,
   className,
+  input,
+  onInput,
+  canSend,
+  onUpload,
 }: {
   phase: PipelineState;
+  /** Where the speech comes from: this computer's mic (or the glasses), or an uploaded audio file. */
+  input: "mic" | "upload";
+  onInput: (input: "mic" | "upload") => void;
+  canSend: boolean;
+  onUpload: (clip: Clip) => void;
   /** Who is listening: the glasses, or this computer's mic when no glasses are connected. */
   source: "glasses" | "laptop";
   capture: CaptureView | null;
@@ -38,7 +49,28 @@ export function HeardPanel({
   const heardNothing = capture && !capture.audio && !capture.speechText?.trim();
 
   return (
-    <Panel n="②" title="What we heard" active={active} className={className}>
+    <Panel
+      n="②"
+      title="What we heard"
+      active={active}
+      className={className}
+      action={
+        <div className="flex rounded-lg border p-0.5 text-base" role="group" aria-label="Speech input">
+          {(["mic", "upload"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={input === k}
+              onClick={() => onInput(k)}
+              className={cn("rounded-md px-3 py-0.5", input === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+            >
+              {k === "mic" ? "Mic" : "Upload"}
+            </button>
+          ))}
+        </div>
+      }
+    >
+      {input === "upload" && <UploadClip canSend={canSend} onSend={onUpload} />}
       {phase === "capturing" ? (
         <StateSwap>
           <EmptyState icon={<Mic />} title="Listening…">
@@ -52,7 +84,9 @@ export function HeardPanel({
       ) : !capture ? (
         <EmptyState icon={<Ear />} title="Nothing heard yet">
           <p>
-            {source === "glasses"
+            {input === "upload"
+              ? "Choose an audio file and press Send clip. The camera picture still goes with it."
+              : source === "glasses"
               ? "Point at something with the glasses, then hold Space and say what you can."
               : "No glasses? Hold Space and speak into this computer's mic."}
           </p>
@@ -78,7 +112,10 @@ export function HeardPanel({
           )}
           {!heardNothing && (
             <div className="flex flex-col gap-1">
-              <Label icon={<Ear />}>Heard without context (audio only)</Label>
+              <Label icon={<Ear />}>
+                Heard without context (audio only)
+                {result?.heardBy && <span className="text-foreground">· {result.heardBy === "voca" ? "Voca speech model" : "Gemini (fallback)"}</span>}
+              </Label>
               {result?.transcript_guess ? (
                 <p className="line-clamp-2 animate-in text-[2rem] leading-tight font-semibold fade-in-0 duration-200 ease-out motion-reduce:animate-none">
                   {result.transcript_guess}

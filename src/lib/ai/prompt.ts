@@ -85,6 +85,8 @@ export function buildContext(input: {
   speechText?: string;
   /** Literal transcript from step 1 (no context), when there was audio. */
   heard?: string;
+  /** Voca's speech model's 2nd/3rd guesses for the same clip (only when it made `heard`). */
+  alsoHeard?: string[];
   conversation?: ConversationTurn[];
   hasAudio: boolean;
 }): string {
@@ -97,7 +99,10 @@ export function buildContext(input: {
   const speech = input.speechText
     ? `speechText: ${JSON.stringify(input.speechText)}`
     : input.heard
-      ? `heardLiteral: ${JSON.stringify(input.heard)} (independent word-for-word transcript of the attached clip, made without context)`
+      ? `heardLiteral: ${JSON.stringify(input.heard)} (independent word-for-word transcript of the attached clip, made without context)` +
+        (input.alsoHeard?.length
+          ? `\nheardAlternatives: ${JSON.stringify(input.alsoHeard)} (the same speech model's next-best hearings; the wearer may have meant one of these)`
+          : "")
       : input.hasAudio
         ? "speech: see the attached audio clip"
       : "speech: none (no speech detected)";
