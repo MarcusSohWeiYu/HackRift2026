@@ -22,7 +22,7 @@ What a turn does, from the code:
 | Voice | ~2–4 s of audio per card | $0.0015 per 10 s audio (to 31 Dec 2026; $0.003 from 1 Jan 2027) | ~US$0.0003–0.0006 per card |
 | **Turn** | | | **~US$0.002–0.003** (to ~0.004 with 3 cards or from 2027) |
 
-At 50 turns a day that is about US$3–5 a month, against Voiceitt at US$49.99 a month.
+At 50 turns a day: 50 × 30 = 1,500 turns a month × ~US$0.003 = **about US$4.50 (≈ S$5.80) a month** (US$3–6 across the US$0.002–0.004 range), against Voiceitt at US$49.99 a month. That's 150 Gemini calls a day, well under the 600-call daily cap. Plus the person's own phone and mobile data.
 
 **Be honest about:** these token counts are estimates from the prompt sizes and Google's token rules (audio 32 tokens/s, an image up to 768×768 = 258 tokens). We haven't logged Gemini's `usageMetadata` yet, and if the model uses thinking tokens by default, output cost goes up. A daily cap of 600 Gemini calls (`config.geminiDailyCalls`, D-043) stops a stuck mic from draining the account. Hosting on Render's starter plan costs extra (D-031).
 
@@ -60,6 +60,7 @@ From the README Privacy section:
 - **To Gemini, per turn:** the speech clip (twice: once to transcribe, once to interpret), one camera picture, recent conversation text and past confirmed sentences. For the voice: the approved sentence text.
 - **Never written to disk on our server:** audio and pictures. Logs hold only error messages and step times.
 - **Saved:** `data/history.json` (approved sentences with what was heard), `data/patients.json` (profile and helper fixes). One file per server; `npm run reset-history` empties it.
+- **PDPA and bystanders:** Singapore's PDPC says consent is generally needed for photos of identifiable people, including people in the background; someone too small or blurred to identify isn't personal data ([PDPC Advisory Guidelines on Selected Topics, rev. 17 May 2022](https://www.pdpc.gov.sg/-/media/files/pdpc/pdf-files/advisory-guidelines/ag-on-selected-topics/advisory-guidelines-on-the-pdpa-for-selected-topics-17-may-2022.pdf), 4.5 and 4.15). What limits our exposure today, from the code: one picture (≤768 px) per turn goes to Gemini, only when the person speaks; pictures and audio are never written to disk (`src/lib/store/Store.ts` only writes JSON text; the only logs are error messages, connection counts and step times). **Not yet handled:** the `/glasses` page streams ~4 preview pictures a second to our server for the dashboard's live view (kept in memory, replaced each time); a real-use build should send only the turn's picture. For a pilot: written consent from the user, a visible notice on the device, paid tier, and a check of PDPA rules on sending data overseas to Google.
 - **Gap to admit:** on the free tier, Google may use the data to improve its products; the paid tier says it doesn't ([pricing page](https://aistudio.google.com/docs/pricing), "Used to improve our products"). No login or per-user access control yet; on Render one shared password protects the app (D-031). For real use: paid tier or Vertex AI, accounts, consent flow, data retention rules (PDPA).
 
 ## 6. How is this different from Google Project Relate? (Google)
@@ -91,14 +92,22 @@ Quotes: only anonymous ("a speech therapy student"), and **we still need their p
 
 ## 12. What happens after HackRift? Who pays? (founders, NCS, GovTech)
 
-1. Pilot with people with CP and their therapists (CPAS, ISAAC Singapore), measure first-try accuracy with and without context.
-2. Build the clip-on; test battery and comfort.
-3. Paid-tier or Vertex AI for privacy, accounts, consent.
-4. Later: local words and languages (Singlish, Mandarin, Malay, Tamil), and a custom slurred-speech model in the hearing step (D-054).
+All of this is **planned**. No partner, pilot site or funder has agreed yet; we're writing to CPAS and ISAAC Singapore.
 
-Running cost is cents a day per person (Q1), so it could be funded per user by a charity or an assistive-tech grant rather than a subscription. We haven't spoken to funders; say this as an idea.
+1. **Pilot, 5 people.** Adults with CP and dysarthria who can confirm a guess, each with their own speech therapist, with written consent. Same everyday tasks (order from a menu, answer a question) with Voca and with how they manage today. Measure: right first try (and in the top 3), seconds from starting to speak until the listener has the message, how many Nos, and whether they'd use it again. Success = Voca beats their current way for some people; report it even if it doesn't.
+2. **Clip-on.** Build the ~US$50 XIAO ESP32S3 camera (the server already accepts its API, D-051, D-052); test battery, comfort and nods while worn.
+3. **Funding route.** The Assistive Technology Fund (ATF, run by SG Enable) gives a means-tested subsidy of **up to 90% of a device's cost, lifetime cap S$40,000**, for Singapore citizens and PRs with a permanent disability (for physical disability: needs some help with at least 1 of 6 activities of daily living) and per-capita household income ≤ S$4,800. A therapist or social worker at a public hospital or social service agency assesses the person and applies for them; you can't apply directly, and it doesn't cover consumables ([Enabling Guide: ATF](https://www.enablingguide.sg/im-looking-for-disability-support/assistive-technology/assistive-technology-fund); [ATF FAQ, updated 4 Oct 2026](https://www.enablingguide.sg/docs/default-source/default-document-library/assistive-technology-fund--website-faqs_may2025.pdf)). There's no product "listing" to apply for: SG Enable says it doesn't endorse vendors or devices; vendors register only to be paid. So the route is: pilot evidence → therapists who'd recommend it → ask SG Enable whether the clip-on qualifies. **Open question:** whether the monthly API cost counts (likely not, as "consumables" aren't covered); at ~S$6 a month it's small enough for the person, a charity or the agency to pay. For the pilot itself, the **ELI Grant** funds disability innovation in Singapore and has funded AiSee, an AI camera wearable for people with visual impairment ([eli-grant.sg](https://www.eli-grant.sg/funded_projects/aisee-ai-driven-wearable-visual-assistant/)).
 
-**Sustainability angle (NCS):** low-cost add-on to glasses a person already owns, no new device to throw away; the inclusion angle (#LeaveNoOneBehind) is the main one.
+**What it costs the person, compared:** Voca software ~US$4.50 (≈ S$5.80) a month at 50 turns a day (Q1) on a phone they already have, plus the planned ~US$50 clip-on. A symbol AAC app, Proloquo2Go, is S$349.98 on the Singapore App Store and needs an iPad ([App Store](https://apps.apple.com/sg/app/proloquo2go/id308368164), checked 9 Dec 2026); the speech therapy students told us eye-gaze devices cost $10–20k (their account). These serve different users (Q8), so it's a price comparison, not a like-for-like one.
+
+**Risks and what we'd do:**
+- *Needs internet.* Works on phone data today (Render, D-031). Later: a few saved phrases that work offline, and an on-device hearing model (the hearing step is swappable, D-054). Not built.
+- *Bystanders in the camera (PDPA).* Q5: one picture per turn, only when the person speaks, never stored; pilot adds consent, a visible notice, paid tier.
+- *Severe speech is still hard* (TORGO severe 2/15; context A/B severe 3/10). Nothing is said without a Yes; a helper's fix is used next time (Q3b). The pilot will show who it helps and who it doesn't.
+
+**Who it reaches first:** CPAS serves close to 200 adults with CP ([CPAS Adult Services](https://cpas.org.sg/adult-services/)); TTSH's adult Speech Therapy department also provides paediatric services to CPAS ([NHG Health](https://www.nhghealth.com.sg/find-care/Service/ttsh-speech-therapy)); ISAAC Singapore is the Singapore chapter of the international AAC society and connects AAC users, families and therapists ([isaac-singapore.org](https://isaac-singapore.org/)).
+
+**Sustainability angle (NCS):** the software path needs no new device: it runs in the browser of a phone the person already has, against one hosted server. The planned clip-on is a ~US$50 add-on to glasses they already own, not a separate S$10k+ device. The inclusion angle (#LeaveNoOneBehind) is the main one. We haven't measured energy or e-waste; don't claim numbers.
 
 ---
 
@@ -116,3 +125,8 @@ Running cost is cents a day per person (Q1), so it could be funded per user by a
 | US$1 ≈ S$1.29 | [Wise, late Nov–early Dec 2026](https://wise.com/us/currency-converter/usd-to-sgd-rate/history) (1.289–1.296) |
 | Eye-gaze $10–20k, calibration every use, minutes per sentence | Interview with two SLT students, 9 Dec 2026 (their account; not checked) |
 | Gemini prices and token rules | [Gemini API pricing](https://aistudio.google.com/docs/pricing), [tokens](https://aistudio.google.com/docs/tokens) |
+| ATF: up to 90%, lifetime cap S$40,000, PCHI ≤ S$4,800, therapist at a hospital/SSA applies, no consumables | [Enabling Guide: ATF](https://www.enablingguide.sg/im-looking-for-disability-support/assistive-technology/assistive-technology-fund), [ATF FAQ (4 Oct 2026)](https://www.enablingguide.sg/docs/default-source/default-document-library/assistive-technology-fund--website-faqs_may2025.pdf), checked 9 Dec 2026 |
+| ELI Grant funds disability innovation; funded AiSee | [eli-grant.sg](https://www.eli-grant.sg/funded_projects/aisee-ai-driven-wearable-visual-assistant/) |
+| Proloquo2Go S$349.98 | [Singapore App Store](https://apps.apple.com/sg/app/proloquo2go/id308368164), checked 9 Dec 2026 |
+| ~US$4.50 a month | US$0.003 a turn (Q1) × 50 turns × 30 days |
+| PDPA: consent for photos of identifiable people, incl. background | [PDPC Advisory Guidelines on Selected Topics, rev. 17 May 2022](https://www.pdpc.gov.sg/-/media/files/pdpc/pdf-files/advisory-guidelines/ag-on-selected-topics/advisory-guidelines-on-the-pdpa-for-selected-topics-17-may-2022.pdf), 4.5, 4.15 |

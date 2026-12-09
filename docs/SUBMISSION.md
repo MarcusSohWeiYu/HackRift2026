@@ -83,13 +83,16 @@ Latency: transcript ~1.4 s, first sentence ~3.3–3.9 s, voice ~3–4 s after Ye
 - Needs internet and a Gemini API key. On the free tier, Google may use the data to improve its products.
 - English output only (D-020). No accounts. Not for medical or official use.
 
-## Next steps
+## Next steps (planned; no partner or funder has agreed yet)
 
-1. Pilot with people with CP and their therapists (we're asking CPAS and ISAAC Singapore).
-2. Build the clip-on (XIAO ESP32S3 Sense board, ~US$50 in parts, an estimate); the server already accepts its API (D-051, D-052).
-3. Head-tilt Yes/No and a gesture-mode setting (D-037, D-038).
-4. Paid tier or Vertex AI, accounts and consent for real data.
-5. Local words and languages; an optional custom slurred-speech model in the hearing step (D-054).
+1. **Pilot with 5 people:** adults with CP and their speech therapists, with written consent (we're writing to CPAS and ISAAC Singapore). Same everyday tasks with Voca and with how they manage today; measure right first try, seconds until the listener has the message, number of Nos, and whether they'd use it again.
+2. **Build the clip-on** (XIAO ESP32S3 Sense, ~US$50 in parts, an estimate); the server already accepts its API (D-051, D-052). Test battery, comfort and nods while worn.
+3. **Funding route:** Singapore's Assistive Technology Fund (SG Enable) subsidises up to 90% of an assessed device, lifetime cap S$40,000, applied for by a therapist at a public hospital or social service agency; it doesn't cover consumables ([Enabling Guide](https://www.enablingguide.sg/im-looking-for-disability-support/assistive-technology/assistive-technology-fund)). With pilot evidence, ask SG Enable whether the clip-on qualifies. Pilot funding: the ELI Grant for disability innovation ([eli-grant.sg](https://www.eli-grant.sg/)).
+4. Head-tilt Yes/No and a gesture-mode setting (D-037, D-038). Paid tier or Vertex AI, accounts and consent for real data. Local words and languages; an optional custom slurred-speech model in the hearing step (D-054).
+
+**Running cost:** ~US$0.003 a turn × 50 turns a day × 30 days ≈ **US$4.50 (≈ S$5.80) a month**, on a phone the person already has (working in [QA-PREP.md](QA-PREP.md) Q1, Q12).
+
+**Risks:** needs internet (works on phone data; offline phrases and on-device hearing later, not built); bystanders in the camera picture under PDPA (one picture per turn, only when the person speaks, never stored; pilot adds consent, a visible notice and the paid tier; see README → Privacy); severe speech is still hard (nothing is said without a Yes; helper fixes).
 
 ## How to run
 

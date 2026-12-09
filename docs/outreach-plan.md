@@ -12,7 +12,7 @@ Tick each one off and note the reply.
 
 | # | Who | Why | Channel | Sent | Reply |
 |---|---|---|---|---|---|
-| 1 | Cerebral Palsy Alliance Singapore (CPAS) | Speech therapy team for children and adults with CP; fits communication devices. Best fit. | Call 6585 5586 (check), cpas.org.sg contact form | [ ] | |
+| 1 | Cerebral Palsy Alliance Singapore (CPAS) | Speech therapy team for children and adults with CP; fits communication devices. Best fit. | Call 6585 5600, hqadmin@cpas.org.sg or the cpas.org.sg/contact form (checked 9 Dec 2026) | [ ] | |
 | 2 | SPD (disability services, therapy for adults) | Adults with physical disabilities, including CP | spd.org.sg contact page | [ ] | |
 | 3 | SIT Year 3 Speech and Language Therapy students | Trained in dysarthria and apraxia; reply fast; at SIT Punggol | Telegram/WhatsApp (contacts in `outreach-contacts.local.md`) | [ ] | |
 | 4 | Stroke Support Station (S3) / SNSA | Stroke survivors with dysarthria (our second group) | S3: 6473 3500, info@s3.org.sg. SNSA: +65 8125 1446, contact@snsa.org.sg | [ ] | |
