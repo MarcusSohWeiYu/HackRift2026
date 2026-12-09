@@ -32,7 +32,8 @@ const g = globalThis as typeof globalThis & { __vocaTts?: Map<string, Entry>; __
 // Kept across runs, so a sentence said again plays at once; the oldest go first past CACHE_MAX.
 const cache = (g.__vocaTts ??= new Map());
 
-const voice = () => g.__vocaVoice ?? process.env.GEMINI_TTS_VOICE ?? "Charon";
+const voice = () => g.__vocaVoice ?? VOICES[0].name;
+const voiceOf = (name: string) => VOICES.find((x) => x.name === name) ?? VOICES[0];
 /** The wearer's chosen Gemini voice (picked on the companion). Returns false for an unknown name. */
 export function setVoice(name: string) {
   if (!VOICES.some((v) => v.name === name)) return false;
@@ -46,7 +47,7 @@ type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
   if (!CLOUD_VOICE) return null;
   // Gemini is the voice whenever there's a key; the phone's built-in voice is only the fallback (D-042).
-  if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
+  if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY) return "elevenlabs";
   return process.env.GEMINI_API_KEY ? "gemini" : null;
 }
 
@@ -59,7 +60,7 @@ function start(key: string, text: string, v: string, run: number, onChange: () =
     if (c) entry.pcm.push(c);
     for (const l of entry.listeners) l(c);
   };
-  const generate = p === "gemini" ? (t: string) => gemini(t, v, emit) : elevenlabs;
+  const generate = p === "gemini" ? (t: string) => gemini(t, voiceOf(v).gemini, emit) : (t: string) => elevenlabs(t, voiceOf(v).eleven);
   if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
   // In cooldown, or over the daily Gemini cap: fail now so the phone uses its built-in voice.
   if (Date.now() < (g.__vocaTtsDownUntil ?? 0) || (p === "gemini" && !allowGeminiCalls())) {
@@ -95,8 +96,8 @@ export function audioUrl(run: number, index: number, lang: Lang) {
 
 // ElevenLabs: lowest-latency REST model (~0.2 s), built-in voice, plain fetch (no SDK). Raw PCM so it
 // gets the same loudness boost as Gemini (its MP3 is ~8 dB quieter).
-async function elevenlabs(text: string): Promise<Audio> {
-  const voice = encodeURIComponent(process.env.ELEVENLABS_VOICE_ID!);
+async function elevenlabs(text: string, id: string): Promise<Audio> {
+  const voice = encodeURIComponent(id);
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=pcm_24000`, {
     method: "POST",
     headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY!, "content-type": "application/json" },

@@ -323,3 +323,7 @@ Template:
 - Live test: robotic iPhone voice, then ~5 s waits for Gemini's voice (Yes at ~4.3 s, Gemini audio ready at ~9 s). Now ElevenLabs answers in ~0.2 s, louder (PCM + D-053 boost, -12.5 dB mean, same as Gemini). Gemini path streams (first audio 3.5 s vs 6.1 s, checked through the server). The server no longer drops voice from older runs, so repeats play at once.
 - Why the ElevenLabs key was "missing": both earlier sessions took it with a one-use private card marked "not saved to .env.local". It's now in `.env.local` (git-ignored).
 - Not checked: streamed Gemini playback on an iPhone (Web Audio); only the ElevenLabs path is live.
+
+### 2026-12-09 · fix: hold to speak broke after a voice played; voice picker = 4 tested voices (D-058)
+- Hold to speak stopped working after the first spoken sentence: the streamed-voice change set `navigator.audioSession.type = "playback"` on tap, which blocks the iPhone mic. Removed.
+- Voice picker: 4 voices mapped to ElevenLabs + Gemini (D-058), each tested through the server.
