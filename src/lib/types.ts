@@ -153,8 +153,12 @@ export type SessionState = {
   language: Lang;
   /** cameraOff: switched off on the companion; the glasses page stops its camera and sends no frames. */
   glasses: { connected: boolean; device?: GlassesInfo; cameraOff?: boolean };
-  /** Filled in live while Gemini streams; complete once phase is "confirming". */
+  /** Filled in live while Gemini streams; complete once phase is "confirming" and streaming is off. */
   result: Partial<InterpretResult> | null;
+  /** The first card is up while later ones still stream in (only finished ones can be answered). */
+  streaming?: boolean;
+  /** A companion phone is connected: it plays the voice, so the laptop dashboard stays quiet. */
+  companion?: boolean;
   index: number;
   attempts: number;
   verdict: "yes" | "no" | null;

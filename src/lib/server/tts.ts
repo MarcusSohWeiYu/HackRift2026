@@ -4,7 +4,7 @@
 // TTS_PROVIDER picks it; without it (or its key) everything stays "none" and the speaking phone uses
 // its built-in voice instead. Never logs keys or text.
 import { GoogleGenAI } from "@google/genai";
-import { VOICES } from "@/config";
+import { CLOUD_VOICE, VOICES } from "@/config";
 import { allowGeminiCalls } from "@/lib/ai/budget";
 import type { Lang, TtsStatus } from "@/lib/types";
 
@@ -32,6 +32,7 @@ const keyOf = (text: string, lang: Lang, v = voice()) => `${v}:${lang}:${text}`;
 
 type Provider = "gemini" | "elevenlabs";
 function provider(): Provider | null {
+  if (!CLOUD_VOICE) return null;
   // Gemini is the voice whenever there's a key; the phone's built-in voice is only the fallback (D-042).
   if (process.env.TTS_PROVIDER === "elevenlabs" && process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) return "elevenlabs";
   return process.env.GEMINI_API_KEY ? "gemini" : null;

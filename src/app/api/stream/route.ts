@@ -3,11 +3,12 @@ import { subscribe } from "@/lib/server/hub";
 
 const PING_MS = 15_000;
 
-// GET /api/stream?role=glasses|dashboard — Server-Sent Events (D-014). Both roles get every event;
-// the role is only for logs. connection() keeps it out of prerendering (Cache Components is on).
+// GET /api/stream?role=glasses|dashboard|companion — Server-Sent Events (D-014). The companion gets
+// only `state`; the others get every event. connection() keeps it out of prerendering (Cache Components is on).
 export async function GET(request: NextRequest) {
   await connection();
-  const role = request.nextUrl.searchParams.get("role") === "glasses" ? "glasses" : "dashboard";
+  const asked = request.nextUrl.searchParams.get("role");
+  const role = asked === "glasses" || asked === "companion" ? asked : "dashboard";
   const encoder = new TextEncoder();
   let close = () => {};
 

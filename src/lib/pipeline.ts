@@ -19,7 +19,8 @@ export type Action =
   | { type: "reset" }
   | { type: "tts"; run: number; tts: TtsStatus[] }
   | { type: "glasses"; connected: boolean; device?: GlassesInfo }
-  | { type: "camera"; on: boolean };
+  | { type: "camera"; on: boolean }
+  | { type: "companion"; on: boolean };
 
 export function initialState(language: Lang = "en"): SessionState {
   return {
@@ -38,8 +39,8 @@ export function initialState(language: Lang = "en"): SessionState {
   };
 }
 
-/** Candidates the wearer can step through (up to 3). */
-const shown = (s: SessionState) => Math.min(3, s.result?.candidates?.length ?? 0);
+/** Candidates the wearer can step through (up to 3). While streaming, the last one may still be half-written. */
+export const shown = (s: Pick<SessionState, "result" | "streaming">) => Math.min(3, Math.max(0, (s.result?.candidates?.length ?? 0) - (s.streaming ? 1 : 0)));
 
 export function reducer(s: SessionState, a: Action): SessionState {
   switch (a.type) {
@@ -50,9 +51,17 @@ export function reducer(s: SessionState, a: Action): SessionState {
       if (s.phase === "analysing" || s.phase === "speaking") return s;
       return { ...initialState(s.language), glasses: s.glasses, phase: "analysing", run: s.run + 1, spoken: s.spoken };
     case "partial":
-      if (a.run !== s.run || s.phase !== "analysing") return s;
+      if (a.run !== s.run || !(s.phase === "analysing" || (s.phase === "confirming" && s.streaming))) return s;
+      // The first card is finished once the second one has started: show it now, don't wait for all three.
+      if (s.phase === "analysing" && (a.result.candidates?.length ?? 0) >= 2)
+        return { ...s, phase: "confirming", streaming: true, result: a.result, index: 0, attempts: 1 };
       return { ...s, result: a.result };
     case "result":
+      if (a.run === s.run && s.phase === "confirming" && s.streaming) {
+        // Keep the wearer's place; a No on the last card while it streamed may have run past the end.
+        const done = { ...s, streaming: false, result: a.result, tts: a.tts };
+        return s.index >= shown(done) ? { ...done, phase: "idle", verdict: null, exhausted: true } : done;
+      }
       if (a.run !== s.run || s.phase !== "analysing") return s;
       if (!a.result.candidates.length) return { ...s, phase: "error", result: a.result, error: a.result.reasoning_short || "No sentence found. Try again." };
       return { ...s, phase: "confirming", result: a.result, index: 0, attempts: 1, tts: a.tts };
@@ -62,7 +71,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
     case "retry":
       return { ...initialState(s.language), glasses: s.glasses, phase: "analysing", run: s.run + 1, spoken: s.spoken };
     case "yes": {
-      const c = s.phase === "confirming" && !s.verdict ? s.result?.candidates?.[s.index] : undefined;
+      const c = s.phase === "confirming" && !s.verdict && s.index < shown(s) ? s.result?.candidates?.[s.index] : undefined;
       if (!c) return s;
       return { ...s, phase: "speaking", verdict: "yes", spoken: { text: c.text, lang: s.language, audioUrl: a.audioUrl } };
     }
@@ -72,7 +81,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
     case "advance":
       if (s.verdict !== "no" || !s.result) return s;
       // 3× No (or fewer candidates) → back to idle with "Try again".
-      if (s.index + 1 >= shown(s)) return { ...s, phase: "idle", verdict: null, exhausted: true };
+      if (s.index + 1 >= (s.streaming ? 3 : shown(s))) return { ...s, phase: "idle", verdict: null, exhausted: true };
       return { ...s, verdict: null, index: s.index + 1, attempts: s.attempts + 1 };
     case "browse": {
       if (s.phase !== "confirming" || s.verdict || !shown(s)) return s;
@@ -92,5 +101,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, glasses: { ...s.glasses, connected: a.connected, device: a.device ?? s.glasses.device } };
     case "camera":
       return { ...s, glasses: { ...s.glasses, cameraOff: !a.on } };
+    case "companion":
+      return { ...s, companion: a.on };
   }
 }

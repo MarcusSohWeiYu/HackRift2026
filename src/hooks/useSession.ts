@@ -27,7 +27,7 @@ export const EMPTY_SESSION: SessionState = {
 const REOPEN_MS = 2000;
 
 /** Live session from GET /api/stream. The server owns all pipeline state; this only mirrors it. */
-export function useSession() {
+export function useSession(role: "dashboard" | "companion" = "dashboard") {
   const [status, setStatus] = useState<StreamStatus>("connecting");
   const [state, setState] = useState<SessionState>(EMPTY_SESSION);
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -42,7 +42,7 @@ export function useSession() {
     let points: (TracePoint & { t: number })[] = [];
 
     const open = () => {
-      const s = new EventSource("/api/stream?role=dashboard");
+      const s = new EventSource(`/api/stream?role=${role}`);
       es = s;
       const on = <K extends keyof StreamEvents>(name: K, fn: (data: StreamEvents[K]) => void) =>
         s.addEventListener(name, (e) => {
@@ -76,7 +76,7 @@ export function useSession() {
       clearTimeout(reopen);
       es?.close();
     };
-  }, []);
+  }, [role]);
 
   const glassesOn = status === "open" && state.glasses.connected;
   return {

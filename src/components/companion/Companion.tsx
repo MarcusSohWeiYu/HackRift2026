@@ -2,13 +2,14 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
-import { Camera, CameraOff, Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
-import { CONFIRM_IDLE_MS, VOICES } from "@/config";
+import { Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
+import { CLOUD_VOICE, CONFIRM_IDLE_MS, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { confirm, control, sendFrame } from "@/lib/api";
+import { shown } from "@/lib/pipeline";
 import { clearSavedVoice, speak } from "@/lib/tts/speak";
 import { cn } from "@/lib/utils";
 
@@ -17,13 +18,14 @@ import { cn } from "@/lib/utils";
  * loud voice for the other person. The glasses (another phone, or the XIAO) are only the camera.
  */
 export function Companion() {
-  const { connected, state: s } = useSession();
+  const { connected, state: s } = useSession("companion");
   const speaker = useSpeaker(s);
   const mic = useMicRecorder();
 
   const glasses = connected && s.glasses.connected;
   const c = s.result?.candidates?.[s.index];
-  const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!c;
+  // Only finished cards can be answered; the first one shows while the others still stream in.
+  const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!c && s.index < shown(s);
   const ready = connected && (s.phase === "idle" || s.phase === "error" || (s.phase === "confirming" && s.exhausted));
   const listening = mic.status === "requesting" || mic.status === "recording";
   // Holding to speak over "Say this?" drops it and starts a new turn.
@@ -159,14 +161,14 @@ export function Companion() {
         <p className="text-sm text-muted-foreground">{glasses ? "Or nod / shake the glasses" : " "}</p>
       </div>
     );
-  else if (s.phase === "confirming" && s.verdict === "no") body = <Status title="Next one…" />;
+  else if (s.phase === "confirming" && (s.verdict === "no" || s.streaming)) body = <Status title="Next one…" />;
   else if (s.phase === "error") body = <Status title="Voca problem" sub={s.error ?? "Not your speech: try again."} />;
   else if (s.exhausted) body = <Status title="No match" sub="Point again and hold to speak." />;
   else
     body = (
       <Status
         title={muted ? "Muted" : always && auto.status === "hearing" ? "Hearing you…" : always ? (glasses ? "Point and speak" : "Just speak") : glasses ? "Point, then hold to speak" : "Hold to speak"}
-        sub={muted ? "Tap Mic at the top to unmute" : always && auto.status === "hearing" ? "Pause when you're done" : s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
+        sub={muted ? "Tap the red button at the top to unmute" : always && auto.status === "hearing" ? "Pause when you're done" : s.spoken ? `Last said: "${s.spoken.text}"` : glasses ? "Glasses connected" : "No glasses: speech only"}
         tone={!muted && always && auto.status === "hearing" ? "text-red-600" : undefined}
       />
     );
@@ -174,21 +176,31 @@ export function Companion() {
   // Settings open from the top bar on any screen (a card, "Thinking…", hearing), not only when idle.
   const settings = (
     <div className="flex flex-col gap-5 text-base">
-      <div className="flex items-center gap-2">
-        <label htmlFor="voice" className="text-muted-foreground">
-          Voice
-        </label>
-        <select id="voice" value={voice} onChange={(e) => chooseVoice(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-2">
-          {VOICES.map((v) => (
-            <option key={v.name} value={v.name}>
-              {v.label}
-            </option>
-          ))}
-        </select>
-        <button className="flex h-11 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={playSample} disabled={sampling}>
-          <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
-        </button>
-      </div>
+      <label className="flex items-center gap-3">
+        <input type="checkbox" className="size-5" checked={!muted} onChange={(e) => setMuted(!e.target.checked)} />
+        Microphone on{auto.status === "denied" ? " (blocked: allow it in Safari's site settings)" : ""}
+      </label>
+      <label className="flex items-center gap-3">
+        <input type="checkbox" className="size-5" checked={!cameraOff} disabled={!connected} onChange={(e) => control({ action: "camera", on: e.target.checked })} />
+        Glasses camera on{glasses || cameraOff ? "" : " (no glasses connected)"}
+      </label>
+      {CLOUD_VOICE && (
+        <div className="flex items-center gap-2">
+          <label htmlFor="voice" className="text-muted-foreground">
+            Voice
+          </label>
+          <select id="voice" value={voice} onChange={(e) => chooseVoice(e.target.value)} className="h-11 min-w-0 flex-1 rounded-lg border bg-background px-2">
+            {VOICES.map((v) => (
+              <option key={v.name} value={v.name}>
+                {v.label}
+              </option>
+            ))}
+          </select>
+          <button className="flex h-11 items-center gap-1 rounded-lg bg-muted px-3 font-medium disabled:opacity-50" onClick={playSample} disabled={sampling}>
+            <Play className="size-4" /> {sampling ? "Loading…" : "Hear it"}
+          </button>
+        </div>
+      )}
       <label className="flex items-center gap-3">
         <input type="checkbox" className="size-5" checked={always} onChange={(e) => setAlways(e.target.checked)} />
         Always listening (off: hold to speak only)
@@ -207,9 +219,11 @@ export function Companion() {
           </button>
         )}
       </div>
-      <button className="self-start text-muted-foreground underline" onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}>
-        Clear saved voice
-      </button>
+      {CLOUD_VOICE && (
+        <button className="self-start text-muted-foreground underline" onClick={async () => (await clearSavedVoice(), toast.success("Saved voice cleared"))}>
+          Clear saved voice
+        </button>
+      )}
     </div>
   );
 
@@ -218,26 +232,11 @@ export function Companion() {
       <header className="flex items-center justify-between gap-2 text-sm">
         <span className="font-semibold">Voca</span>
         <div className="flex items-center gap-2">
-          <button
-            className={cn("flex h-10 items-center gap-1 rounded-full px-3 font-medium", muted || auto.status === "denied" ? "bg-red-600 text-white" : "bg-emerald-100 text-emerald-800")}
-            onClick={() => setMuted((m) => !m)}
-            aria-pressed={muted}
-          >
-            {muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
-            {muted ? "Muted" : auto.status === "denied" ? "Mic blocked" : "Mic"}
-          </button>
-          <button
-            className={cn(
-              "flex h-10 items-center gap-1 rounded-full px-3 font-medium disabled:opacity-50",
-              cameraOff ? "bg-muted text-muted-foreground" : glasses ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
-            )}
-            onClick={() => control({ action: "camera", on: cameraOff })}
-            disabled={!connected}
-            aria-pressed={!cameraOff}
-          >
-            {cameraOff ? <CameraOff className="size-4" /> : <Camera className="size-4" />}
-            {cameraOff ? "Camera off" : glasses ? "Camera" : "No camera"}
-          </button>
+          {(muted || auto.status === "denied") && (
+            <button className="flex h-10 items-center gap-1 rounded-full bg-red-600 px-3 font-medium text-white" onClick={() => setMuted(false)}>
+              <MicOff className="size-4" /> {muted ? "Muted: tap to unmute" : "Mic blocked"}
+            </button>
+          )}
           <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(true)} aria-label="Settings">
             <Settings className="size-5" />
           </button>

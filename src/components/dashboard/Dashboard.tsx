@@ -18,8 +18,8 @@ const STILL = { dx: 0, dy: 0, direction: "still" } as const;
 /** Renders purely from server state (GET /api/stream); every action is a POST. */
 export function Dashboard() {
   const { connected, status, state: s, preview, capture, trace } = useSession();
-  // With a phone as the glasses, the companion phone speaks (D-033); the laptop dashboard only shows.
-  const speaker = useSpeaker(s, s.glasses.device?.id !== "phone");
+  // One device speaks: the companion phone when it's open (D-033); the laptop dashboard only shows then.
+  const speaker = useSpeaker(s, !s.companion && s.glasses.device?.id !== "phone");
   const mic = useMicRecorder();
   const [profileName, setProfileName] = useState<string | null>(null);
 

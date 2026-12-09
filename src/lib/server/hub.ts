@@ -10,7 +10,8 @@ type Hub = {
   state: SessionState;
   capture: CaptureView | null;
   preview: StreamEvents["preview"] | null;
-  subscribers: Set<Send>;
+  /** Send → role. The companion phone only gets `state` (no camera previews or captures it never shows). */
+  subscribers: Map<Send, string>;
   glassesTimer?: ReturnType<typeof setTimeout>;
 };
 
@@ -19,7 +20,7 @@ const hub = (g.__vocaHub ??= {
   state: initialState((profileJson as Profile).outputLanguage as Lang),
   capture: null,
   preview: null,
-  subscribers: new Set(),
+  subscribers: new Map<Send, string>(),
 });
 
 export const getState = () => hub.state;
@@ -32,7 +33,7 @@ export function encode<K extends keyof StreamEvents>(event: K, data: StreamEvent
 
 export function broadcast<K extends keyof StreamEvents>(event: K, data: StreamEvents[K]) {
   const chunk = encode(event, data);
-  for (const send of hub.subscribers) send(chunk);
+  for (const [send, role] of hub.subscribers) if (event === "state" || role !== "companion") send(chunk);
 }
 
 /** Runs the reducer; broadcasts `state` when it changed. Returns the new state. */
@@ -47,13 +48,16 @@ export function dispatch(action: Action): SessionState {
 
 /** A new subscriber gets the state, latest preview and latest capture straight away. */
 export function subscribe(send: Send, role: string): () => void {
-  hub.subscribers.add(send);
+  hub.subscribers.set(send, role);
   console.log(`stream: ${role} connected (${hub.subscribers.size} open)`);
+  const companions = () => dispatch({ type: "companion", on: [...hub.subscribers.values()].includes("companion") });
+  if (role === "companion") companions();
   send(encode("state", hub.state));
-  if (hub.preview) send(encode("preview", hub.preview));
-  if (hub.capture) send(encode("capture", hub.capture));
+  if (role !== "companion" && hub.preview) send(encode("preview", hub.preview));
+  if (role !== "companion" && hub.capture) send(encode("capture", hub.capture));
   return () => {
     if (hub.subscribers.delete(send)) console.log(`stream: ${role} closed (${hub.subscribers.size} open)`);
+    if (role === "companion") companions();
   };
 }
 
