@@ -65,7 +65,7 @@ export function Companion() {
   }, [quietUntil]);
   // The wearer's voice level, set on this phone: quieter voices (other people, farther away) don't start a clip.
   const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
-  const auto = useAutoListen(always && !muted, ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
+  const auto = useAutoListen(always && !muted && s.phase !== "speaking", ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
   const [calibrating, setCalibrating] = useState(false);
   const setMyLevel = async () => {
     setCalibrating(true);

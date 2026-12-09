@@ -216,3 +216,8 @@ Template:
 - Not done / next: not tried with a real head-mounted camera. Shake goes through the same detector (camera.check passes at 15 and 20 fps; fails at 10).
 - Gotchas: a fixed desk webcam can read people walking past as a shake: `NODS=0`. Ctrl-C prints ffmpeg "Broken pipe" lines; harmless.
 - Files touched: src/app/api/motion/route.ts, src/lib/server/headMotion.ts, scripts/glasses-cam.mjs, README.md, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · fix: louder voice on the companion phone · main
+- Done: D-053. `louder()` on Gemini TTS PCM (self-check: `node --experimental-strip-types src/lib/server/loudness.check.ts`), phone cache renamed so old quiet audio isn't replayed, companion releases the mic during "speaking". Restarted the local dev server to clear the server's in-memory voice cache.
+- Not done / next: not heard on the iPhone yet; not measured on a real Gemini clip (the check uses a synthetic quiet signal). If it distorts, lower TARGET_RMS in loudness.ts.
+- Files touched: src/lib/server/loudness.ts, src/lib/server/loudness.check.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.

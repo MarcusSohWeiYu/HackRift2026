@@ -7,6 +7,7 @@ import { GoogleGenAI } from "@google/genai";
 import { CLOUD_VOICE, VOICES } from "@/config";
 import { allowGeminiCalls } from "@/lib/ai/budget";
 import type { Lang, TtsStatus } from "@/lib/types";
+import { louder } from "./loudness";
 
 const REQUEST_TIMEOUT_MS = 8000;
 /** After a failure (quota, timeout), skip the cloud voice for a while so phones fall back at once. */
@@ -103,7 +104,7 @@ async function gemini(text: string, v: string): Promise<Audio> {
   const bytes = Buffer.from(out.data, "base64");
   const mime = out.mime_type ?? "audio/wav";
   // Raw PCM (audio/l16) needs a WAV header before a browser can play it.
-  if (/l16|pcm/i.test(mime)) return { data: wav(bytes, out.sample_rate ?? 24000), mime: "audio/wav" };
+  if (/l16|pcm/i.test(mime)) return { data: wav(Buffer.from(louder(bytes)), out.sample_rate ?? 24000), mime: "audio/wav" };
   return { data: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer, mime };
 }
 

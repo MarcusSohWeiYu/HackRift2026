@@ -7,7 +7,7 @@ import type { Lang } from "@/lib/types";
 /** How long to wait for cloud audio before using the built-in voice. */
 const CLOUD_WAIT_MS = 4000;
 /** Saved sentences on this phone (Cache Storage); the oldest go first. */
-const CACHE = "voca-voice";
+const CACHE = "voca-voice-2"; // -2: louder voice (D-053), so quiet copies saved earlier aren't replayed
 const CACHE_MAX = 50;
 
 let audioEl: HTMLAudioElement | null = null;
