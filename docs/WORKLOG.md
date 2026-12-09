@@ -273,3 +273,7 @@ Template:
 - Screenshots: `docs/screens/*.png`, from an isolated copy (/tmp/voca-deckshots, `PORT=3500`, no GEMINI_API_KEY, so offline mock, zero Gemini calls), test bench **Order teh peng, less sweet** in Fragments mode ("teh... peng... siew..."). Crops leave out the Mock badge; captions say "prototype screenshot, offline test bench, typed speech, % are placeholders".
 - Not done / next: when the learning eval lands, put its result in the slide 8 caption (marker). Slide 6 still shows the drawn lemon-tea illustration (alt text made generic). SPEC.md examples still use lemon tea (not touched).
 - Files touched: docs/Voca_Pitch_Deck.html, docs/screens/*.png, docs/QA-PREP.md, docs/SUBMISSION.md, docs/PITCH.md, docs/DEMO-CHECKLIST.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · docs: learning result on the deck · main
+- Done: slide 8 caption filled from the learning eval (fcbfa66): 1/12 → 7/12 right first try after one helper fix; 5 unrelated sentences unchanged; synthetic speech, one run.
+- Files touched: docs/Voca_Pitch_Deck.html, docs/WORKLOG.md.
