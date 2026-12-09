@@ -417,3 +417,8 @@ Template:
 - Done: `/glasses` redrew the camera picture only on requestAnimationFrame, which Chrome stops for a hidden tab, so the dashboard's live view froze on one frame when the dashboard tab was in front (and after ~5 min Chrome throttles the tab's timers to once a minute). The preview now redraws before each send and ticks from a tiny Web Worker, which Chrome doesn't throttle.
 - Checked: on :3001 with animation frames stopped in the glasses page, 33 different preview frames in 8 s (previewFps 4); lint + tsc clean.
 - Files touched: src/components/glasses/GlassesSimulator.tsx
+
+### 2026-12-10 · Jeff (via Claude) · demo camera = `npm run glasses`
+- Done: the `/glasses` webcam tab still froze for Jeff (the server showed it disconnected), so the demo camera is now the USB webcam via `CAMERA="UGREEN Camera" npm run glasses` (D-051), no browser tab. DEMO-CHECKLIST step 3 updated.
+- Checked: dashboard state "Glasses camera" connected, 76 different preview frames in 5 s.
+- Files touched: docs/DEMO-CHECKLIST.md
