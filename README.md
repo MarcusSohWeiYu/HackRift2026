@@ -29,6 +29,8 @@ npm run build && npm start   # http://localhost:3000 (PORT=3400 npm start for an
 
 Team docs: [SPEC](docs/SPEC.md) (what and why) · [PITCH](docs/PITCH.md) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [DEMO-CHECKLIST](docs/DEMO-CHECKLIST.md) · [user research plan](docs/outreach-plan.md) · [interview summary](docs/interviews/2026-12-09-slt-students-summary.md).
 
+Explainer pages (open the file in a browser, no server needed): [feature map](docs/pages/feature-map.html) (what's built, simulated or not built yet; hover a station) · [how Voca learns your voice](docs/pages/learns-your-voice.html) · [benchmarks](docs/pages/benchmarks.html) (timings and model comparison from 8 Dec).
+
 ## Pages
 
 | Page | What it is |

@@ -1,0 +1,180 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Voca Benchmarks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering readout for the team
+   IDEA a control-room panel timing each stage of one Voca turn
+   PICTURE the turn timeline: one bar per setup, from end of speech to first sound
+   COLOUR steel panel, black ink, white, alarm red for the wait we can cut
+   TYPE Inter Tight 600 + Inter
+   LAYOUT laptop: title + 3 readouts across, timeline full width; phone: stacked, timeline rows full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0b0d0e,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#b3bcc4,#3a424a);--red:#e8251a;--hear:light-dark(#5d6a75,#7f8c97);--think:light-dark(#0b0d0e,#dfe4e8);--tap:light-dark(#aab4bd,#4b545c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:6px}
+p{margin:.4em 0;max-width:68ch}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel)}
+.lede{font-size:18px;color:var(--mute);margin-top:12px}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:2px;margin-top:24px;background:var(--line);border:2px solid var(--line)}
+.read{background:var(--bg);padding:16px 18px}
+.big{font-size:clamp(34px,4vw,46px)}
+.big.red{color:var(--red)}
+.read small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.tl{margin-top:22px}
+.row{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row b{font-weight:600;display:block;line-height:1.25}
+.row span.sub{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.bar{display:flex;height:30px;background:var(--bg)}
+.panel .bar{background:color-mix(in srgb,var(--panel) 60%,var(--bg))}
+.seg{height:100%}
+.seg.hear{background:var(--hear)}.seg.think{background:var(--think)}.seg.tap{background:var(--tap)}.seg.wait{background:var(--red)}
+.est .seg{opacity:.45}
+.tot{font-family:"Inter Tight";font-weight:600;font-size:20px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.axis{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr) 4.5em;gap:12px;font-size:13px;color:var(--mute)}
+.ticks{display:flex;justify-content:space-between}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:14px}
+.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.pick td{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--ink);color:var(--bg);padding:1px 7px;margin-left:6px;white-space:nowrap}
+.tag.red{background:var(--red);color:#fff}
+.hb{display:flex;align-items:center;gap:8px}
+.hb div{height:10px;background:var(--ink)}
+.hb.red div{background:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:18px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);margin-top:18px}
+.card{background:var(--bg);padding:18px}
+.card h3{margin:0 0 4px;font:600 19px/1.2 "Inter Tight",Inter,sans-serif}
+.card .big{font-size:30px;margin:6px 0}
+.card ul{padding-left:18px;margin:8px 0 0}
+.card li{margin:3px 0}
+.note{font-size:14px;color:var(--mute)}
+.verdict{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin-top:14px;font-weight:500}
+@media(max-width:860px){.grid2,.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row,.axis{grid-template-columns:minmax(0,1fr) 3.6em}.row .lab{grid-column:1/-1}.axis .sp{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:400}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Swapping the voice to ElevenLabs is the one change that makes Voca feel instant</h1>
+  <p class="lede">Every part of a Voca turn, timed on 8 Dec 2026 against the running app. The AI that understands the speech is already the right one; the wait is in the voice.</p>
+  <div class="reads" id="reads"></div>
+
+  <div class="tl" id="tl"></div>
+  <div class="key"><span><i style="background:var(--hear)"></i>Hearing (step 1 transcript)</span><span><i style="background:var(--think)"></i>Working out the 3 suggestions</span><span><i style="background:var(--tap)"></i>Wearer reads and taps Yes (2 s in the test)</span><span><i style="background:var(--red)"></i>Waiting for the voice after Yes</span></div>
+  <p class="note">Measured with <code>scripts/time-turn.mjs</code>, 4 turns each, from the end of speech to the first sound. Render is not deployed, so its row is an estimate (faded): the same server code plus about 0.2 s to upload the ~130 KB turn over mobile data.</p>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2 id="mh"></h2>
+  <p>78 clips sent through the whole interpret pipeline, audio only, no picture or conversation: 30 real people with dysarthria (TORGO) and 48 fake slurred clips (moderate and severe). "Understood" = top suggestion within 25% word error.</p>
+  <div class="scroll"><table class="stack" id="mt"></table></div>
+  <p class="verdict" id="mv"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>ElevenLabs makes a sentence 13× faster than Gemini voice</h2>
+  <div class="grid2">
+    <div class="scroll"><table id="vt"></table></div>
+    <div>
+      <p>Median time to get the full audio for one short sentence, 5 sentences each. ElevenLabs was timed with new sentences each time, because it answers repeated text from a cache in about 0.15 s.</p>
+      <p>With Gemini voice the audio is only ready about 4.5 s after the suggestions appear, so a wearer who taps Yes quickly waits. With ElevenLabs it is ready 0.15 s after the suggestions, so the voice plays the moment they tap.</p>
+      <p class="note">The phone's built-in voice is the fallback (D-042): free and about 1 s, but it sounds different on every phone. macOS <code>say</code> stands in for it here. Gemini voice also caps at 10 a minute and 100 a day on Tier 1, which a full demo day can hit. Gemini 2.5 Flash TTS timed out 2 of 5 times.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>Where it runs barely changes speed; Render changes reliability</h2>
+  <div class="cards" id="hc"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>iPhone as glasses beats the webcam on everything but setup</h2>
+  <p>This part can't be timed: both send the same 768 px JPEG (about 78–90 KB) and the same audio, so speed is identical. What differs is what each can do.</p>
+  <div class="scroll"><table class="stack" id="ct"></table></div>
+</div></section>
+
+<section class="band panel"><div class="wrap">
+  <h2>How this was measured</h2>
+  <p>Laptop on home Wi-Fi in Singapore; Gemini Tier 1 key; the same code as <code>main</code> run on a copy with empty history, so your <code>data/history.json</code> was left as it was. Times are medians unless marked as averages, and Gemini times swing by ±1 s between runs, so differences under about 0.5 s are noise. The fake clips are easier than real speech; read the TORGO columns as the honest numbers. "Says without asking" counts clips the model rated clear enough to speak straight away; it only matters if auto-speak is turned on (off by default, D-042). A timed-out clip (the app gives each Gemini call 10 s) counts as not understood, as it would in the app.</p>
+</div></section>
+
+<script>
+{
+const DATA={"models":[{"id":"gemini-3.5-flash-lite","label":"Gemini 3.5 Flash-Lite","tag":"in use","n":78,"failed":0,"all":{"k":55,"n":78},"realMild":{"k":13,"n":15},"realSevere":{"k":1,"n":15},"fakeMod":{"k":21,"n":24},"fakeSev":{"k":20,"n":24},"heard":49,"s":2.803,"auto":41,"autoWrong":6},{"id":"gemini-3.8-flash","label":"Gemini 3.8 Flash","tag":"","n":78,"failed":11,"all":{"k":37,"n":78},"realMild":{"k":11,"n":15},"realSevere":{"k":4,"n":15},"fakeMod":{"k":13,"n":24},"fakeSev":{"k":9,"n":24},"heard":35,"s":10.995,"auto":6,"autoWrong":0},{"id":"gemini-4-hydrogen","label":"Gemini 4 Hydrogen","tag":"","n":78,"failed":2,"all":{"k":63,"n":78},"realMild":{"k":15,"n":15},"realSevere":{"k":6,"n":15},"fakeMod":{"k":22,"n":24},"fakeSev":{"k":20,"n":24},"heard":47,"s":10.012,"auto":7,"autoWrong":0},{"id":"gemini-4-carbon","label":"Gemini 4 Carbon","tag":"","n":78,"failed":24,"all":{"k":41,"n":78},"realMild":{"k":9,"n":15},"realSevere":{"k":5,"n":15},"fakeMod":{"k":14,"n":24},"fakeSev":{"k":13,"n":24},"heard":30,"s":16.564,"auto":3,"autoWrong":0}],"voices":[{"name":"ElevenLabs Turbo v2.5","kind":"ElevenLabs","s":0.352,"ok":"5/5"},{"name":"ElevenLabs Flash v2.5","kind":"ElevenLabs","s":0.353,"ok":"5/5"},{"name":"ElevenLabs Multilingual v2","kind":"ElevenLabs","s":0.597,"ok":"5/5"},{"name":"On-device voice (macOS say)","kind":"On-device","s":0.9759105830000044,"ok":"5/5"},{"name":"Gemini 3.8 Flash-Lite TTS","kind":"Gemini","s":4.529398583000002,"ok":"5/5"},{"name":"Gemini 3.8 Flash TTS","kind":"Gemini","s":4.597681291000001,"ok":"5/5"},{"name":"Gemini 3.1 Flash TTS (preview)","kind":"Gemini","s":5.5814295419999995,"ok":"5/5"},{"name":"Gemini 2.5 Flash (preview) TTS","kind":"Gemini","s":13.833461832999994,"ok":"3/5"}],"turns":{"local":{"upload":0.01,"transcript":1.09,"guesses":3.61,"speaking":5.62,"audio":2.68},"tail":{"upload":0.01,"transcript":1.07,"guesses":3.18,"speaking":5.19,"audio":2.25},"eleven":{"upload":0.01,"transcript":1.2,"guesses":3.6,"speaking":5.61,"audio":0}}};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const f1 = (x) => x.toFixed(1), f2 = (x) => x.toFixed(2);
+const T = DATA.turns, end = (t) => t.speaking + t.audio;
+const GEM = "Gemini 3.8 Flash-Lite TTS", fast = DATA.voices.find((v) => v.name === "ElevenLabs Flash v2.5"), gem = DATA.voices.find((v) => v.name === GEM);
+const used = DATA.models.find((m) => m.tag);
+const pc = (o) => Math.round((o.k / o.n) * 100) + "%";
+
+$("reads").innerHTML = [
+  [f1(end(T.eleven)) + " s", "speech to voice with ElevenLabs", `vs ${f1(end(T.local))} s with Gemini voice today`, true],
+  [f2(fast.s) + " s", "to make one sentence (ElevenLabs Flash)", `vs ${f1(gem.s)} s for Gemini voice`, false],
+  [used ? pc(used.all) : "–", "of 78 slurred clips understood", "Gemini 3.5 Flash-Lite, the model in use", false],
+].map(([v, a, b, r]) => `<div class="read"><div class="big${r ? " red" : ""}">${esc(v)}</div><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join("");
+
+const rows = [
+  { lab: "Laptop (localhost)", sub: "Gemini voice, as today", t: T.local },
+  { lab: "Phone link via Tailscale", sub: "Gemini voice; laptop as server", t: T.tail },
+  { lab: "Laptop + ElevenLabs voice", sub: "only the voice changed", t: T.eleven },
+  { lab: "Render (estimate)", sub: "Gemini voice; not deployed", t: { ...T.local, transcript: T.local.transcript + 0.2, guesses: T.local.guesses + 0.2, speaking: T.local.speaking + 0.2 }, est: true },
+];
+const MAX = Math.ceil(Math.max(...rows.map((r) => end(r.t))));
+const w = (s) => (Math.max(0, s) / MAX) * 100 + "%";
+$("tl").innerHTML = `<div class="axis"><span class="sp"></span><div class="ticks">${Array.from({ length: MAX + 1 }, (_, i) => `<span>${i}${i === MAX ? " s" : ""}</span>`).join("")}</div><span></span></div>` +
+  rows.map(({ lab, sub, t, est }) => `<div class="row${est ? " est" : ""}"><div class="lab"><b>${esc(lab)}</b><span class="sub">${esc(sub)}</span></div>
+  <div class="bar" role="img" aria-label="${esc(lab)}: ${f1(end(t))} seconds"><div class="seg hear" style="width:${w(t.transcript)}"></div><div class="seg think" style="width:${w(t.guesses - t.transcript)}"></div><div class="seg tap" style="width:${w(t.speaking - t.guesses)}"></div><div class="seg wait" style="width:${w(t.audio)}"></div></div>
+  <div class="tot">${est ? "~" : ""}${f1(end(t))} s</div></div>`).join("");
+
+const best = [...DATA.models].sort((a, b) => b.all.k - a.all.k)[0];
+const real = (m) => m.realMild.k + m.realSevere.k;
+$("mh").textContent = `${best.label} hears real slurred speech best (${real(best)} of 30 vs ${real(used)}), but takes ${f1(best.s)} s a clip instead of ${f1(used.s)} s`;
+const cell = (o) => `${o.k}/${o.n}`;
+$("mt").innerHTML = `<thead><tr><th>Model</th><th class="n">All 78</th><th class="n">Real, mild</th><th class="n">Real, severe</th><th class="n">Fake, moderate</th><th class="n">Fake, severe</th><th class="n">Time per clip</th><th class="n">Says without asking (wrong)</th></tr></thead><tbody>` +
+  DATA.models.map((m) => `<tr class="${m.tag ? "pick" : ""}"><td data-l="Model">${esc(m.label)}${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ""}${m.failed ? ` <span class="note">(${m.failed} timed out)</span>` : ""}</td>
+  <td class="n" data-l="All 78"><div class="hb"><div style="width:${Math.round((m.all.k / m.all.n) * 70)}px"></div>${pc(m.all)}</div></td>
+  <td class="n" data-l="Real, mild">${cell(m.realMild)}</td><td class="n" data-l="Real, severe">${cell(m.realSevere)}</td>
+  <td class="n" data-l="Fake, moderate">${cell(m.fakeMod)}</td><td class="n" data-l="Fake, severe">${cell(m.fakeSev)}</td>
+  <td class="n" data-l="Time per clip">${f1(m.s)} s</td><td class="n" data-l="Says without asking (wrong)">${m.auto} (${m.autoWrong})</td></tr>`).join("") + "</tbody>";
+$("mv").textContent = `Keep ${used.label} for the live demo: it never timed out and answers in ${f1(used.s)} s. ${best.label} is the one worth offering as an "accurate mode" (GEMINI_MODEL already switches it), but half its answers come close to the app's 10 s limit, so that limit would need raising. The other two big models timed out often (${DATA.models.filter((m) => m.failed > 5).map((m) => `${m.label} ${m.failed}×`).join(", ")}) and understood less. Severe real speech stays hard for every model (${DATA.models.map((m) => m.realSevere.k).join(", ")} of 15), so the conversation, pointing and the Yes/No check still matter most.`;
+
+const vmax = Math.max(...DATA.voices.map((v) => v.s));
+$("vt").innerHTML = `<thead><tr><th>Voice</th><th class="n">Seconds</th><th class="n">Worked</th></tr></thead><tbody>` +
+  DATA.voices.map((v) => `<tr class="${v.name === GEM ? "pick" : ""}"><td>${esc(v.name)}${v.name === GEM ? '<span class="tag">in use</span>' : ""}${v === fast ? '<span class="tag red">swap in</span>' : ""}</td>
+  <td class="n"><div class="hb ${v.kind === "ElevenLabs" ? "red" : ""}"><div style="width:${Math.max(2, Math.round((v.s / vmax) * 110))}px"></div>${f2(v.s)}</div></td><td class="n">${esc(v.ok)}</td></tr>`).join("") + "</tbody>";
+
+const H = [
+  ["Laptop (localhost)", f1(end(T.local)) + " s", "measured", ["Upload 0.01 s; nothing faster", "Dashboard and phones must reach the laptop", "Laptop has to stay awake and online"]],
+  ["Phone link (Tailscale)", f1(end(T.tail)) + " s", "measured from the laptop", ["Same server, adds HTTPS so phone mic and camera work", "Real phones add their own network (~0.1–0.3 s)", "Both phones need Tailscale or the funnel link"]],
+  ["Render (Singapore)", "~" + f1(end(T.local) + 0.2) + " s", "estimate, not deployed", ["Works on mobile data, no laptop needed", "Starter plan always on; free plan sleeps (~1 min to wake)", "Needs GEMINI_API_KEY and VOCA_PASSWORD set there"]],
+];
+$("hc").innerHTML = H.map(([h, v, s, li]) => `<div class="card"><h3>${esc(h)}</h3><div class="big">${esc(v)}</div><div class="note">${esc(s)}, speech to voice</div><ul>${li.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+const C = [
+  ["Moves with the wearer's head", "Yes (worn or held at eye level)", "No, fixed on the laptop"],
+  ["Nod / shake to confirm", "Yes, phone motion sensors", "No; Yes/No buttons only"],
+  ["Pointing at an item", "Finger in view of the phone camera", "Finger in view of the webcam"],
+  ["Frame sent to Gemini", "768 px JPEG, ~85 KB", "768 px JPEG, ~85 KB"],
+  ["Setup on demo day", "Phone link, mic and camera permissions", "Open /glasses on the laptop"],
+  ["Fails when", "Phone sleeps or loses network", "Bad angle or lighting"],
+];
+$("ct").innerHTML = `<thead><tr><th></th><th>iPhone as glasses</th><th>Laptop webcam</th></tr></thead><tbody>` +
+  C.map(([a, b, c]) => `<tr><td data-l=""><b>${esc(a)}</b></td><td data-l="iPhone">${esc(b)}</td><td data-l="Webcam">${esc(c)}</td></tr>`).join("") + "</tbody>";
+}
+</script>
+
+</body></html>

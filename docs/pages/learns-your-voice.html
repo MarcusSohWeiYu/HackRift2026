@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voca Learns Your Voice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer for a teammate, plain and calm
+   IDEA a caretaker's notebook: each day's "yes" goes in, each night the model studies it
+   PICTURE the day/night loop drawn as one ring with the four steps on it
+   COLOUR ice ground, ink, hot pink for "yes"/learning, a muted teal for the community
+   TYPE Space Grotesk 500/700 + Inter
+   LAYOUT laptop: title + message left, loop right; phone: title, loop, steps */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f8);--soft:light-dark(#4b6772,#9dbcc7);--card:light-dark(#ffffff,#0c2f3d);--line:light-dark(#b9d9e3,#1f4a5a);--pink:#ff2e7e;--teal:light-dark(#0f8a8a,#4fd1c5);--pale:light-dark(#ffe1ec,#3a1527)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.hero{display:grid;gap:clamp(20px,4vw,48px);align-items:center}
+@media(min-width:820px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.lead{font-size:18px;color:var(--soft);margin-top:14px}
+.quote{margin-top:18px;border-left:4px solid var(--pink);padding:6px 0 6px 14px;font-size:17px}
+.loop{width:100%;height:auto;display:block}
+.loop text{font-family:"Space Grotesk",system-ui,sans-serif;fill:var(--ink)}
+.loop .sub{font-family:Inter,system-ui,sans-serif;fill:var(--soft)}
+.white{background:var(--card)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.band.white .card{background:var(--bg);border-color:transparent}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font:700 15px "Space Grotesk",sans-serif;margin-bottom:10px}
+.two{display:grid;gap:16px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.tier{border-radius:14px;padding:20px;border:2px solid var(--pink)}
+.tier.c{border-color:var(--teal)}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;margin-bottom:10px;background:var(--pale);color:light-dark(#b0004a,#ff9ec2)}
+.tier.c .tag{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal)}
+.days{display:grid;gap:10px;margin-top:6px}
+.day{display:grid;grid-template-columns:88px minmax(0,1fr) 56px;gap:12px;align-items:center}
+.day b{font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+.bar{height:18px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.day span{color:var(--soft);font-size:14px;white-space:nowrap}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Space Grotesk",sans-serif;font-size:15px}
+tr.us td{background:var(--pale)}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.now{display:grid;gap:16px}
+@media(min-width:760px){.now{grid-template-columns:1fr 1fr}}
+.now h3 span{font-size:13px;font-weight:600;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.built span{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal)}
+.next span{background:var(--pale);color:light-dark(#b0004a,#ff9ec2)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600}.day{grid-template-columns:70px minmax(0,1fr) 48px}}
+@media(prefers-reduced-motion:no-preference){.dot{animation:spin 8s linear infinite;transform-origin:300px 300px}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+
+<section class="band"><div class="wrap hero">
+  <div>
+    <h1>Voca learns your voice a little more every day</h1>
+    <p class="lead">Like a new caretaker: on day one they barely understand you. After a month they get almost everything. Voca should work the same way.</p>
+    <p class="quote">Every time the user says <b>Yes</b> to a sentence, Voca has learned one more real example of how they speak. Every night, it studies the day's examples and wakes up better.</p>
+  </div>
+  <svg class="loop" viewBox="0 0 600 600" role="img" aria-label="The daily loop: the user talks, says Yes, the clip and sentence are saved, the model trains at night, and is smarter the next morning.">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pink)"/></marker></defs>
+    <path d="M300 300m0-215a215 215 0 1 1 0 430a215 215 0 1 1 0-430" fill="none" stroke="var(--line)" stroke-width="26"/>
+    <path d="M300 85A215 215 0 0 1 515 300" fill="none" stroke="var(--pink)" stroke-width="6" marker-end="url(#ah)"/>
+    <path d="M515 300A215 215 0 0 1 300 515" fill="none" stroke="var(--pink)" stroke-width="6" marker-end="url(#ah)"/>
+    <path d="M300 515A215 215 0 0 1 85 300" fill="none" stroke="var(--pink)" stroke-width="6" marker-end="url(#ah)"/>
+    <path d="M85 300A215 215 0 0 1 300 85" fill="none" stroke="var(--pink)" stroke-width="6" marker-end="url(#ah)"/>
+    <g class="dot"><circle cx="300" cy="85" r="11" fill="var(--pink)"/></g>
+    <g text-anchor="middle">
+      <circle cx="300" cy="85" r="58" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+      <text x="300" y="80" font-size="22" font-weight="700">Talk</text><text class="sub" x="300" y="104" font-size="16">all day</text>
+      <circle cx="515" cy="300" r="58" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+      <text x="515" y="295" font-size="22" font-weight="700">Yes</text><text class="sub" x="515" y="319" font-size="16">"that's it"</text>
+      <circle cx="300" cy="515" r="58" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+      <text x="300" y="510" font-size="22" font-weight="700">Save</text><text class="sub" x="300" y="534" font-size="16">clip + text</text>
+      <circle cx="85" cy="300" r="58" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>
+      <text x="85" y="295" font-size="22" font-weight="700">Train</text><text class="sub" x="85" y="319" font-size="16">12 am</text>
+      <text x="300" y="282" font-size="30" font-weight="700">Smarter</text>
+      <text x="300" y="316" font-size="30" font-weight="700">tomorrow</text>
+      <text class="sub" x="300" y="348" font-size="17">repeat every day</text>
+    </g>
+  </svg>
+</div></section>
+
+<section class="band white"><div class="wrap">
+  <h2>How one day works</h2>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3>The user talks</h3><p>Slurred or broken, as usual. Voca's speech model guesses 3 sentences.</p></div>
+    <div class="card"><div class="num">2</div><h3>They say Yes</h3><p>A nod, or the Yes button. That sentence is now a correct label for that audio.</p></div>
+    <div class="card"><div class="num">3</div><h3>Voca keeps the pair</h3><p>The audio clip and the confirmed sentence are saved on the device, only if the user opted in.</p></div>
+    <div class="card"><div class="num">4</div><h3>Train at night</h3><p>At 12 am, the model is fine-tuned on today's pairs. If it does better than yesterday's, it takes over tomorrow.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Why it gets better</h2>
+    <p>Day 1 guesses are often wrong, but some still get a Yes. Those few become training data. Each night adds more, so the next day has more right guesses, which means even more training data.</p>
+    <div class="days" aria-label="Illustration of how the share of first-try right guesses could grow">
+      <div class="day"><b>Day 1</b><div class="bar"><i style="width:25%"></i></div><span>few Yes</span></div>
+      <div class="day"><b>Week 1</b><div class="bar"><i style="width:45%"></i></div><span>more</span></div>
+      <div class="day"><b>Month 1</b><div class="bar"><i style="width:70%"></i></div><span>most</span></div>
+      <div class="day"><b>Month 3</b><div class="bar"><i style="width:85%"></i></div><span>nearly all</span></div>
+    </div>
+    <p class="note">Illustration only: these bars aren't measured results.</p>
+  </div>
+  <div>
+    <h2>Two ways it learns</h2>
+    <div class="days" style="gap:16px">
+      <div class="tier"><span class="tag">Personal · every night</span><h3>Your own model</h3><p style="margin:0">Trained only on your confirmed sentences. Learns your voice, your words, your people.</p></div>
+      <div class="tier c"><span class="tag">Community · opt-in</span><h3>Everyone's starting model</h3><p style="margin:0">People who choose to share their confirmed sentences help train the general model, so every new user starts better. Free to use.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band white"><div class="wrap">
+  <h2>No recording homework</h2>
+  <p>Other apps make you read hundreds of phrases before they work. Voca learns from normal conversations.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>App</th><th>Before you can use it</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td data-l="App">Google Project Relate</td><td data-l="Before use">Record at least 500 phrases (beta, not taking new users)</td><td data-l="Cost">Free</td></tr>
+      <tr><td data-l="App">Voiceitt</td><td data-l="Before use">Record training phrases (help centre says at least 50)</td><td data-l="Cost">About $50/month (reseller price)</td></tr>
+      <tr class="us"><td data-l="App"><b>Voca</b></td><td data-l="Before use"><b>Nothing. Works on day one, learns from every Yes</b></td><td data-l="Cost"><b>Free</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">From Project Relate's help page and Voiceitt's help centre; the Voiceitt price is from a reseller, not Voiceitt.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Keeping it safe and honest</h2>
+  <div class="grid">
+    <div class="card"><h3>Opt-in only</h3><p>Nothing is saved or shared unless the user (or their carer) turns it on. Delete anytime.</p></div>
+    <div class="card"><h3>Only clean labels</h3><p>Train on sentences close to what was actually heard, plus the helper's fixes. A rephrased Yes ("water" → "I'd like some water, please") would teach it to invent words.</p></div>
+    <div class="card"><h3>Never get worse</h3><p>Each night's model is tested on held-back clips. If it scores worse, keep yesterday's.</p></div>
+    <div class="card"><h3>Helper fixes count most</h3><p>Sentences Voca got completely wrong never get a Yes. The helper's corrections fill exactly that gap.</p></div>
+  </div>
+  <div class="now" style="margin-top:24px">
+    <div class="card built"><h3>Built today <span>real</span></h3><ul><li>Speech model fine-tuned on slurred speech (Dom)</li><li>A personal version tuned on one speaker</li><li>The Yes check on every sentence</li></ul></div>
+    <div class="card next"><h3>Next <span>to build</span></h3><ul><li>Save confirmed clips (opt-in)</li><li>Nightly personal training with the "never worse" check</li><li>Opt-in community sharing</li></ul></div>
+  </div>
+</div></section>
+
+</html>

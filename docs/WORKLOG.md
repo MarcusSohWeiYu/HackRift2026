@@ -390,3 +390,9 @@ Template:
 - The silent switch mutes Web Audio (the streamed Gemini voice) and the built-in voice, but not `<audio>`. `speak()` now plays a silent looping `<audio>` alongside each sentence (unlocked on the first tap), which moves the page to the media channel.
 - Checked: typecheck, lint, build. Not yet checked on the iPhone in silent mode (Jeff testing live).
 - Files touched: src/lib/tts/speak.ts
+
+### 2026-12-10 · docs: explainer pages in the repo
+- Done: the feature map, the "learns your voice" explainer and the 8 Dec benchmarks page now live in `docs/pages/` as standalone HTML that opens straight from the file system (fonts need internet). Linked from README. They were only claude.ai artifacts before.
+- Checked: each opens from file:// in Chrome at 1280 and 390 px with no JS errors and no sideways scroll.
+- Gotchas: the benchmarks page is a snapshot of 8 Dec numbers (Gemini voice still in use then); the feature map reflects 10 Dec.
+- Files touched: docs/pages/*, README.md

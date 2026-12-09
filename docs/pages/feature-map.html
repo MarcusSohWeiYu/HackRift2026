@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voca Feature Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a team map of what's built, what's checked, what's faked for the demo
+   IDEA a metro map: each stage of a turn is a coloured line, each feature a station
+   PICTURE the whole map, full width; station markers encode status, hover opens a card
+   COLOUR white / night ground, ink, six line colours (red, blue, green, orange, magenta, violet)
+   TYPE Figtree 800 title + Figtree
+   LAYOUT title + legend on one row, map beneath at full width; phone scrolls the map sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5d6470,#9aa3b0);--card:light-dark(#ffffff,#171b22);--edge:light-dark(#d9dde3,#2a3039);--grey:light-dark(#a4aab3,#5a616b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;max-width:1320px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:0;padding:0;font-size:14px}
+.legend li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend b{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px);padding-bottom:24px}
+#map{display:block;width:100%;min-width:980px;max-width:1320px;margin:0 auto;height:auto}
+#map text{font:600 14px Figtree,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+#map .head{font-weight:800;font-size:15px}
+#map .note{font-weight:400;font-size:13px;fill:var(--mute)}
+.e{fill:none;stroke-width:5;stroke-linecap:round;transition:opacity .15s}
+.n{cursor:pointer;transition:opacity .15s}
+.n:focus{outline:none}
+.n:focus-visible .ring{stroke-width:4}
+#map.dim .e,#map.dim .n{opacity:.15}
+#map.dim .on{opacity:1}
+#card{position:fixed;z-index:5;width:min(320px,calc(100vw - 32px));background:var(--card);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px rgb(0 0 0/.12);pointer-events:none}
+#card h2{font-size:18px;line-height:1.2;margin:0 0 6px;font-weight:800}
+#card .st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;margin-bottom:8px}
+#card p{margin:0;font-size:15px}
+#card .w{margin-top:8px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){#card{left:16px!important;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));top:auto!important;width:auto}}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Voca, feature by feature</h1>
+      <p class="sub">Each line is one step of a turn. Hover or tap a station.</p>
+    </div>
+    <ul class="legend" id="legend"></ul>
+  </div>
+</div>
+<div class="scroll"><svg id="map" viewBox="0 0 1260 730" role="img" aria-label="Map of Voca's features and their status"></svg></div>
+<div id="card" hidden></div>
+
+<script>
+{
+const L = {cap:"#e6261f",hear:"#0a5cff",und:"#00a05a",conf:"#ff8a00",spk:"#d6247f",learn:"#7a3ff2",around:"var(--grey)"};
+const ST = {
+  built:["Built","built"],
+  check:["Built, needs a real-device check","check"],
+  sim:["Simulated for the demo","sim"],
+  planned:["Not built yet","planned"],
+  dropped:["Dropped","dropped"]
+};
+const N = [
+  // Capture
+  {id:"tap",x:80,y:120,g:"cap",s:"check",l:"Tap to speak",d:"A setting for people who can't hold a button: tap to start, tap again to stop. Mic and Camera are big buttons too. Not yet tried on the iPhone.",w:"Phone · Settings"},
+  {id:"mic",x:80,y:210,g:"cap",s:"built",l:"Voice capture",d:"The phone records while you hold (or tap) the big button and sends the clip. On the laptop: hold Space.",w:"/companion · dashboard"},
+  {id:"upload",x:80,y:300,g:"cap",s:"built",l:"Audio upload",d:"Send a recorded file instead of the mic (up to 30 s), with the camera picture. A demo backup.",w:"Dashboard panel ② · Mic | Upload"},
+  {id:"cam",x:80,y:400,g:"cap",s:"built",l:"Glasses camera",d:"What the wearer sees: the laptop webcam or a phone behind a glasses frame. Live view at 15 fps; a still goes with every sentence.",w:"/glasses · npm run glasses"},
+  {id:"point",x:80,y:490,g:"cap",s:"check",l:"Pointing",d:"Point at a menu item: Gemini finds the finger and reads the item's name. Still needs the 8-out-of-10 check on real menus."},
+  {id:"glasses",x:80,y:585,g:"cap",s:"dropped",l:"Real smart glasses",d:"The team's Hyper glasses give no camera or mic access, so the webcam and phones stand in. A small ESP32 camera could post to the same API later."},
+  // Hear
+  {id:"asr",x:290,y:210,g:"hear",s:"built",l:"Voca speech model",d:"Our own Whisper-medium + LoRA, fine-tuned on slurred speech, served from Colab. Writes down the words with 2 alternatives. 49% word errors on unseen speakers vs 57% for plain Whisper. Now running r3_demo6, trained on Jeff's voice.",w:"Colab via ngrok"},
+  {id:"gem",x:290,y:310,g:"hear",s:"built",l:"Gemini hearing",d:"Takes over the transcript whenever our model is off, slow (40 s) or returns nothing. Panel ② shows which one heard."},
+  // Understand
+  {id:"helper",x:500,y:120,g:"und",s:"built",l:"Helper page",d:"A carer's phone page: pick a person, see their recent turns, fix a wrong guess, edit their name, needs and notes. Each person has their own history.",w:"/helper"},
+  {id:"memory",x:500,y:220,g:"und",s:"built",l:"Personal memory",d:"Confirmed sentences and \"sounds like → means\" fixes go back into the prompt. One fix per sentence took first-try hits from 1/12 to 7/12 (one live test)."},
+  {id:"interp",x:500,y:345,g:"und",s:"built",l:"3 guesses",d:"Gemini combines the transcript, the camera picture and the conversation into 3 candidate sentences, and decides reply vs request itself. About 3.4 s a turn."},
+  // Confirm
+  {id:"yesno",x:710,y:220,g:"conf",s:"built",l:"Yes / No",d:"Big Yes and No buttons on the phone and dashboard, or Y/N keys. No shows the next guess; after 3 No's, try again."},
+  {id:"nod",x:710,y:310,g:"conf",s:"check",l:"Nod / shake",d:"Read from the glasses camera's motion, so it works when the camera moves with the head. Needs the 8-out-of-10 check on a worn phone."},
+  {id:"tilt",x:710,y:400,g:"conf",s:"planned",l:"Head tilt hold",d:"Hold the head up about 1 s for Yes, down for No, for people who can't nod. Card F18, not started."},
+  {id:"auto",x:710,y:490,g:"conf",s:"built",l:"Auto-speak clear speech",d:"Opt-in: when the speech is already clear, Voca says it without asking. Off by default, so every sentence is checked first."},
+  // Speak
+  {id:"tts",x:900,y:310,g:"spk",s:"built",l:"Spoken aloud",d:"Gemini voice (Charon by default, picked on the phone). Approved sentences are cached on the phone; the phone's own voice steps in if the cloud voice fails or is slow."},
+  {id:"silent",x:900,y:410,g:"spk",s:"check",l:"Works in silent mode",d:"A silent audio loop keeps the iPhone on the media channel, so Voca is heard with the ringer off. Added today, not yet confirmed on the iPhone."},
+  // Learn
+  {id:"queue",x:1090,y:120,g:"learn",s:"built",side:"r",l:"Clip saved on Yes",d:"With Share on, every Yes saves the audio and the confirmed words. Sentences reworded far from what was heard are never trained on. Clips wait on the server until 12 am.",w:"/learning"},
+  {id:"nightly",x:1090,y:210,g:"learn",s:"sim",side:"r",l:"12 am batch",d:"At midnight everyone's clips go up as one batch. The timer and the batch are real; the GPU training is simulated. \"Skip to 12:00 am\" runs a night in about 15 s."},
+  {id:"community",x:1090,y:300,g:"learn",s:"sim",side:"r",l:"Community model",d:"One shared model trained on everyone who shares. Everyone gets it, and it's only kept if it beats the old one on held-back clips."},
+  {id:"personal",x:1090,y:390,g:"learn",s:"sim",side:"r",l:"Personal models",d:"A small add-on on top of the community model, tuned to one person. Retrained only after 50+ new clean clips, so 100 users don't mean 100 trainings a night."},
+  {id:"pin",x:1090,y:480,g:"learn",s:"sim",side:"r",l:"Choose or pin",d:"Each person uses the newest personal model, the newest community model, or pins one dated model that never changes. The setting is real; the models are simulated."},
+  {id:"cloud",x:1090,y:585,g:"learn",s:"planned",side:"r",l:"Real cloud training",d:"GitHub Actions at 00:00 → Kaggle's free GPU. Wired up but switched off; the training script is an outline."},
+  // Around
+  {id:"dash",x:330,y:672,g:"around",s:"built",side:"r",l:"5-panel dashboard",d:"For the judges: Live view, Heard, AI decision, Confirmation, Spoken. Readable from 3 m.",w:"localhost:3000"},
+  {id:"bench",x:550,y:672,g:"around",s:"built",side:"r",l:"Test bench",d:"Drawn scenes, typed speech and Nod/Shake buttons: a full demo without a camera.",w:"/glasses/test"},
+  {id:"eval",x:740,y:672,g:"around",s:"built",side:"r",l:"Eval set",d:"19 synthetic cases plus real dysarthric speech (TORGO). On real words, a picture of the word board lifted first-try hits from 7/24 to 19/24."},
+  {id:"deploy",x:910,y:672,g:"around",s:"built",side:"r",l:"Laptop or cloud",d:"Runs on the laptop (phones join over Tailscale) or on Render behind a shared password."}
+];
+const E = [["tap","mic"],["mic","asr"],["upload","asr"],["asr","gem"],["asr","interp"],["gem","interp"],["cam","interp"],["point","interp"],["glasses","cam"],
+  ["helper","memory"],["memory","interp"],["interp","yesno"],["interp","nod"],["interp","tilt"],["interp","auto"],
+  ["yesno","tts"],["nod","tts"],["tilt","tts"],["auto","tts"],["tts","silent"],["yesno","queue"],
+  ["queue","nightly"],["nightly","community"],["community","personal"],["personal","pin"]];
+const by = Object.fromEntries(N.map(n=>[n.id,n]));
+const soft = s => s==="sim"||s==="planned"||s==="dropped";
+const R = 11;
+
+function marker(n){
+  const c = n.s==="dropped" ? "var(--grey)" : "var(--ink)";
+  const base = `<circle class="ring" r="${R}" fill="var(--bg)" stroke="${c}" stroke-width="3"${n.s==="planned"?' stroke-dasharray="4 3"':""}/>`;
+  if(n.s==="built") return `<circle class="ring" r="${R}" fill="var(--ink)" stroke="var(--ink)" stroke-width="3"/>`;
+  if(n.s==="check") return base+`<path d="M0,-${R-1.5}A${R-1.5},${R-1.5} 0 0 0 0,${R-1.5}Z" fill="var(--ink)"/>`;
+  if(n.s==="sim") return `<circle class="ring" r="${R}" fill="url(#hatch)" stroke="var(--ink)" stroke-width="3"/>`;
+  if(n.s==="dropped") return base+`<path d="M-6,-6L6,6M6,-6L-6,6" stroke="var(--grey)" stroke-width="2.5"/>`;
+  return base;
+}
+function edge(a,b){
+  if(a.x===b.x) return `M${a.x},${a.y+R}L${b.x},${b.y-R}`;
+  const dx=(b.x-a.x)/2;
+  return `M${a.x+R},${a.y}C${a.x+dx},${a.y} ${b.x-dx},${b.y} ${b.x-R},${b.y}`;
+}
+function label(n){
+  const t = n.l.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  return n.side==="r" ? `<text x="${R+9}" y="5">${t}</text>` : `<text y="${R+21}" text-anchor="middle">${t}</text>`;
+}
+
+const svg = document.getElementById("map");
+const heads = [["Capture",80],["Hear",290],["Understand",500],["Confirm",710],["Speak",900],["Learn",1090]];
+const loop = "M1090,492 L1090,530 Q1090,540 1080,540 L1010,540 Q1000,540 1000,530 L1000,64 Q1000,52 988,52 L302,52 Q290,52 290,64 L290,198";
+svg.innerHTML = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--bg)"/><rect width="2.2" height="5" fill="var(--ink)"/></pattern></defs>`
+ + heads.map(([t,x],i)=>`<text class="head" x="${x}" y="28" text-anchor="${i===5?"start":"middle"}" style="fill:${Object.values(L)[i]}">${t}</text>`).join("")
+ + `<path class="e" data-a="pin" data-b="asr" d="${loop}" stroke="${L.learn}" stroke-dasharray="2 9" stroke-width="4"/>`
+ + `<text class="note" x="645" y="44" text-anchor="middle">a better model goes back to hearing every night (simulated)</text>`
+ + `<line x1="60" x2="1200" y1="630" y2="630" stroke="var(--edge)"/><text class="head" x="80" y="677" style="fill:var(--mute)">Around it</text>`
+ + E.map(([a,b])=>{const A=by[a],B=by[b];return `<path class="e" data-a="${a}" data-b="${b}" d="${edge(A,B)}" stroke="${L[A.g]}"${soft(A.s)||soft(B.s)?' stroke-dasharray="9 7"':""}/>`}).join("")
+ + N.map(n=>`<g class="n" tabindex="0" role="button" aria-label="${n.l}" data-id="${n.id}" transform="translate(${n.x},${n.y})"><circle r="26" fill="transparent"/>${marker(n)}${label(n)}</g>`).join("");
+
+// Legend with counts
+const ico = s => `<svg width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true">${marker({s})}</svg>`;
+document.getElementById("legend").innerHTML = Object.keys(ST).map(s=>`<li>${ico(s)}${ST[s][0].replace(", needs a real-device check"," · needs a device check").replace(" for the demo","")} <b>${N.filter(n=>n.s===s).length}</b></li>`).join("");
+
+const card = document.getElementById("card");
+let current = null;
+function show(g){
+  const n = by[g.dataset.id];
+  current = n.id;
+  svg.classList.add("dim");
+  svg.querySelectorAll(".on").forEach(el=>el.classList.remove("on"));
+  g.classList.add("on");
+  svg.querySelectorAll(".e").forEach(e=>{
+    const o = e.dataset.a===n.id ? e.dataset.b : e.dataset.b===n.id ? e.dataset.a : null;
+    if(o){e.classList.add("on");svg.querySelector(`.n[data-id="${o}"]`).classList.add("on")}
+  });
+  card.innerHTML = `<h2></h2><div class="st">${ico(n.s)}<span></span></div><p></p>${n.w?'<div class="w"></div>':""}`;
+  card.querySelector("h2").textContent = n.l;
+  card.querySelector(".st span").textContent = ST[n.s][0];
+  card.querySelector("p").textContent = n.d;
+  if(n.w) card.querySelector(".w").textContent = "Where: "+n.w;
+  card.hidden = false;
+  const r = g.getBoundingClientRect(), cw = card.offsetWidth, ch = card.offsetHeight;
+  let x = r.right+12, y = r.top-10;
+  if(x+cw > innerWidth-16) x = r.left-cw-12;
+  if(x < 16) x = 16;
+  y = Math.max(16, Math.min(y, innerHeight-ch-16));
+  card.style.left = x+"px"; card.style.top = y+"px";
+}
+function hide(){current=null;card.hidden=true;svg.classList.remove("dim");svg.querySelectorAll(".on").forEach(el=>el.classList.remove("on"))}
+svg.querySelectorAll(".n").forEach(g=>{
+  g.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")show(g)});
+  g.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hide()});
+  g.addEventListener("click",e=>{e.stopPropagation();current===g.dataset.id?hide():show(g)});
+  g.addEventListener("focus",()=>show(g));
+  g.addEventListener("blur",hide);
+});
+document.addEventListener("click",hide);
+addEventListener("scroll",hide,{passive:true});
+document.querySelector(".scroll").addEventListener("scroll",hide,{passive:true});
+}
+</script>
+
+</html>
