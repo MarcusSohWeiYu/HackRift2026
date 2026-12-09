@@ -318,3 +318,8 @@ Template:
 
 ### 2026-12-09 · fix: wait for the natural Gemini voice instead of the robotic fallback
 - Feedback in the live test: the iPhone built-in voice sounds robotic. The phone now waits up to 8 s for a Gemini voice still being made ("pending"), 3 s for a "ready" one, and uses the built-in voice only when Gemini failed. Timing today: `gemini-3.8-flash-lite-tts` times out (32 s), `gemini-3.8-flash-tts` 5.6 s, `gemini-3.1-flash-tts-preview` 6.5 s (in use).
+
+### 2026-12-09 · fix: fast natural voice (ElevenLabs Flash), Gemini TTS streamed, TTS kept across runs (D-057)
+- Live test: robotic iPhone voice, then ~5 s waits for Gemini's voice (Yes at ~4.3 s, Gemini audio ready at ~9 s). Now ElevenLabs answers in ~0.2 s, louder (PCM + D-053 boost, -12.5 dB mean, same as Gemini). Gemini path streams (first audio 3.5 s vs 6.1 s, checked through the server). The server no longer drops voice from older runs, so repeats play at once.
+- Why the ElevenLabs key was "missing": both earlier sessions took it with a one-use private card marked "not saved to .env.local". It's now in `.env.local` (git-ignored).
+- Not checked: streamed Gemini playback on an iPhone (Web Audio); only the ElevenLabs path is live.

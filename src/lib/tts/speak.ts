@@ -86,14 +86,75 @@ export async function speak(s: { text: string; lang: Lang; audioUrl?: string }, 
   const key = voice && s.text ? cacheKey(voice, s.lang, s.text) : null;
   let blob = key ? await fromCache(key) : undefined;
   if (!blob && s.audioUrl && waitMs > 0) {
-    try {
-      const res = await fetch(s.audioUrl, { signal: AbortSignal.timeout(waitMs) });
-      if (res.ok) blob = await res.blob();
-    } catch {}
-    if (blob && key) void save(key, blob);
+    const r = await playStream(`${s.audioUrl}&stream=1`, waitMs);
+    if (r === true) return;
+    if (r) {
+      blob = r;
+      if (key) void save(key, blob);
+    }
   }
   if (blob && (await play(blob))) return;
   await builtIn(s.text);
+}
+
+// Streamed Gemini voice: 16-bit PCM chunks scheduled back to back on Web Audio as they arrive.
+let ctx: AudioContext | null = null;
+const live = new Set<AudioBufferSourceNode>();
+const audioCtx = () => (ctx ??= new AudioContext());
+
+/**
+ * Fetches the cloud voice. Streamed PCM (Gemini) is played as it arrives: true once played. A whole file
+ * (ElevenLabs) comes back as a Blob to play. False when nothing came within `waitMs`.
+ */
+async function playStream(url: string, waitMs: number): Promise<boolean | Blob> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), waitMs);
+  let t = 0;
+  let ac: AudioContext;
+  try {
+    const res = await fetch(url, { signal: abort.signal });
+    if (!res.ok || !res.body) return false;
+    if (!/l16/.test(res.headers.get("content-type") ?? "")) return await res.blob();
+    if (typeof AudioContext === "undefined") return false;
+    ac = audioCtx();
+    if (ac.state !== "running") await Promise.race([ac.resume(), new Promise((r) => setTimeout(r, 300))]);
+    if (ac.state !== "running") throw notAllowed("Audio blocked");
+    const rate = Number(/rate=(\d+)/.exec(res.headers.get("content-type")!)?.[1] ?? 24000);
+    const reader = res.body.getReader();
+    let carry = new Uint8Array(0);
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      clearTimeout(timer); // audio is flowing: no more deadline
+      const bytes = new Uint8Array(carry.length + value.length);
+      bytes.set(carry);
+      bytes.set(value, carry.length);
+      const n = bytes.length >> 1;
+      carry = bytes.slice(n * 2);
+      if (!n) continue;
+      const view = new DataView(bytes.buffer, 0, n * 2);
+      const buf = ac.createBuffer(1, n, rate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) ch[i] = view.getInt16(i * 2, true) / 32768;
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      src.connect(ac.destination);
+      src.onended = () => live.delete(src);
+      live.add(src);
+      // A small lead on the first chunk (and after a stall) so the next chunk arrives before this one ends.
+      t = Math.max(t, ac.currentTime + 0.25);
+      src.start(t);
+      t += n / rate;
+    }
+  } catch (e) {
+    if ((e as Error).name === "NotAllowedError") throw e;
+    if (!t) return false; // nothing arrived in time: the built-in voice speaks instead
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!t) return false;
+  await new Promise((r) => setTimeout(r, Math.max(0, (t - ac!.currentTime) * 1000)));
+  return true;
 }
 
 let unlocked = false;
@@ -103,11 +164,16 @@ export function unlockAudio() {
   if (unlocked || !a.paused) return; // never cut off a sentence that is already playing
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   a.play().then(() => (unlocked = true), () => {});
+  // Web Audio (the streamed voice) also needs a tap on iPhone; "playback" makes it ignore the silent switch.
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = "playback";
+  if (typeof AudioContext !== "undefined") void audioCtx().resume();
   // iOS also needs one utterance from a tap before the built-in voice can speak on its own.
   if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }
 
 export function stopSpeaking() {
   audioEl?.pause();
+  for (const src of live) src.stop();
   if ("speechSynthesis" in window) speechSynthesis.cancel();
 }
