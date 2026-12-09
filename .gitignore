@@ -53,5 +53,3 @@ data/patients.json
 # private notes with personal contact details
 *.local.md
 
-# local speech model weights (npm run asr)
-models/

@@ -15,8 +15,7 @@
     "demo:order": "node scripts/demo-order.mjs",
     "eval:clips": "node scripts/eval-clips.mjs",
     "demo": "sh scripts/demo.sh",
-    "glasses": "node scripts/glasses-cam.mjs",
-    "asr": "uv run scripts/asr_server.py"
+    "glasses": "node scripts/glasses-cam.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

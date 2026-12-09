@@ -407,3 +407,8 @@ Template:
 - Done: `npm run demo` starts the local speech model too when `VOCA_ASR_URL=http://127.0.0.1:8000` and nothing is on port 8000, prints when it's ready and stops it on Ctrl+C. `asr_server.py` reads `VOCA_ASR_MODEL` from `.env.local`. Until Dom's `r3_demo6` adapter is on the laptop, `VOCA_ASR_MODEL=base` (plain Whisper-medium, not tuned to slurred speech).
 - Checked: `npm run demo` on :3000 → "base: ready on mps in 3s"; two live turns heard by Voca (panel ②), 9.7 s cold, 5.2 s warm; model alone ~2.7 s a clip.
 - Files touched: scripts/demo.sh, scripts/asr_server.py, docs/DEMO-CHECKLIST.md
+
+### 2026-12-10 · Jeff (via Claude) · speech model back on Dom's Kaggle + ngrok (D-064)
+- Done: removed the laptop speech model (`scripts/asr_server.py`, `npm run asr`, the demo.sh auto-start, `models/`); Dom's Kaggle notebook already serves it through ngrok. `.env.local`: `VOCA_ASR_URL` = the ngrok link, `VOCA_ASR_MODEL=r3_demo6`. DEMO-CHECKLIST step 0 is the Kaggle Run All again. Feature map says Kaggle via ngrok, r3_demo6.
+- Checked: ngrok `/health` lists r2_general, r1_personal, r3_demo6; `npm run demo` + one clip on :3000 → heardBy "voca", 4.3 s turn; lint clean.
+- Files touched: scripts/demo.sh, scripts/asr_server.py (deleted), package.json, .env.example, .gitignore, README.md, src/lib/ai/voca.ts, docs/DEMO-CHECKLIST.md, docs/DECISIONS.md, docs/pages/feature-map.html
