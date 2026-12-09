@@ -195,3 +195,7 @@ Template:
 - Done: a new turn, retry or reset rebuilt the state without `companion`, so after the first sentence the dashboard thought no phone was there and spoke too. The flag is now kept like `glasses`; `src/lib/pipeline.check.ts` covers it.
 - Gotchas: the flag is set when the companion's stream connects, so after this fix reload `/companion` once (or wait for it to reconnect).
 - Files touched: src/lib/pipeline.ts, src/lib/pipeline.check.ts, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · revert: Gemini voice for the demo · main
+- Done: D-050. `CLOUD_VOICE = true`; the voice picker and "Hear it" are back in the companion's settings.
+- Files touched: src/config.ts, docs/DECISIONS.md, docs/WORKLOG.md.

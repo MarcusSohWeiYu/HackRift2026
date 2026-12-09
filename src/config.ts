@@ -42,7 +42,7 @@ export const config = {
 } as const;
 
 /** false: the phone's built-in voice speaks at once after Yes (no 3–4 s Gemini TTS wait, no TTS calls). true: Gemini voice. */
-export const CLOUD_VOICE = false;
+export const CLOUD_VOICE = true;
 
 /** Gemini voices the wearer can pick on the companion (checked by ear-test, 2026-12-08). */
 export const VOICES = [
