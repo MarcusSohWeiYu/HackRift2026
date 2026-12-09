@@ -451,15 +451,15 @@ figure.phone img{border-radius:34px;object-fit:cover;background:#fff}
 </section><section class="slide dark ">
 <div class="hdr"><span class="logo">VOCA</span><span class="date">HackRift 2026</span></div>
 
-<h2 class="title">DOES CONTEXT HELP? SOMEWHAT</h2>
-<figure class="ctx-chart"><img src="eval-context-chart.svg" alt="Chart: share of synthetic café orders where Voca's first sentence was right, audio only versus with the menu and conversation, by mild, moderate and severe speech"></figure>
-<div class="ctx-side"><!-- NUMBERS FROM F12 (v2 run, D-055) -->
-  <div><b>15 / 30</b><span>right first try with the menu + conversation (17 in the top 3)</span></div>
-  <div><b>10 / 30</b><span>from audio alone, same run</span></div>
-  <div><b>3 vs 1</b><span>of 10 severe clips, with vs without context</span></div>
+<h2 class="title">SEEING THE CHOICES HELPS</h2>
+<figure class="ctx-chart"><img src="eval-real-chart.svg" alt="Chart: real recordings of people with dysarthria (CP or ALS) saying one word; share right first time, audio only versus with an 8-word board in view, by severity"></figure>
+<div class="ctx-side"><!-- NUMBERS FROM REAL-SPEECH EVAL (docs/eval-real-ab-2026-12-09.json) + F12 v2 -->
+  <div><b>0 → 8 / 12</b><span>severe real clips right first time, audio only vs with a word board</span></div>
+  <div><b>7 → 19 / 24</b><span>all real clips, same run (guessing = 3 / 24)</span></div>
+  <div><b>10 → 15 / 30</b><span>synthetic café sentences with a menu: a smaller gain, within noise</span></div>
 </div>
-<p class="ctx-cap"><b>Context changes the guesses, but doesn’t yet reliably fix severe speech.</b> That’s why Sam confirms every sentence.</p>
-<p class="foot"><!-- NUMBERS FROM F12 -->30 synthetic café orders (Kokoro voice, 10 per level), drawn menu boards, Gemini 3.5 Flash-Lite, one run, 9 Dec 2026, after a prompt fix (D-055) that stopped the menu overwriting what was said in several cases (scripts/context-ab.mjs; docs/eval-context-ab-2026-12-09-v2.json). n = 10 per level: the differences are within run-to-run noise. Not real users.</p>
+<p class="ctx-cap"><b>Seeing the choices turns unclear words into the right one. Full sentences gain less.</b> That’s why Sam confirms every sentence.</p>
+<p class="foot">Real: TORGO recordings (Rudzicz et al. 2012) of 8 speakers with dysarthria from CP or ALS, 24 single words, board of 8 similar words, Gemini 3.5 Flash-Lite, one run, 9 Dec 2026 (scripts/context-ab.mjs; docs/eval-real-ab-2026-12-09.json). Single words on a closed board are easier than open sentences. Synthetic: 30 café orders, Kokoro voice, one run after D-055 (docs/eval-context-ab-2026-12-09-v2.json). Not yet tried with a real user.</p>
 </section><section class="slide light ">
 <div class="hdr"><span class="logo">VOCA</span><span class="date">HackRift 2026</span></div>
 

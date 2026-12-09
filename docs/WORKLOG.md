@@ -299,3 +299,7 @@ Template:
 - Not done / next: deck/QA-PREP/SUBMISSION not touched (another agent); the claim is at the end of the new section. Not tested: real sentences with context, spontaneous speech.
 - Gotchas: single words on an 8-word board is a closed set, much easier than sentences; say so whenever the number is quoted. TORGO audio is academic-use only and not redistributable: it stays in git-ignored `data/datasets/torgo-board/`. Needs `uv run --with pyarrow` (no repo dependency) and ~650 MB of parquet (pass a cache dir as the first argument).
 - Files touched: scripts/make-torgo-board.py, scripts/context-ab.mjs, scripts/real-chart.mjs, docs/RESEARCH-speech.md, docs/STATUS.md, docs/WORKLOG.md, docs/eval-real-ab-2026-12-09.json, docs/eval-real-cases-2026-12-09.json, docs/eval-real-chart.svg, docs/eval-real-chart.png.
+
+### 2026-12-09 · Jeff (via Claude) · real-speech result into the pitch
+- Deck slide 11 is now "Seeing the choices helps": the real TORGO + board chart (eval-real-chart.svg) leads; synthetic café result kept as the third fact. Rendered at 1920×1080, title fits, no overflow.
+- README evidence, PITCH honest limits, QA-PREP evidence + severe-speech risk, SUBMISSION results table all carry the same numbers (19/24 vs 7/24; severe 8/12 vs 0/12; single words, one run). Recounted from docs/eval-real-ab-2026-12-09.json.

@@ -39,6 +39,7 @@ Sources: [Gemini API pricing](https://aistudio.google.com/docs/pricing) (Gemini 
 Say the real numbers, and that they are small tests:
 - **12 clips of a real speaker with CP** (public interview, audio only, no picture): 4–5 of 12 right first try (D-040). Bigger models weren't better on short clips and took 11–15 s.
 - **30 real TORGO sentences** (speakers with CP/ALS, audio only): mild 11/15, severe 2/15 (RESEARCH-speech.md).
+- **Real speech + a board** (24 TORGO single words, 8 speakers with CP or ALS, one run): with an 8-word board in view **19/24** right first time vs **7/24** audio only; severe **8/12 vs 0/12**. Guessing would get ~3/24; the odds of 8+/12 severe by chance are about 2 in 100,000. Caveats: single words on a closed board are easier than open sentences; read speech in a lab; TORGO doesn't say which speakers have CP vs ALS; 2 of the 8 severe wins are loose matches ("Yeah" → Chair), so part of the gain is the board narrowing the choice (RESEARCH-speech.md).
 - **19 synthetic ordering/chat cases** (stand-in voices, with picture + conversation): 13–15 of 19 right first try (STATUS F12).
 - **With vs without context** (F12, 30 synthetic café orders, v2 run after the D-055 prompt fix, one run): with menu + conversation **15/30** right first try (17/30 in the top 3) vs audio only **10/30**. Severe: 3/10 with context vs 1/10 audio only. n = 10 per level, one run, synthetic speech: these differences are within run-to-run noise. The prompt fix stopped the menu overwriting what was said in several cases (v1 had 14/30 both ways). Say: "context changes the guesses, but doesn't yet reliably fix severe speech; that's why every sentence is confirmed." <!-- NUMBERS FROM F12 -->
 - **Not tested with a real user with CP yet.** That's why every sentence waits for a Yes.
@@ -103,7 +104,7 @@ All of this is **planned**. No partner, pilot site or funder has agreed yet; we'
 **Risks and what we'd do:**
 - *Needs internet.* Works on phone data today (Render, D-031). Later: a few saved phrases that work offline, and an on-device hearing model (the hearing step is swappable, D-054). Not built.
 - *Bystanders in the camera (PDPA).* Q5: one picture per turn, only when the person speaks, never stored; pilot adds consent, a visible notice, paid tier.
-- *Severe speech is still hard* (TORGO severe 2/15; context A/B severe 3/10). Nothing is said without a Yes; a helper's fix is used next time (Q3b). The pilot will show who it helps and who it doesn't.
+- *Severe speech is still hard* (TORGO severe sentences 2/15 audio only; synthetic context A/B severe 3/10). With the choices in view it improves (TORGO severe single words 0/12 → 8/12 with a board). Nothing is said without a Yes; a helper's fix is used next time (Q3b). The pilot will show who it helps and who it doesn't.
 
 **Who it reaches first:** CPAS serves close to 200 adults with CP ([CPAS Adult Services](https://cpas.org.sg/adult-services/)); TTSH's adult Speech Therapy department also provides paediatric services to CPAS ([NHG Health](https://www.nhghealth.com.sg/find-care/Service/ttsh-speech-therapy)); ISAAC Singapore is the Singapore chapter of the international AAC society and connects AAC users, families and therapists ([isaac-singapore.org](https://isaac-singapore.org/)).
 

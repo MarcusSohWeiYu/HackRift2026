@@ -33,6 +33,7 @@ Ordering food at a hawker stall is the main story: the person looks at the menu,
 ## Honest limits (say these)
 
 - 4–5 of 12 right first try in an early informal test with the default model (clips of a speaker with CP from a public interview, D-040).
+- Real dysarthric speech + a board (TORGO, 8 speakers with CP or ALS, 24 single words, one run): right first time 19/24 with an 8-word board vs 7/24 audio only; severe 8/12 vs 0/12. Say "with the choices in view, Voca picked the right word for 8 of 12 severe clips, up from 0", and always add "single words, one run". Never "Voca understands severe CP speech".
 - Context (menu + conversation), 30 synthetic café orders, one run: 15/30 right first try with context vs 10/30 audio only; severe 3/10 vs 1/10. Within noise (n = 10 per level). Say "context changes the guesses, but doesn't yet reliably fix severe speech; that's why every sentence is confirmed."
 - Learns with use, synthetic speech, one run: after a helper fixed each of 12 wrong sentences once, 7 of 12 new recordings were right first try, up from 1 of 12 (top 3: 2 → 8); 5 unrelated sentences unchanged. Best case: the fixes cover exactly the sentences tested. Say "after one fix per sentence", never "it learns your voice".
 - The hearing step now uses a fixed seed (D-056): the same recording is heard the same way (10/10 vs 4/10). That's repeatability, not accuracy.
