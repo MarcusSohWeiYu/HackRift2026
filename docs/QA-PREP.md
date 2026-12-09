@@ -93,7 +93,7 @@ Quotes: only anonymous ("a speech therapy student"), and **we still need their p
 
 ## 12. What happens after HackRift? Who pays? (founders, NCS, GovTech)
 
-All of this is **planned**. No partner, pilot site or funder has agreed yet; we're writing to CPAS and ISAAC Singapore.
+All of this is **planned**. No partner, pilot site or funder has agreed yet. We contacted organisations during the hackathon, but in the time we had we only interviewed two speech therapy students. That's why our ask is for introductions.
 
 1. **Pilot, 5 people.** Adults with CP and dysarthria who can confirm a guess, each with their own speech therapist, with written consent. Same everyday tasks (order from a menu, answer a question) with Voca and with how they manage today. Measure: right first try (and in the top 3), seconds from starting to speak until the listener has the message, how many Nos, and whether they'd use it again. Success = Voca beats their current way for some people; report it even if it doesn't.
 2. **Clip-on.** Build the ~US$50 XIAO ESP32S3 camera (the server already accepts its API, D-051, D-052); test battery, comfort and nods while worn.

@@ -86,7 +86,7 @@ Latency: transcript ~1.4 s, first sentence ~3.3–3.9 s, voice ~3–4 s after Ye
 
 ## Next steps (planned; no partner or funder has agreed yet)
 
-1. **Pilot with 5 people:** adults with CP and their speech therapists, with written consent (we're writing to CPAS and ISAAC Singapore). Same everyday tasks with Voca and with how they manage today; measure right first try, seconds until the listener has the message, number of Nos, and whether they'd use it again.
+1. **Pilot with 5 people:** adults with CP and their speech therapists, with written consent, through groups such as CPAS, ISAAC Singapore or hospital speech therapy (none has agreed yet). Same everyday tasks with Voca and with how they manage today; measure right first try, seconds until the listener has the message, number of Nos, and whether they'd use it again.
 2. **Build the clip-on** (XIAO ESP32S3 Sense, ~US$50 in parts, an estimate); the server already accepts its API (D-051, D-052). Test battery, comfort and nods while worn.
 3. **Funding route:** Singapore's Assistive Technology Fund (SG Enable) subsidises up to 90% of an assessed device, lifetime cap S$40,000, applied for by a therapist at a public hospital or social service agency; it doesn't cover consumables ([Enabling Guide](https://www.enablingguide.sg/im-looking-for-disability-support/assistive-technology/assistive-technology-fund)). With pilot evidence, ask SG Enable whether the clip-on qualifies. Pilot funding: the ELI Grant for disability innovation ([eli-grant.sg](https://www.eli-grant.sg/)).
 4. Head-tilt Yes/No and a gesture-mode setting (D-037, D-038). Paid tier or Vertex AI, accounts and consent for real data. Local words and languages; an optional custom slurred-speech model in the hearing step (D-054).

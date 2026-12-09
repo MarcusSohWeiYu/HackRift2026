@@ -303,3 +303,7 @@ Template:
 ### 2026-12-09 · Jeff (via Claude) · real-speech result into the pitch
 - Deck slide 11 is now "Seeing the choices helps": the real TORGO + board chart (eval-real-chart.svg) leads; synthetic café result kept as the third fact. Rendered at 1920×1080, title fits, no overflow.
 - README evidence, PITCH honest limits, QA-PREP evidence + severe-speech risk, SUBMISSION results table all carry the same numbers (19/24 vs 7/24; severe 8/12 vs 0/12; single words, one run). Recounted from docs/eval-real-ab-2026-12-09.json.
+
+### 2026-12-09 · Jeff (via Claude) · outreach closed
+- Team decision: no more interviews before submission. Marcus contacted organisations; in the time available only the two speech therapy students were interviewed. QA-PREP and SUBMISSION no longer say "we're writing to CPAS and ISAAC Singapore"; the deck's ask (introductions for a pilot) stays.
+- Demo video: Marcus will add it to the repo; review it then.
