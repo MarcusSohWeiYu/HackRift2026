@@ -51,7 +51,7 @@ export function Companion() {
     if (mic.recording) send(mic.recording);
   }, [mic.recording]);
 
-  // Pause while Voca thinks, asks or speaks (it must not hear itself), and a moment after it spoke.
+  // Pause while Voca speaks (it must not hear itself) and a moment after; while it thinks or asks, clips are context only.
   const wasSpeaking = s.phase === "speaking";
   useEffect(() => {
     if (!wasSpeaking) return;
@@ -63,7 +63,7 @@ export function Companion() {
     const id = setTimeout(() => setNow(Date.now()), quietUntil - Date.now());
     return () => clearTimeout(id);
   }, [quietUntil]);
-  // The wearer's voice level, set on this phone: quieter voices (other people, farther away) don't start a clip.
+  // The wearer's voice level, set on this phone: quieter clips (other people, farther away) are context only.
   const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
   // Holding to speak: always-listening lets go of the mic first (iPhone won't open it twice).
   const [holding, setHolding] = useState(false);
@@ -71,7 +71,10 @@ export function Companion() {
   useEffect(() => {
     if (holding) startHold();
   }, [holding]);
-  const auto = useAutoListen(always && !muted && s.phase !== "speaking" && !holding, ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
+  // Always listening hears everyone: the wearer's clips start a turn, the rest is what the other person said.
+  const onAutoClip = (r: { audio: string; mime: string }, wearer: boolean) =>
+    ready && wearer ? sendClip(r) : control({ action: "context", audio: r.audio, audioMime: r.mime });
+  const auto = useAutoListen(always && !muted && s.phase !== "speaking" && !holding, !listening && now >= quietUntil, onAutoClip, wearerLevel);
   const [calibrating, setCalibrating] = useState(false);
   const setMyLevel = async () => {
     setCalibrating(true);

@@ -141,7 +141,8 @@ export type ControlBody =
   | { action: "dismiss" } // "Say this?" ignored for a while: drop it, keep the conversation
   | { action: "voice"; voice: string } // the wearer's voice (one of config VOICES)
   | { action: "auto-speak"; on: boolean } // "Auto-speak clear speech": skip "Say this?" for clear speech (off by default)
-  | { action: "camera"; on: boolean }; // the glasses camera, switched on/off from the companion
+  | { action: "camera"; on: boolean } // the glasses camera, switched on/off from the companion
+  | { action: "context"; audio: string; audioMime: string }; // always-listening clip heard while Voca was busy: kept as conversation context only
 
 export type TtsStatus = "none" | "pending" | "ready" | "failed";
 

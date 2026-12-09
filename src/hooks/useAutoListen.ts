@@ -9,7 +9,7 @@ const STOP_RMS = 0.015; // below this counts as quiet (lower than START so a sof
 const QUIET_MS = 1300; // pause that ends a clip; aphasic speech has long gaps, so not too short
 const MIN_MS = 500; // shorter bursts (a cough, a clink) are dropped
 const MAX_MS = 12_000; // a partner question + the reply fit in this
-/** With a set voice level, only sound at least this share of the wearer's level starts a clip (others are farther from the mic). */
+/** With a set voice level, a clip that peaks below this share of the wearer's level is someone else (farther from the mic). */
 const LEVEL_SHARE = 0.7;
 const CALIBRATE_MS = 4000;
 const MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
@@ -17,21 +17,22 @@ const MIMES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;c
 export type AutoStatus = "off" | "starting" | "waiting" | "hearing" | "paused" | "denied" | "unavailable";
 
 /**
- * `wearerLevel` (from calibrate(), kept by the caller) raises the start level so quieter, farther voices don't start a clip.
- * `active` false pauses it (while Voca thinks or speaks, so it never records its own voice).
+ * Hears everyone, so the other person's words reach Voca as conversation context.
+ * `wearerLevel` (from calibrate(), kept by the caller) marks quieter, farther clips as someone else (`wearer` false).
+ * `active` false pauses it (while Voca speaks, so it never records its own voice).
  * Each finished clip arrives through onClip. The mic stays open between clips.
  */
-export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Recording) => void, wearerLevel?: number) {
+export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Recording, wearer: boolean) => void, wearerLevel?: number) {
   const [status, setStatus] = useState<AutoStatus>("off");
   const activeRef = useRef(active);
   const clipRef = useRef(onClip);
-  const startRef = useRef(START_RMS);
+  const wearerRef = useRef(0);
   /** Speech-level samples while calibrating; null otherwise. */
   const calRef = useRef<number[] | null>(null);
   useEffect(() => {
     activeRef.current = active;
     clipRef.current = onClip;
-    startRef.current = wearerLevel ? Math.max(START_RMS, wearerLevel * LEVEL_SHARE) : START_RMS;
+    wearerRef.current = wearerLevel ? wearerLevel * LEVEL_SHARE : 0;
   });
 
   useEffect(() => {
@@ -66,19 +67,21 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
       let chunks: Blob[] = [];
       let startedAt = 0;
       let lastLoud = 0;
+      let peak = 0;
 
       const finish = (keep: boolean) => {
         const r = rec;
         rec = null;
         if (!r || r.state === "inactive") return;
         const ms = performance.now() - startedAt;
+        const wearer = peak >= wearerRef.current;
         r.onstop = () => {
           if (!keep || ms < MIN_MS || !chunks.length) return;
           const blob = new Blob(chunks, { type: r.mimeType });
           const reader = new FileReader();
           reader.onload = () => {
             const url = reader.result as string;
-            clipRef.current({ audio: url.slice(url.indexOf(",") + 1), mime: r.mimeType.split(";")[0] || "audio/webm", url: "", ms });
+            clipRef.current({ audio: url.slice(url.indexOf(",") + 1), mime: r.mimeType.split(";")[0] || "audio/webm", url: "", ms }, wearer);
           };
           reader.readAsDataURL(blob);
         };
@@ -98,16 +101,18 @@ export function useAutoListen(enabled: boolean, active: boolean, onClip: (r: Rec
           setStatus("paused");
         } else if (!rec) {
           setStatus("waiting");
-          if (rms > startRef.current) {
+          if (rms > START_RMS) {
             chunks = [];
             rec = new MediaRecorder(stream!, mimeType ? { mimeType } : undefined);
             rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
             rec.start();
             startedAt = lastLoud = now;
+            peak = rms;
             setStatus("hearing");
           }
         } else {
           if (rms > STOP_RMS) lastLoud = now;
+          peak = Math.max(peak, rms);
           if (now - lastLoud > QUIET_MS || now - startedAt > MAX_MS) finish(true);
         }
         raf = requestAnimationFrame(tick);

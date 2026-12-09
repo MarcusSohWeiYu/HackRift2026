@@ -96,6 +96,11 @@ export function validateControl(b: unknown): ControlBody | string {
       const mime = audioMimeOf(b.audioMime);
       return mime ? { action: b.action, audio: b.audio, audioMime: mime } : "audioMime must be an audio/* type";
     }
+    case "context": {
+      if (!isBase64(b.audio, MAX_AUDIO_CHARS)) return "audio must be a base64 string up to ~2 MB";
+      const mime = audioMimeOf(b.audioMime);
+      return mime ? { action: b.action, audio: b.audio, audioMime: mime } : "audioMime must be an audio/* type";
+    }
     case "retry":
     case "reset":
     case "spoken":
@@ -110,7 +115,7 @@ export function validateControl(b: unknown): ControlBody | string {
     case "browse":
       return b.delta === 1 || b.delta === -1 ? { action: "browse", delta: b.delta } : "delta must be 1 or -1";
     default:
-      return "action must be capture-request, retry, reset, spoken, browse, dismiss, voice, auto-speak or camera";
+      return "action must be capture-request, retry, reset, spoken, browse, dismiss, voice, auto-speak, camera or context";
   }
 }
 

@@ -338,3 +338,9 @@ Template:
 - Live test: after the mic was used, the iPhone played Voca's voice at call volume (quiet). `useSpeaker` now sets `navigator.audioSession.type = "playback"` (media volume) only while a confirmed sentence plays, and back to `"auto"` after, so the mic still opens next turn (the mic is always closed while speaking). The "Hear it" sample is left alone because always-listening may still hold the mic then.
 - Checked: typecheck, lint, build; WebKit accepts auto → playback → auto. Not checked: loudness and the next mic turn on a real iPhone.
 - Demo setup note: the UGREEN USB webcam is the glasses camera now (`CAMERA="UGREEN Camera" npm run glasses`).
+
+### 2026-12-09 · feat: always listening keeps what other people say as context (D-059)
+- `useAutoListen` starts a clip for any voice and tags it `wearer` by the clip's peak vs the set voice level; it now pauses only while Voca speaks (and 1.2 s after), not while thinking or asking.
+- Companion: wearer clip while ready → a turn as before; anything else → new control action `context` (types, validate, session `hearContext`): one transcript call, saved as a partner turn. The server logs each turn as `context partner: "…"` / `context wearer: "…"`.
+- Daily Gemini cap 600 → 3000 (`config.geminiDailyCalls`).
+- Checked: typecheck, lint, build; on a separate server on port 3001 (live session untouched) a clear `say` clip and a two-voice clip both became partner turns. Known limit: an unlabelled clip with both voices can keep the wearer's reply in the partner line. Not tested on a real iPhone yet.
