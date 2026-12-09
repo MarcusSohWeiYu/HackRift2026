@@ -22,8 +22,10 @@ BASE = "openai/whisper-medium"
 ROOT = Path(__file__).resolve().parent.parent / "models" / "asr"
 CHAINS = {"r1_personal": ["r1_general", "r1_personal"]}  # adapters trained on top of another one
 SR, MAX_SEC, MAX_BYTES = 16000, 30, 8_000_000
-# Models to load: argv or VOCA_ASR_MODEL (the app's choice); each int8 model takes ~1 GB of RAM.
-NAMES = sys.argv[1:] or [os.environ.get("VOCA_ASR_MODEL", "r3_demo6")]
+# Models to load: argv, else VOCA_ASR_MODEL from the env or .env.local (the app's choice); ~1 GB of RAM each.
+ENV = Path(__file__).resolve().parent.parent / ".env.local"
+LOCAL = dict(l.split("=", 1) for l in ENV.read_text().splitlines() if l.startswith("VOCA_ASR_MODEL=")) if ENV.is_file() else {}
+NAMES = sys.argv[1:] or [(os.environ.get("VOCA_ASR_MODEL") or LOCAL.get("VOCA_ASR_MODEL") or "base").strip()]
 
 
 def build(name: str) -> Path:

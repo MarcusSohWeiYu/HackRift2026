@@ -15,6 +15,14 @@ if [ -n "$old" ]; then
   sleep 1
 fi
 
+asr=""
+if grep -q '^VOCA_ASR_URL=http://127.0.0.1:8000' .env.local 2>/dev/null && ! lsof -tiTCP:8000 -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Starting Voca's speech model on this laptop (log: /tmp/voca-asr.log)…"
+  uv run scripts/asr_server.py >/tmp/voca-asr.log 2>&1 &
+  asr=$!
+  trap 'kill $asr 2>/dev/null; exit 0' INT TERM
+fi
+
 echo "Building…"
 npm run build --silent >/tmp/voca-build.log 2>&1 || { tail -30 /tmp/voca-build.log; echo "Build failed (full log: /tmp/voca-build.log)"; exit 1; }
 
@@ -23,7 +31,7 @@ if [ -x "$TS" ] && "$TS" serve --bg --https=8443 http://localhost:3000 >/dev/nul
   host=$("$TS" status --json 2>/dev/null | python3 -c "import sys,json;print(json.load(sys.stdin)['Self']['DNSName'].rstrip('.'))" 2>/dev/null || true)
   [ -n "$host" ] && phone="https://$host:8443"
   # Only on Ctrl+C: if a newer `npm run demo` replaced this server, it owns the phone link now.
-  trap '"$TS" serve --https=8443 off >/dev/null 2>&1 || true; exit 0' INT TERM
+  trap '"$TS" serve --https=8443 off >/dev/null 2>&1 || true; [ -n "$asr" ] && kill $asr 2>/dev/null; exit 0' INT TERM
 fi
 
 echo ""
@@ -37,6 +45,7 @@ if [ -n "$phone" ]; then
 else
   echo "  Phones: Tailscale isn't running, so phones can't connect. Open the Tailscale app and rerun."
 fi
+[ -n "$asr" ] && { for i in $(seq 1 60); do grep -q "ready on" /tmp/voca-asr.log && break; sleep 1; done; echo "  Speech model: $(grep -m1 'ready on' /tmp/voca-asr.log || echo 'not ready, see /tmp/voca-asr.log (Gemini hears meanwhile)')"; }
 echo "  Laptop webcam instead:    http://localhost:3000/glasses"
 echo ""
 echo "  Point with the glasses phone, HOLD to speak on the wheelchair phone. Yes/No there, or nod the glasses."

@@ -402,3 +402,8 @@ Template:
 - Checked: plain Whisper-medium (`base`) on an M1: ~2.3 s a sentence on the Apple GPU (3.3 s CPU), same text; full turn on an isolated port-3001 copy with `VOCA_ASR_URL=http://127.0.0.1:8000` → panel ② heard by Voca, 4.2 s to 3 suggestions; typecheck (after build), lint, build.
 - Not done / next: the `r3_demo6` adapter is in Dom's private Kaggle dataset (403 for Jeff's account); once it's in `models/asr/adapters/r3_demo6/`, run `npm run asr` and check a few of Jeff's clips.
 - Files touched: scripts/asr_server.py, package.json, .gitignore, .env.example, src/lib/ai/voca.ts, F21 files removed, README.md, docs/DEMO-CHECKLIST.md, docs/DECISIONS.md, docs/STATUS.md, docs/pages/*
+
+### 2026-12-10 · Jeff (via Claude) · local speech model hears first by default
+- Done: `npm run demo` starts the local speech model too when `VOCA_ASR_URL=http://127.0.0.1:8000` and nothing is on port 8000, prints when it's ready and stops it on Ctrl+C. `asr_server.py` reads `VOCA_ASR_MODEL` from `.env.local`. Until Dom's `r3_demo6` adapter is on the laptop, `VOCA_ASR_MODEL=base` (plain Whisper-medium, not tuned to slurred speech).
+- Checked: `npm run demo` on :3000 → "base: ready on mps in 3s"; two live turns heard by Voca (panel ②), 9.7 s cold, 5.2 s warm; model alone ~2.7 s a clip.
+- Files touched: scripts/demo.sh, scripts/asr_server.py, docs/DEMO-CHECKLIST.md
