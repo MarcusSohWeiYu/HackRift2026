@@ -185,3 +185,29 @@ export type StreamEvents = {
   /** For the glasses: do something now. */
   command: { type: "capture-request"; t: number };
 };
+
+/** One confirmed sentence saved for nightly training (opt-in). `keep: false` = reworded, not used to train. */
+export type LearnClip = { id: string; said: string; heard: string; wer: number; keep: boolean; mime: string; at: string };
+/** One nightly training run. `simulated`: training and test scores are simulated for the demo (no cloud GPU run). */
+export type LearnNight = {
+  night: number;
+  at: string;
+  realClips: number;
+  simClips: number;
+  kept: number;
+  oldWer: number;
+  newWer: number;
+  accepted: boolean;
+  model: string;
+  simulated: boolean;
+};
+export type LearnStep = "collect" | "filter" | "upload" | "train" | "test" | "decide";
+/** GET /api/learn: the queue, the nightly history and the run in progress. */
+export type LearnStatus = {
+  optIn: boolean;
+  model: string;
+  nextRunAt: string;
+  queue: LearnClip[];
+  nights: LearnNight[];
+  run: { step: LearnStep; progress: number; night: Partial<LearnNight> } | null;
+};

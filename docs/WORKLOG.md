@@ -371,3 +371,10 @@ Template:
 - Users have limited hand control: Mic and Camera are now two big buttons (80 px tall, half width each) under the header, not small pills. Settings and close buttons grew to 56 px.
 - New setting "Tap to speak": tap once to start, tap again to stop, instead of press-and-hold. Kept per phone (localStorage `voca-tap-to-speak`), off by default. The clip also ends at the usual max length.
 - Checked: typecheck, lint, build; Chrome at phone width on a port-3001 test server: tap → "Tap to stop · 1.4s", tap → "Tap to speak". Not checked on a real iPhone.
+
+### 2026-12-10 · F21: nightly learning page (/learning) — real clip queue, simulated training (D-061)
+- `/learning`: today's confirmed clips (play, train/reworded tag, delete), the night's 6 steps lighting up (collect → filter → upload → train → test → switch only if better), and a word-error chart per night. "Skip to 12:00 am" runs a night in ~15 s; a server timer also runs one at 00:00.
+- Real: opt-in, clips saved on Yes (`saveConfirmed` in `src/lib/server/learn.ts`, called from `confirm()`), the reworded filter, the batch leaving the queue (`data/learn/batches/night-N`). Simulated (labelled on the page): training and the test scores. Quiet days are topped up to 30 clips with simulated ones, shown as "N real + M simulated".
+- Off-by-default real path: `.github/workflows/nightly-train.yml` + `cloud/nightly/` (Kaggle GPU). `train.py` is an outline only.
+- Types: added `LearnClip`, `LearnNight`, `LearnStep`, `LearnStatus` to `types.ts` (additions, not breaking).
+- Checked: `npx tsx src/lib/server/learn.check.ts`; typecheck, lint, build; Chrome on an isolated port-3001 copy: 3 seeded clips (2 train, 1 reworded), 3 nights run, chart 49 → 46.4 → 43.2 → 40.6, bad clip id → 404, phone width. Not checked: a real Yes on the phone saving a clip (needs the live pipeline).

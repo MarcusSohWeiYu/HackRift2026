@@ -1,0 +1,31 @@
+# Nightly learning (D-061): 12 am Singapore time, train tonight's model on Kaggle's free GPU.
+# OFF until the repo variable NIGHTLY_TRAINING is "on" and the KAGGLE_USERNAME / KAGGLE_KEY secrets are set.
+# Not run yet: the demo's /learning page simulates this run.
+name: nightly-train
+on:
+  schedule:
+    - cron: "0 16 * * *" # 16:00 UTC = 00:00 SGT
+  workflow_dispatch:
+jobs:
+  train:
+    if: vars.NIGHTLY_TRAINING == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install kaggle
+      # The notebook reads today's clip batch + the current adapter from private Kaggle datasets.
+      - run: kaggle kernels push -p cloud/nightly
+      - name: Wait for the GPU run
+        run: |
+          for i in $(seq 1 100); do
+            s=$(kaggle kernels status "$KAGGLE_USERNAME/voca-nightly-train")
+            echo "$s"
+            case "$s" in *complete*) exit 0;; *error*|*cancel*) exit 1;; esac
+            sleep 60
+          done
+          exit 1
+      - run: kaggle kernels output "$KAGGLE_USERNAME/voca-nightly-train" -p out && cat out/metrics.json

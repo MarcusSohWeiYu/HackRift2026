@@ -5,6 +5,7 @@ import { transcribeAudio } from "@/lib/ai/gemini";
 import { getStore } from "@/lib/store/Store";
 import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, HelperTurn, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
+import { saveConfirmed } from "./learn";
 import { audioUrl, pregenerate, setVoice, ttsStatuses, voiceOn } from "./tts";
 import { mark } from "./timing";
 
@@ -189,6 +190,8 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
   const next = dispatch({ type: "yes", audioUrl: url });
   if (!next.spoken) return false;
   addTurn("wearer", next.spoken.text);
+  const cap = getCapture();
+  if (cap?.run === s.run) void saveConfirmed(cap.audio, cap.audioMime, next.spoken.text, heardOf(s.result));
   // Nobody may be playing the voice (no dashboard open, sound blocked): don't stay in "speaking" forever.
   const run = next.run;
   setTimeout(() => getState().run === run && dispatch({ type: "spoken" }), SPEAK_MAX_MS);

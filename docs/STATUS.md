@@ -19,7 +19,7 @@ _Last checked against the code: 2026-12-09 (commit b1a38b2, final judge pass)._
 | | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
 | F13 Eval dataset (19 synthetic + 30 real TORGO + 24 TORGO words on a board + 72 fake; interviews next) · all | | | F02 Voice capture |
 | | | F14 UI polish · Jeff · check on the real projector | F04 AI interpreter |
-| F15 Demo kit · Dom | | F20 Voca speech model + audio upload · Dom · needs a live Colab run | F05 AI decision panel |
+| F15 Demo kit · Dom | | F20 Voca speech model + audio upload · Dom · needs a live Colab run<br>F21 Nightly learning (/learning, simulated training) · Jeff · needs a real Yes on the phone | F05 AI decision panel |
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |
 | | | | F07 Speak out |
 | | | | F09 Personal memory |
