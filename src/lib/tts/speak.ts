@@ -82,6 +82,43 @@ export async function clearSavedVoice() {
  * `waitMs`: how long to wait for the cloud voice before the built-in voice speaks; 0 = don't fetch it.
  */
 export async function speak(s: { text: string; lang: Lang; audioUrl?: string }, waitMs = 1500): Promise<void> {
+  const k = typeof Audio === "undefined" ? null : silentLoop();
+  void k?.play().catch(() => {});
+  try {
+    await speakNow(s, waitMs);
+  } finally {
+    k?.pause();
+  }
+}
+
+// iPhone's silent switch mutes Web Audio (the streamed voice) and the built-in voice, but not <audio>.
+// A silent <audio> loop playing alongside moves the page to the media channel, so Voca is heard in silent mode.
+let loop: HTMLAudioElement | null = null;
+function silentLoop() {
+  if (loop) return loop;
+  const n = 4000; // 0.5 s of 8 kHz 8-bit silence
+  const b = new Uint8Array(44 + n).fill(128, 44);
+  const v = new DataView(b.buffer);
+  const tag = (o: number, t: string) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+  tag(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  tag(8, "WAVE");
+  tag(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); // PCM
+  v.setUint16(22, 1, true); // mono
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  tag(36, "data");
+  v.setUint32(40, n, true);
+  loop = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+  loop.loop = true;
+  return loop;
+}
+
+async function speakNow(s: { text: string; lang: Lang; audioUrl?: string }, waitMs: number): Promise<void> {
   const voice = s.audioUrl ? new URL(s.audioUrl, location.href).searchParams.get("v") : null;
   const key = voice && s.text ? cacheKey(voice, s.lang, s.text) : null;
   let blob = key ? await fromCache(key) : undefined;
@@ -158,6 +195,7 @@ async function playStream(url: string, waitMs: number): Promise<boolean | Blob> 
 }
 
 let unlocked = false;
+let loopUnlocked = false;
 /** Call from user taps until it works, so later sentences can play without one (Safari). */
 export function unlockAudio() {
   // Web Audio (the streamed Gemini voice) also needs a tap on iPhone; resume only once, when it's not running.
@@ -166,6 +204,9 @@ export function unlockAudio() {
   if (unlocked || !a.paused) return; // never cut off a sentence that is already playing
   a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
   a.play().then(() => (unlocked = true), () => {});
+  // Unlock the silent loop too, so it can start later without a tap.
+  const k = silentLoop();
+  if (!loopUnlocked && k.paused) k.play().then(() => ((loopUnlocked = true), k.pause()), () => {});
   // iOS also needs one utterance from a tap before the built-in voice can speak on its own.
   if ("speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }

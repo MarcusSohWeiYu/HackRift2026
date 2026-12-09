@@ -385,3 +385,8 @@ Template:
 - ⚠ BREAKING `types.ts`: `LearnNight` reshaped (per-user `users[]`, `community`), `LearnStep` "train" → "community" + "personal"; added `LearnModel`, `LearnUser`, `LearnUserNight`, `LearnChoice`. Only `/learning` uses them. `data/learn/state.json` from v1 is reset automatically (version 2). `POST /api/learn` `{action:"user", user, share?, choice?}` replaces the opt-in action.
 - Checked: learn.check, typecheck, lint, build; isolated port-3001 copy: 5 nights, a pinned user stays on their model, a rejected community model keeps the old one for all, a personal model at most every ~3 nights per person, bad choice → 400, no overflow at phone width.
 - Files touched: src/lib/types.ts, src/lib/server/learn.ts, src/app/api/learn/route.ts, src/components/learning/Learning.tsx, docs.
+
+### 2026-12-10 · fix: Voca's voice plays with the iPhone in silent mode
+- The silent switch mutes Web Audio (the streamed Gemini voice) and the built-in voice, but not `<audio>`. `speak()` now plays a silent looping `<audio>` alongside each sentence (unlocked on the first tap), which moves the page to the media channel.
+- Checked: typecheck, lint, build. Not yet checked on the iPhone in silent mode (Jeff testing live).
+- Files touched: src/lib/tts/speak.ts
