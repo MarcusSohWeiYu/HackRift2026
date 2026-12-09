@@ -14,8 +14,6 @@ services:
         value: "26"
       - key: TTS_PROVIDER
         value: gemini
-      - key: GEMINI_TTS_VOICE
-        value: Charon
       - key: GEMINI_API_KEY
         sync: false
       - key: VOCA_PASSWORD # shared password for the site; the browser asks once

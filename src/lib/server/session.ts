@@ -1,5 +1,7 @@
 // Server only. What the API routes ask the pipeline to do: captures, gestures and dashboard controls.
 import { INTERPRET_FAILED, interpret, partnerLine, SYSTEM_ERRORS, tidy } from "@/lib/ai/interpret";
+import { allowGeminiCalls } from "@/lib/ai/budget";
+import { transcribeAudio } from "@/lib/ai/gemini";
 import { getStore } from "@/lib/store/Store";
 import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, HelperTurn, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
@@ -37,6 +39,21 @@ function addTurn(who: ConversationTurn["who"], text: string) {
   if (!t) return;
   convo.turns = [...conversation(), { who, text: t }].slice(-CONVO_MAX);
   convo.at = Date.now();
+  console.log(`context ${who}: "${t.slice(0, 120)}"`);
+}
+
+/**
+ * Always-listening clip from while Voca was busy (thinking, asking or the wearer's voice level said "someone
+ * else"): one transcript call, kept only as what the other person said. A clear single voice is the partner
+ * (the wearer's speech is slurred); a slurred one alone is the wearer talking over a card, so it's dropped.
+ */
+async function hearContext(audio: string, audioMime: string) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !allowGeminiCalls(1)) return;
+  try {
+    const h = await transcribeAudio({ apiKey, audio, audioMime });
+    addTurn("partner", partnerLine(h.text) || (h.fluent ? h.text : ""));
+  } catch {} // out of credits etc.: the next real turn reports it
 }
 
 /** "Auto-speak clear speech" (companion setting). Off by default: every sentence waits for a Yes. */
@@ -236,5 +253,8 @@ export function control(body: ControlBody): boolean {
       return true;
     case "camera":
       return dispatch({ type: "camera", on: body.on }) !== before;
+    case "context":
+      void hearContext(body.audio, body.audioMime);
+      return true;
   }
 }

@@ -7,7 +7,7 @@
 - [ ] Backup video of a full turn is on the laptop's desktop and on a phone (F15).
 
 ## At the venue (30 min before)
-0. Voca speech model (D-057): open the Kaggle notebook (`dominictham/notebook88657c55e0`, GPU T4 x2, Internet on) → **Run All**, wait for **✅ Voca ASR live** (~5 min; if it stops after cell 3, run cell 4 then 5). Backup: `Voca_ASR_Server.ipynb` in Google Drive → Colab, T4 GPU, **Runtime → Run all**, approve Drive. Only one of them at a time (same ngrok domain). Leave the tab open. `VOCA_ASR_URL` is already set in `.env.local` / Render. Skipped or failed: Gemini hears instead (panel ② says "Gemini (fallback)").
+0. Voca speech model (D-060): open the Kaggle notebook (`dominictham/notebook88657c55e0`, GPU T4 x2, Internet on) → **Run All**, wait for **✅ Voca ASR live** (~5 min; if it stops after cell 3, run cell 4 then 5). Backup: `Voca_ASR_Server.ipynb` in Google Drive → Colab, T4 GPU, **Runtime → Run all**, approve Drive. Only one of them at a time (same ngrok domain). Leave the tab open. `VOCA_ASR_URL` is already set in `.env.local` / Render. Skipped or failed: Gemini hears instead (panel ② says "Gemini (fallback)").
 1. Laptop: `npm run reset-history`, then `npm run demo`. It builds, starts the server on :3000 and prints the phone links.
 2. Laptop on the projector, browser full screen (⌃⌘F), zoom 100%: `http://localhost:3000` (dashboard). It fits 1920×1080 and 1280×720 without scrolling.
 3. Glasses: laptop webcam tab `/glasses` (main), **or** glasses phone `…:8443/glasses` (worn, for nods).

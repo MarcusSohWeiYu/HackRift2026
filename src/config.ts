@@ -40,7 +40,7 @@ export const config = {
   },
 
   /** Most Gemini calls per day (a turn = 2, a voice = 1; D-043). GEMINI_DAILY_CALLS overrides. */
-  geminiDailyCalls: 600,
+  geminiDailyCalls: 3000,
 
   /** Glasses count as connected if they posted a frame this recently. */
   glassesTimeoutMs: 3000,
@@ -49,19 +49,15 @@ export const config = {
 /** false: the phone's built-in voice speaks at once after Yes (no 3–4 s Gemini TTS wait, no TTS calls). true: Gemini voice. */
 export const CLOUD_VOICE = true;
 
-/** Gemini voices the wearer can pick on the companion (checked by ear-test, 2026-12-08). */
+/**
+ * Voices the wearer can pick on the companion (D-058). Each works on both voice services: `eleven` is the
+ * ElevenLabs premade voice (TTS_PROVIDER=elevenlabs), `gemini` the Gemini voice. All 4 tested 2026-12-09.
+ */
 export const VOICES = [
-  { name: "Charon", label: "Charon · male, calm" },
-  { name: "Puck", label: "Puck · male, friendly" },
-  { name: "Orus", label: "Orus · male, firm" },
-  { name: "Schedar", label: "Schedar · male, even" },
-  { name: "Algieba", label: "Algieba · male, smooth" },
-  { name: "Aoede", label: "Aoede · female, breezy" },
-  { name: "Leda", label: "Leda · female, young" },
-  { name: "Zephyr", label: "Zephyr · female, bright" },
-  { name: "Gacrux", label: "Gacrux · female, mature" },
-  { name: "Achernar", label: "Achernar · female, soft" },
-  { name: "Sulafat", label: "Sulafat · female, warm" },
+  { name: "George", label: "George · male, warm", eleven: "JBFqnCBsd6RMkjVDRZzb", gemini: "Charon" },
+  { name: "Brian", label: "Brian · male, deep", eleven: "nPczCjzI2devNBz1zQrb", gemini: "Orus" },
+  { name: "Sarah", label: "Sarah · female, confident", eleven: "EXAVITQu4vr4xnSDxMaL", gemini: "Aoede" },
+  { name: "Alice", label: "Alice · female, clear", eleven: "Xb7hH8MSUJpSbSDYk0k2", gemini: "Sulafat" },
 ] as const;
 export const VOICE_SAMPLE = "Hi, this is my voice.";
 /** "Say this?" goes away after this long with no touch: the wearer has moved on. */

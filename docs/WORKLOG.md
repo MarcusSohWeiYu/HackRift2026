@@ -308,6 +308,43 @@ Template:
 - Team decision: no more interviews before submission. Marcus contacted organisations; in the time available only the two speech therapy students were interviewed. QA-PREP and SUBMISSION no longer say "we're writing to CPAS and ISAAC Singapore"; the deck's ask (introductions for a pilot) stays.
 - Demo video: Marcus will add it to the repo; review it then.
 
+### 2026-12-09 · Jeff (via Claude) · voice not playing in the demo test
+- Cause: Gemini TTS `gemini-3.8-flash-lite-tts` timed out (8 s in the app, 30 s in a direct test). `gemini-3.1-flash-tts-preview` answered in ~5 s (raw PCM, so the louder voice of D-053 still applies). Set `GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview` in `.env.local` (no code change); `.env.example` notes the fallback. `gemini-3.8-flash-tts` also worked (4.5 s) but returns WAV, which skips the loudness boost.
+- Demo camera: `npm run glasses` (webcam as the standalone glasses camera, D-051), `NODS=0`; answer on the companion.
+- Follow-up: the phone gave up on cloud audio after 4 s, shorter than the ~5.7 s the fallback TTS model takes, and "Hear it" passed empty text to the built-in voice ("No voice available on this device"). Now `CLOUD_WAIT_MS = 8000` (server already waits up to 12 s) and the sample falls back to speaking `VOICE_SAMPLE`. Build + lint pass.
+
+### 2026-12-09 · fix: confirmed sentence never waits on a slow cloud voice
+- The phone now plays Gemini's voice only if the server says it's already "ready" (1.5 s fetch cap); otherwise the iPhone's built-in voice speaks at once. The "Hear it" sample still waits up to 8 s. Reason: `gemini-3.8-flash-lite-tts` times out today and the 3.1 preview takes ~5–6 s, so waiting made Yes → speech slow.
+
+### 2026-12-09 · fix: wait for the natural Gemini voice instead of the robotic fallback
+- Feedback in the live test: the iPhone built-in voice sounds robotic. The phone now waits up to 8 s for a Gemini voice still being made ("pending"), 3 s for a "ready" one, and uses the built-in voice only when Gemini failed. Timing today: `gemini-3.8-flash-lite-tts` times out (32 s), `gemini-3.8-flash-tts` 5.6 s, `gemini-3.1-flash-tts-preview` 6.5 s (in use).
+
+### 2026-12-09 · fix: fast natural voice (ElevenLabs Flash), Gemini TTS streamed, TTS kept across runs (D-057)
+- Live test: robotic iPhone voice, then ~5 s waits for Gemini's voice (Yes at ~4.3 s, Gemini audio ready at ~9 s). Now ElevenLabs answers in ~0.2 s, louder (PCM + D-053 boost, -12.5 dB mean, same as Gemini). Gemini path streams (first audio 3.5 s vs 6.1 s, checked through the server). The server no longer drops voice from older runs, so repeats play at once.
+- Why the ElevenLabs key was "missing": both earlier sessions took it with a one-use private card marked "not saved to .env.local". It's now in `.env.local` (git-ignored).
+- Not checked: streamed Gemini playback on an iPhone (Web Audio); only the ElevenLabs path is live.
+
+### 2026-12-09 · fix: hold to speak broke after a voice played; voice picker = 4 tested voices (D-058)
+- Hold to speak stopped working after the first spoken sentence: the streamed-voice change set `navigator.audioSession.type = "playback"` on tap, which blocks the iPhone mic. Removed.
+- Voice picker: 4 voices mapped to ElevenLabs + Gemini (D-058), each tested through the server.
+
+### 2026-12-09 · fix: companion lag, hold to speak on iPhone, Mic/Camera buttons back on the home screen
+- Lag: always-listening set an unused mic level 60 times a second, so the whole companion re-rendered every frame. Removed; idle page now ~0 script time (Chrome, 5 s).
+- Hold to speak: always-listening now lets go of the mic before the hold recording opens it (iPhone may refuse a second open), and a failed open shows a toast instead of doing nothing. Also no Web Audio resume on taps.
+- Mic and Camera toggles are back in the header (moved into Settings in 9d230fe); Settings keeps them too.
+- Tested with Playwright: Chrome and WebKit (iPhone 15 profile), 3× hold → Yes → hold, header toggles. Not tested on a real iPhone: needs the user's phone.
+
+### 2026-12-09 · fix: confirmed sentences play at media volume on iPhone, not call volume
+- Live test: after the mic was used, the iPhone played Voca's voice at call volume (quiet). `useSpeaker` now sets `navigator.audioSession.type = "playback"` (media volume) only while a confirmed sentence plays, and back to `"auto"` after, so the mic still opens next turn (the mic is always closed while speaking). The "Hear it" sample is left alone because always-listening may still hold the mic then.
+- Checked: typecheck, lint, build; WebKit accepts auto → playback → auto. Not checked: loudness and the next mic turn on a real iPhone.
+- Demo setup note: the UGREEN USB webcam is the glasses camera now (`CAMERA="UGREEN Camera" npm run glasses`).
+
+### 2026-12-09 · feat: always listening keeps what other people say as context (D-059)
+- `useAutoListen` starts a clip for any voice and tags it `wearer` by the clip's peak vs the set voice level; it now pauses only while Voca speaks (and 1.2 s after), not while thinking or asking.
+- Companion: wearer clip while ready → a turn as before; anything else → new control action `context` (types, validate, session `hearContext`): one transcript call, saved as a partner turn. The server logs each turn as `context partner: "…"` / `context wearer: "…"`.
+- Daily Gemini cap 600 → 3000 (`config.geminiDailyCalls`).
+- Checked: typecheck, lint, build; on a separate server on port 3001 (live session untouched) a clear `say` clip and a two-voice clip both became partner turns. Known limit: an unlabelled clip with both voices can keep the wearer's reply in the partner line. Not tested on a real iPhone yet.
+
 ### 2026-12-09 22:30 · Dom (via Claude) · F20 Voca speech model + audio upload · F20-voca-asr
 - Done: `colab/Voca_ASR_Server.ipynb` (Drive-mounted adapters → whisper-medium fp16, r2_general + r1_general→r1_personal merged on the T4; FastAPI `POST /transcribe?model_name=` raw audio → `{text, alternatives, model, ms}`, `GET /health`; ngrok static domain from Colab Secrets `NGROK_AUTHTOKEN` / `NGROK_DOMAIN`; keep-alive cell). `src/lib/ai/voca.ts`: Voca first in `interpret()`, Gemini step 1 as fallback (unset/off/error/40 s/empty), alternatives → prompt `heardAlternatives`, budget counts 1 call when Voca heard. Panel ②: "Voca speech model" / "Gemini (fallback)" label + Mic | Upload switch (`UploadClip.tsx`, `src/lib/audioFile.ts`: file → start/length ≤ 30 s → 16 kHz WAV) using the same capture path as the mic. `voca.check.ts` (fake server: ok, alternatives, model name, empty, 500, bad JSON, offline) passes; interpret.check, check-mock, lint, tsc pass (tsc's `LayoutProps` error is pre-existing).
 - Not done / next: live run with the Colab notebook (3 test clips, then notebook off → fallback); set `VOCA_ASR_URL` in `.env.local` and on Render. `npm run build` not run here (sandbox can't fetch Google Fonts).

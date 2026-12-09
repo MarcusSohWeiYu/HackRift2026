@@ -18,11 +18,20 @@ export function useSpeaker(state: SessionState, enabled = true) {
 
   async function say(k: string, s: Spoken) {
     setBlocked(null);
+    // Natural Gemini voice over the robotic built-in one: wait for it while it's still being made
+    // (~6 s per sentence, started when the card shows); only a failed one falls back at once.
+    const tts = state.tts[Number(new URL(s.audioUrl ?? "/", location.href).searchParams.get("i"))];
+    // iPhone plays at call volume while the page has used the mic; "playback" = media volume (louder).
+    // Only while speaking (the mic is closed then): "playback" blocks the mic, so back to "auto" after.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
     try {
-      await speak(s);
+      await speak(s, tts === "ready" ? 3000 : tts === "pending" ? 8000 : 0);
     } catch (e) {
       if ((e as Error).name === "NotAllowedError") return setBlocked({ key: k, spoken: s });
       toast.error((e as Error).message);
+    } finally {
+      if (session) session.type = "auto";
     }
     control({ action: "spoken" });
   }

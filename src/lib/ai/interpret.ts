@@ -128,7 +128,7 @@ export async function interpret(
     if (onPartial) await streamMock(result, onPartial);
     return { ...result, latencyMs: Date.now() - started };
   }
-  // Step 1 on Voca's own model first (free, D-057); Gemini hears only if it's off or returns nothing.
+  // Step 1 on Voca's own model first (free, D-060); Gemini hears only if it's off or returns nothing.
   const voca = req.audio ? await transcribeWithVoca(req.audio, req.audioMime) : undefined;
   if (!allowGeminiCalls(req.audio && !voca ? 2 : 1)) throw new Error(SYSTEM_ERRORS[3]);
   const heardBy = req.audio ? (voca ? "voca" : "gemini") : undefined;

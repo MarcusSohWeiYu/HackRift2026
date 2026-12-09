@@ -2,8 +2,8 @@
 
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
-import { Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
-import { CLOUD_VOICE, CONFIRM_IDLE_MS, VOICES } from "@/config";
+import { Camera, CameraOff, Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
+import { CLOUD_VOICE, CONFIRM_IDLE_MS, VOICE_SAMPLE, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
@@ -51,7 +51,7 @@ export function Companion() {
     if (mic.recording) send(mic.recording);
   }, [mic.recording]);
 
-  // Pause while Voca thinks, asks or speaks (it must not hear itself), and a moment after it spoke.
+  // Pause while Voca speaks (it must not hear itself) and a moment after; while it thinks or asks, clips are context only.
   const wasSpeaking = s.phase === "speaking";
   useEffect(() => {
     if (!wasSpeaking) return;
@@ -63,9 +63,18 @@ export function Companion() {
     const id = setTimeout(() => setNow(Date.now()), quietUntil - Date.now());
     return () => clearTimeout(id);
   }, [quietUntil]);
-  // The wearer's voice level, set on this phone: quieter voices (other people, farther away) don't start a clip.
+  // The wearer's voice level, set on this phone: quieter clips (other people, farther away) are context only.
   const wearerLevel = useSyncExternalStore(onLevelChange, savedLevel, () => 0);
-  const auto = useAutoListen(always && !muted && s.phase !== "speaking", ready && !listening && now >= quietUntil, (r) => sendClip(r), wearerLevel);
+  // Holding to speak: always-listening lets go of the mic first (iPhone won't open it twice).
+  const [holding, setHolding] = useState(false);
+  const startHold = useEffectEvent(() => void mic.start());
+  useEffect(() => {
+    if (holding) startHold();
+  }, [holding]);
+  // Always listening hears everyone: the wearer's clips start a turn, the rest is what the other person said.
+  const onAutoClip = (r: { audio: string; mime: string }, wearer: boolean) =>
+    ready && wearer ? sendClip(r) : control({ action: "context", audio: r.audio, audioMime: r.mime });
+  const auto = useAutoListen(always && !muted && s.phase !== "speaking" && !holding, !listening && now >= quietUntil, onAutoClip, wearerLevel);
   const [calibrating, setCalibrating] = useState(false);
   const setMyLevel = async () => {
     setCalibrating(true);
@@ -100,7 +109,7 @@ export function Companion() {
   const playSample = async () => {
     setSampling(true);
     try {
-      await speak({ text: "", lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
+      await speak({ text: VOICE_SAMPLE, lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` }, 8000);
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -109,6 +118,7 @@ export function Companion() {
 
   useEffect(() => {
     if (mic.status === "denied") toast.error("Microphone blocked. Allow it in Safari's site settings.");
+    if (mic.status === "unavailable") toast.error("Couldn't open the microphone. Try again.");
   }, [mic.status]);
 
   useEffect(() => {
@@ -116,9 +126,9 @@ export function Companion() {
   }, []);
 
   const talk = {
-    onPointerDown: () => canHold && void mic.start(),
-    onPointerUp: () => mic.stop(),
-    onPointerCancel: () => mic.stop(),
+    onPointerDown: () => canHold && setHolding(true),
+    onPointerUp: () => (setHolding(false), mic.stop()),
+    onPointerCancel: () => (setHolding(false), mic.stop()),
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   };
 
@@ -232,11 +242,26 @@ export function Companion() {
       <header className="flex items-center justify-between gap-2 text-sm">
         <span className="font-semibold">Voca</span>
         <div className="flex items-center gap-2">
-          {(muted || auto.status === "denied") && (
-            <button className="flex h-10 items-center gap-1 rounded-full bg-red-600 px-3 font-medium text-white" onClick={() => setMuted(false)}>
-              <MicOff className="size-4" /> {muted ? "Muted: tap to unmute" : "Mic blocked"}
-            </button>
-          )}
+          <button
+            className={cn("flex h-10 items-center gap-1 rounded-full px-3 font-medium", muted || auto.status === "denied" ? "bg-red-600 text-white" : "bg-emerald-100 text-emerald-800")}
+            onClick={() => setMuted((m) => !m)}
+            aria-pressed={muted}
+          >
+            {muted ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+            {muted ? "Muted" : auto.status === "denied" ? "Mic blocked" : "Mic"}
+          </button>
+          <button
+            className={cn(
+              "flex h-10 items-center gap-1 rounded-full px-3 font-medium disabled:opacity-50",
+              cameraOff ? "bg-muted text-muted-foreground" : glasses ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800",
+            )}
+            onClick={() => control({ action: "camera", on: cameraOff })}
+            disabled={!connected}
+            aria-pressed={!cameraOff}
+          >
+            {cameraOff ? <CameraOff className="size-4" /> : <Camera className="size-4" />}
+            {cameraOff ? "Camera off" : glasses ? "Camera" : "No camera"}
+          </button>
           <button className="flex size-10 items-center justify-center rounded-full bg-muted" onClick={() => setSettingsOpen(true)} aria-label="Settings">
             <Settings className="size-5" />
           </button>
