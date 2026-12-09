@@ -100,7 +100,7 @@ export function Companion() {
   const playSample = async () => {
     setSampling(true);
     try {
-      await speak({ text: VOICE_SAMPLE, lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
+      await speak({ text: VOICE_SAMPLE, lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` }, 8000);
     } catch (e) {
       toast.error((e as Error).message);
     }

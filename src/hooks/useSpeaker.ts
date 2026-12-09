@@ -18,8 +18,10 @@ export function useSpeaker(state: SessionState, enabled = true) {
 
   async function say(k: string, s: Spoken) {
     setBlocked(null);
+    // Never make the wearer wait on a slow cloud voice: not ready yet → the phone's own voice speaks now.
+    const ready = state.tts[Number(new URL(s.audioUrl ?? "/", location.href).searchParams.get("i"))] === "ready";
     try {
-      await speak(s);
+      await speak(s, ready ? 1500 : 0);
     } catch (e) {
       if ((e as Error).name === "NotAllowedError") return setBlocked({ key: k, spoken: s });
       toast.error((e as Error).message);

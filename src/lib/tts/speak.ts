@@ -5,7 +5,6 @@ import type { Lang } from "@/lib/types";
 // fails or is too slow. Only confirmed sentences reach here; the wearer's own speech is never saved.
 
 /** How long to wait for cloud audio before using the built-in voice. */
-const CLOUD_WAIT_MS = 8000; // Gemini TTS takes ~5–6 s on a cold sentence (2026-12-09)
 /** Saved sentences on this phone (Cache Storage); the oldest go first. */
 const CACHE = "voca-voice-2"; // -2: louder voice (D-053), so quiet copies saved earlier aren't replayed
 const CACHE_MAX = 50;
@@ -81,14 +80,15 @@ export async function clearSavedVoice() {
 /**
  * Speak the confirmed sentence; resolves when it ends. Throws NotAllowedError when the
  * browser blocks sound until a click (show an "Enable sound" button and call again from it).
+ * `waitMs`: how long to wait for the cloud voice before the built-in voice speaks; 0 = don't fetch it.
  */
-export async function speak(s: { text: string; lang: Lang; audioUrl?: string }): Promise<void> {
+export async function speak(s: { text: string; lang: Lang; audioUrl?: string }, waitMs = 1500): Promise<void> {
   const voice = s.audioUrl ? new URL(s.audioUrl, location.href).searchParams.get("v") : null;
   const key = voice && s.text ? cacheKey(voice, s.lang, s.text) : null;
   let blob = key ? await fromCache(key) : undefined;
-  if (!blob && s.audioUrl) {
+  if (!blob && s.audioUrl && waitMs > 0) {
     try {
-      const res = await fetch(s.audioUrl, { signal: AbortSignal.timeout(CLOUD_WAIT_MS) });
+      const res = await fetch(s.audioUrl, { signal: AbortSignal.timeout(waitMs) });
       if (res.ok) blob = await res.blob();
     } catch {}
     if (blob && key) void save(key, blob);
