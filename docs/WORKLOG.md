@@ -124,3 +124,8 @@ Template:
 - Tested: `interpret.check` (429, 402, "prepayment credits", 400 bad key, 503, bad JSON). On a copy with a fake key: `/api/interpret` (typed and audio) and the live pipeline (`/api/frame` → stream state) both return "Voca's AI key isn't working. Not your speech: tell your helper." Not tested against a real out-of-credits account; matched on HTTP 402/429 and words like quota/billing/credit.
 - Gotchas: timeouts and 5xx on step 1 are still swallowed (step 2 still has the audio).
 - Files touched: src/lib/ai/{interpret,interpret.check,gemini}.ts, src/lib/server/session.ts, src/app/api/interpret/route.ts, src/components/companion/Companion.tsx, src/components/dashboard/ConfirmPanel.tsx, docs/WORKLOG.md.
+
+### 2026-12-09 · Marcus (via Claude) · pitch deck PDF · main
+- Done: added the 15-slide pitch deck as `docs/Voca_Pitch_Deck.pdf` (title, who we build for, problem, Singapore numbers, today's options, Meet Voca, how it works, speech + pointing, yes/no by head, live demo, SLT student interview, 3-year cost, parts, what's next, thank you).
+- Not done / next: deck still pitches **glasses with built-in mics/camera** and "~US$50 to build"; the prototype is a webcam/phone (D-030), so say "concept" for the hardware in the video and pitch. Slide 11 uses interview findings: quote/clip permission from the students is still pending (no names or quotes are on the slide).
+- Files touched: docs/Voca_Pitch_Deck.pdf, docs/WORKLOG.md.
