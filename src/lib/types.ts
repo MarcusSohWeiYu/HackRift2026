@@ -188,26 +188,30 @@ export type StreamEvents = {
 
 /** One confirmed sentence saved for nightly training (opt-in). `keep: false` = reworded, not used to train. */
 export type LearnClip = { id: string; said: string; heard: string; wer: number; keep: boolean; mime: string; at: string };
-/** One nightly training run. `simulated`: training and test scores are simulated for the demo (no cloud GPU run). */
+/** A trained model version. WERs are simulated for the demo (D-061). `owner` is set for a personal model. */
+export type LearnModel = { id: string; label: string; kind: "base" | "community" | "personal"; owner?: string; night: number; date: string; accepted: boolean;
+  /** Word error % on each user's held-back clips (personal models: the owner only). */
+  wer: Record<string, number> };
+/** "personal" / "community": always the newest of that kind (updates every night). Any other value: a pinned model id. */
+export type LearnChoice = "personal" | "community" | string;
+/** One person sending clips. "you" is the real wearer; the others are simulated. */
+export type LearnUser = { id: string; name: string; share: boolean; choice: LearnChoice; baseWer: number; simulated: boolean };
+/** One user's part of a night: clips sent, and the model + word errors they use after it. */
+export type LearnUserNight = { user: string; real: number; sim: number; kept: number; personal?: { model: string; oldWer: number; newWer: number; accepted: boolean }; inUse: { model: string; wer: number; pinned: boolean } };
 export type LearnNight = {
   night: number;
-  at: string;
-  realClips: number;
-  simClips: number;
-  kept: number;
-  oldWer: number;
-  newWer: number;
-  accepted: boolean;
-  model: string;
-  simulated: boolean;
+  date: string;
+  community: { model: string; oldWer: number; newWer: number; accepted: boolean };
+  users: LearnUserNight[];
+  simulated: true;
 };
-export type LearnStep = "collect" | "filter" | "upload" | "train" | "test" | "decide";
-/** GET /api/learn: the queue, the nightly history and the run in progress. */
+export type LearnStep = "collect" | "filter" | "upload" | "community" | "personal" | "test" | "distribute";
+/** GET /api/learn: the queue, the people, the models, the nightly history and the run in progress. */
 export type LearnStatus = {
-  optIn: boolean;
-  model: string;
   nextRunAt: string;
   queue: LearnClip[];
+  users: LearnUser[];
+  models: LearnModel[];
   nights: LearnNight[];
   run: { step: LearnStep; progress: number; night: Partial<LearnNight> } | null;
 };

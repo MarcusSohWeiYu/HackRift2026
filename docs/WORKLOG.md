@@ -378,3 +378,10 @@ Template:
 - Off-by-default real path: `.github/workflows/nightly-train.yml` + `cloud/nightly/` (Kaggle GPU). `train.py` is an outline only.
 - Types: added `LearnClip`, `LearnNight`, `LearnStep`, `LearnStatus` to `types.ts` (additions, not breaking).
 - Checked: `npx tsx src/lib/server/learn.check.ts`; typecheck, lint, build; Chrome on an isolated port-3001 copy: 3 seeded clips (2 train, 1 reworded), 3 nights run, chart 49 → 46.4 → 43.2 → 40.6, bad clip id → 404, phone width. Not checked: a real Yes on the phone saving a clip (needs the live pipeline).
+
+### 2026-12-10 · F21: /learning with many users, model choice and pinning (D-062)
+- `/learning` now shows 5 people: "You" (real) and 4 simulated people. Each person has a Share switch and a model setting: newest personal, newest community, or pin one dated model (never changed at night). The night has 7 steps: collect from everyone → filter → one upload → community model → personal models → test → send to everyone except pinned. The chart has one line per person: the word errors of the model they use.
+- Personal models are retrained only for people who use one and have 50+ new clean clips (`PERSONAL_MIN` in `learn.ts`), not for every user every night.
+- ⚠ BREAKING `types.ts`: `LearnNight` reshaped (per-user `users[]`, `community`), `LearnStep` "train" → "community" + "personal"; added `LearnModel`, `LearnUser`, `LearnUserNight`, `LearnChoice`. Only `/learning` uses them. `data/learn/state.json` from v1 is reset automatically (version 2). `POST /api/learn` `{action:"user", user, share?, choice?}` replaces the opt-in action.
+- Checked: learn.check, typecheck, lint, build; isolated port-3001 copy: 5 nights, a pinned user stays on their model, a rejected community model keeps the old one for all, a personal model at most every ~3 nights per person, bad choice → 400, no overflow at phone width.
+- Files touched: src/lib/types.ts, src/lib/server/learn.ts, src/app/api/learn/route.ts, src/components/learning/Learning.tsx, docs.
