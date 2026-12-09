@@ -53,5 +53,5 @@ data/patients.json
 # private notes with personal contact details
 *.local.md
 
-# nightly learning: confirmed clips (opt-in) and batches
-data/learn/
+# local speech model weights (npm run asr)
+models/

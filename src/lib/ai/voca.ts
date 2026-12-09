@@ -1,5 +1,5 @@
 // Server only. Step 1 on Voca's own speech model (Whisper-medium fine-tuned on slurred speech),
-// served from the Colab notebook in colab/Voca_ASR_Server.ipynb (D-060). Gemini hears instead when
+// served on the laptop by scripts/asr_server.py (`npm run asr`, D-063) or the Colab notebook (D-060). Gemini hears instead when
 // VOCA_ASR_URL is unset, the server is off or slow, or it returns nothing.
 import { config } from "@/config";
 import type { Heard } from "./gemini";

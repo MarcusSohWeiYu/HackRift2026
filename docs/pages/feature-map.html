@@ -50,12 +50,12 @@ h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacin
     <ul class="legend" id="legend"></ul>
   </div>
 </div>
-<div class="scroll"><svg id="map" viewBox="0 0 1260 730" role="img" aria-label="Map of Voca's features and their status"></svg></div>
+<div class="scroll"><svg id="map" viewBox="0 0 1060 730" role="img" aria-label="Map of Voca's features and their status"></svg></div>
 <div id="card" hidden></div>
 
 <script>
 {
-const L = {cap:"#e6261f",hear:"#0a5cff",und:"#00a05a",conf:"#ff8a00",spk:"#d6247f",learn:"#7a3ff2",around:"var(--grey)"};
+const L = {cap:"#e6261f",hear:"#0a5cff",und:"#00a05a",conf:"#ff8a00",spk:"#d6247f",around:"var(--grey)"};
 const ST = {
   built:["Built","built"],
   check:["Built, needs a real-device check","check"],
@@ -72,7 +72,7 @@ const N = [
   {id:"point",x:80,y:490,g:"cap",s:"check",l:"Pointing",d:"Point at a menu item: Gemini finds the finger and reads the item's name. Still needs the 8-out-of-10 check on real menus."},
   {id:"glasses",x:80,y:585,g:"cap",s:"dropped",l:"Real smart glasses",d:"The team's Hyper glasses give no camera or mic access, so the webcam and phones stand in. A small ESP32 camera could post to the same API later."},
   // Hear
-  {id:"asr",x:290,y:210,g:"hear",s:"built",l:"Voca speech model",d:"Our own Whisper-medium + LoRA, fine-tuned on slurred speech, served from Colab. Writes down the words with 2 alternatives. 49% word errors on unseen speakers vs 57% for plain Whisper. Now running r3_demo6, trained on Jeff's voice.",w:"Colab via ngrok"},
+  {id:"asr",x:290,y:210,g:"hear",s:"built",l:"Voca speech model",d:"Our own Whisper-medium + LoRA, fine-tuned on slurred speech, runs on the laptop (npm run asr, ~2.3 s on an M1). Writes down the words with 2 alternatives. 49% word errors on unseen speakers vs 57% for plain Whisper. Now running r3_demo6, trained on Jeff's voice.",w:"npm run asr · 127.0.0.1:8000"},
   {id:"gem",x:290,y:310,g:"hear",s:"built",l:"Gemini hearing",d:"Takes over the transcript whenever our model is off, slow (40 s) or returns nothing. Panel ② shows which one heard."},
   // Understand
   {id:"helper",x:500,y:120,g:"und",s:"built",l:"Helper page",d:"A carer's phone page: pick a person, see their recent turns, fix a wrong guess, edit their name, needs and notes. Each person has their own history.",w:"/helper"},
@@ -86,13 +86,6 @@ const N = [
   // Speak
   {id:"tts",x:900,y:310,g:"spk",s:"built",l:"Spoken aloud",d:"Gemini voice (Charon by default, picked on the phone). Approved sentences are cached on the phone; the phone's own voice steps in if the cloud voice fails or is slow."},
   {id:"silent",x:900,y:410,g:"spk",s:"check",l:"Works in silent mode",d:"A silent audio loop keeps the iPhone on the media channel, so Voca is heard with the ringer off. Added today, not yet confirmed on the iPhone."},
-  // Learn
-  {id:"queue",x:1090,y:120,g:"learn",s:"built",side:"r",l:"Clip saved on Yes",d:"With Share on, every Yes saves the audio and the confirmed words. Sentences reworded far from what was heard are never trained on. Clips wait on the server until 12 am.",w:"/learning"},
-  {id:"nightly",x:1090,y:210,g:"learn",s:"sim",side:"r",l:"12 am batch",d:"At midnight everyone's clips go up as one batch. The timer and the batch are real; the GPU training is simulated. \"Skip to 12:00 am\" runs a night in about 15 s."},
-  {id:"community",x:1090,y:300,g:"learn",s:"sim",side:"r",l:"Community model",d:"One shared model trained on everyone who shares. Everyone gets it, and it's only kept if it beats the old one on held-back clips."},
-  {id:"personal",x:1090,y:390,g:"learn",s:"sim",side:"r",l:"Personal models",d:"A small add-on on top of the community model, tuned to one person. Retrained only after 50+ new clean clips, so 100 users don't mean 100 trainings a night."},
-  {id:"pin",x:1090,y:480,g:"learn",s:"sim",side:"r",l:"Choose or pin",d:"Each person uses the newest personal model, the newest community model, or pins one dated model that never changes. The setting is real; the models are simulated."},
-  {id:"cloud",x:1090,y:585,g:"learn",s:"planned",side:"r",l:"Real cloud training",d:"GitHub Actions at 00:00 → Kaggle's free GPU. Wired up but switched off; the training script is an outline."},
   // Around
   {id:"dash",x:330,y:672,g:"around",s:"built",side:"r",l:"5-panel dashboard",d:"For the judges: Live view, Heard, AI decision, Confirmation, Spoken. Readable from 3 m.",w:"localhost:3000"},
   {id:"bench",x:550,y:672,g:"around",s:"built",side:"r",l:"Test bench",d:"Drawn scenes, typed speech and Nod/Shake buttons: a full demo without a camera.",w:"/glasses/test"},
@@ -101,8 +94,7 @@ const N = [
 ];
 const E = [["tap","mic"],["mic","asr"],["upload","asr"],["asr","gem"],["asr","interp"],["gem","interp"],["cam","interp"],["point","interp"],["glasses","cam"],
   ["helper","memory"],["memory","interp"],["interp","yesno"],["interp","nod"],["interp","tilt"],["interp","auto"],
-  ["yesno","tts"],["nod","tts"],["tilt","tts"],["auto","tts"],["tts","silent"],["yesno","queue"],
-  ["queue","nightly"],["nightly","community"],["community","personal"],["personal","pin"]];
+  ["yesno","tts"],["nod","tts"],["tilt","tts"],["auto","tts"],["tts","silent"]];
 const by = Object.fromEntries(N.map(n=>[n.id,n]));
 const soft = s => s==="sim"||s==="planned"||s==="dropped";
 const R = 11;
@@ -127,19 +119,16 @@ function label(n){
 }
 
 const svg = document.getElementById("map");
-const heads = [["Capture",80],["Hear",290],["Understand",500],["Confirm",710],["Speak",900],["Learn",1090]];
-const loop = "M1090,492 L1090,530 Q1090,540 1080,540 L1010,540 Q1000,540 1000,530 L1000,64 Q1000,52 988,52 L302,52 Q290,52 290,64 L290,198";
+const heads = [["Capture",80],["Hear",290],["Understand",500],["Confirm",710],["Speak",900]];
 svg.innerHTML = `<defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="var(--bg)"/><rect width="2.2" height="5" fill="var(--ink)"/></pattern></defs>`
- + heads.map(([t,x],i)=>`<text class="head" x="${x}" y="28" text-anchor="${i===5?"start":"middle"}" style="fill:${Object.values(L)[i]}">${t}</text>`).join("")
- + `<path class="e" data-a="pin" data-b="asr" d="${loop}" stroke="${L.learn}" stroke-dasharray="2 9" stroke-width="4"/>`
- + `<text class="note" x="645" y="44" text-anchor="middle">a better model goes back to hearing every night (simulated)</text>`
- + `<line x1="60" x2="1200" y1="630" y2="630" stroke="var(--edge)"/><text class="head" x="80" y="677" style="fill:var(--mute)">Around it</text>`
+ + heads.map(([t,x],i)=>`<text class="head" x="${x}" y="28" text-anchor="middle" style="fill:${Object.values(L)[i]}">${t}</text>`).join("")
+ + `<line x1="60" x2="1000" y1="630" y2="630" stroke="var(--edge)"/><text class="head" x="80" y="677" style="fill:var(--mute)">Around it</text>`
  + E.map(([a,b])=>{const A=by[a],B=by[b];return `<path class="e" data-a="${a}" data-b="${b}" d="${edge(A,B)}" stroke="${L[A.g]}"${soft(A.s)||soft(B.s)?' stroke-dasharray="9 7"':""}/>`}).join("")
  + N.map(n=>`<g class="n" tabindex="0" role="button" aria-label="${n.l}" data-id="${n.id}" transform="translate(${n.x},${n.y})"><circle r="26" fill="transparent"/>${marker(n)}${label(n)}</g>`).join("");
 
 // Legend with counts
 const ico = s => `<svg width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true">${marker({s})}</svg>`;
-document.getElementById("legend").innerHTML = Object.keys(ST).map(s=>`<li>${ico(s)}${ST[s][0].replace(", needs a real-device check"," · needs a device check").replace(" for the demo","")} <b>${N.filter(n=>n.s===s).length}</b></li>`).join("");
+document.getElementById("legend").innerHTML = Object.keys(ST).filter(s=>N.some(n=>n.s===s)).map(s=>`<li>${ico(s)}${ST[s][0].replace(", needs a real-device check"," · needs a device check").replace(" for the demo","")} <b>${N.filter(n=>n.s===s).length}</b></li>`).join("");
 
 const card = document.getElementById("card");
 let current = null;

@@ -396,3 +396,9 @@ Template:
 - Checked: each opens from file:// in Chrome at 1280 and 390 px with no JS errors and no sideways scroll.
 - Gotchas: the benchmarks page is a snapshot of 8 Dec numbers (Gemini voice still in use then); the feature map reflects 10 Dec.
 - Files touched: docs/pages/*, README.md
+
+### 2026-12-10 · Jeff (via Claude) · main without nightly learning + speech model on the laptop (D-063)
+- Done: nightly learning (F21: `/learning`, clip queue, simulated community/personal training, D-061/D-062) moved to branch `F21-learning`; removed from `main` because the demo video doesn't have it. ⚠ BREAKING `types.ts`: the `Learn*` types are gone from main (only F21 used them). `scripts/asr_server.py` + `npm run asr`: Dom's speech model (Whisper-medium + LoRA adapter) runs on the laptop at `127.0.0.1:8000`, same API as the notebooks, so no Kaggle/Colab/ngrok. Adapters go in `models/asr/adapters/<name>/` (git-ignored); the first run downloads Whisper-medium and builds an int8 model. Removed the "learns your voice" page and the Learn column of the feature map.
+- Checked: plain Whisper-medium (`base`) on an M1: ~2.3 s a sentence on the Apple GPU (3.3 s CPU), same text; full turn on an isolated port-3001 copy with `VOCA_ASR_URL=http://127.0.0.1:8000` → panel ② heard by Voca, 4.2 s to 3 suggestions; typecheck (after build), lint, build.
+- Not done / next: the `r3_demo6` adapter is in Dom's private Kaggle dataset (403 for Jeff's account); once it's in `models/asr/adapters/r3_demo6/`, run `npm run asr` and check a few of Jeff's clips.
+- Files touched: scripts/asr_server.py, package.json, .gitignore, .env.example, src/lib/ai/voca.ts, F21 files removed, README.md, docs/DEMO-CHECKLIST.md, docs/DECISIONS.md, docs/STATUS.md, docs/pages/*

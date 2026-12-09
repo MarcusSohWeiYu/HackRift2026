@@ -29,7 +29,7 @@ npm run build && npm start   # http://localhost:3000 (PORT=3400 npm start for an
 
 Team docs: [SPEC](docs/SPEC.md) (what and why) · [PITCH](docs/PITCH.md) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [DEMO-CHECKLIST](docs/DEMO-CHECKLIST.md) · [user research plan](docs/outreach-plan.md) · [interview summary](docs/interviews/2026-12-09-slt-students-summary.md).
 
-Explainer pages (open the file in a browser, no server needed): [feature map](docs/pages/feature-map.html) (what's built, simulated or not built yet; hover a station) · [how Voca learns your voice](docs/pages/learns-your-voice.html) · [benchmarks](docs/pages/benchmarks.html) (timings and model comparison from 8 Dec).
+Explainer pages (open the file in a browser, no server needed): [feature map](docs/pages/feature-map.html) (what's built, simulated or not built yet; hover a station) · [benchmarks](docs/pages/benchmarks.html) (timings and model comparison from 8 Dec).
 
 ## Pages
 
@@ -96,6 +96,7 @@ curl -N localhost:3000/api/stream
 | `npm run demo` | Build, share to phones, start, print links |
 | `npm run phone` / `phone:off` | Start or stop the Tailscale https link |
 | `npm run glasses` | The webcam as the standalone glasses camera, no browser tab (D-051). `CAMERA="UGREEN Camera"` picks one (`-- --list`); `VOCA_URL` / `VOCA_PASSWORD` for Render. Nod = Yes, shake = No, worked out on the server (D-052); `NODS=0` for a webcam standing still on a desk. Close any `/glasses` tab while it runs |
+| `npm run asr` | Voca's speech model on this laptop at `127.0.0.1:8000` (D-063; needs `uv`). Put the adapter folder in `models/asr/adapters/<name>/`; first run downloads Whisper-medium (~3 GB) and builds it. ~2.3 s a sentence on an M1 |
 | `npm run reset-history` | Empty `data/history.json` before a demo |
 | `npm run lint` | ESLint |
 | `npm run samples` | Download the APROCSA aphasia clips into `data/datasets/` (git-ignored, research licence) |
