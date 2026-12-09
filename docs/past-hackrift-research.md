@@ -107,7 +107,7 @@ Published 2026-12-09 (event poster; also on the Devpost page). Background from p
 | Yeo Beng Huay | Director, Digital Transformation Governance, GovTech | Leads whole-of-government ICT governance (IM8 policy reform, GRCX). Ex-CIO of Singapore Customs. Interested in whether policies work in practice. |
 | Tan Chung Hong | Technical Program Manager, Google | Google Singapore, builds AI systems; won the grand prize at Google Singapore's HelloAI hackathon 2024 (per LinkedIn, unconfirmed match). |
 | Varick Lim | Founder, Standard Gen | A Singapore "creative technologist" (software engineer who makes AI videos) by that name may be him; unconfirmed. |
-| Ash (Shi Han) Ang | Co-founder, Build Learning | Stanford Learning Design & Technology, class of 2025. Build Learning was her master's project: "empowers students to stay deeply human". Human-centred design, language learning. |
+| Ash (Shi Han) Ang | Co-founder, Build Learning | Stanford Learning Design & Technology, class of 2025. Build Learning began as Ang's master's project: "empowers students to stay deeply human". Human-centred design, language learning. |
 | Mohamed Hardi | Hon. Treasurer, SCS; COO ASEAN, MISUMI | Ex-Director & CIO, National Heritage Board (serverless, "phygital" museum experiences). Now AI and robotics at MISUMI.AI. |
 | Raymond Too | Senior Technical Account Manager, AWS | AWS AI/ML Technical Field Community ("TFC Legend" 2025). Previously at GovTech. Cares about cost, reliability and architecture. |
 
