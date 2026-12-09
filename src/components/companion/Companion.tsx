@@ -3,13 +3,13 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
 import { Camera, CameraOff, Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
-import { CONFIRM_IDLE_MS, VOICE_SAMPLE, VOICES } from "@/config";
+import { CONFIRM_IDLE_MS, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { confirm, control, sendFrame } from "@/lib/api";
-import { clearSavedVoice, deviceVoice, speak } from "@/lib/tts/speak";
+import { clearSavedVoice, speak } from "@/lib/tts/speak";
 import { cn } from "@/lib/utils";
 
 /**
@@ -98,10 +98,7 @@ export function Companion() {
   const playSample = async () => {
     setSampling(true);
     try {
-      if (voice === "device") {
-        await speak({ text: VOICE_SAMPLE, lang: "en" });
-        toast(`Voice: ${deviceVoice()?.name ?? "default"}`); // shows whether the downloaded Premium voice is used
-      } else await speak({ text: "", lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
+      await speak({ text: "", lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
     } catch (e) {
       toast.error((e as Error).message);
     }

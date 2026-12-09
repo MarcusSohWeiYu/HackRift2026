@@ -174,3 +174,8 @@ Template:
 - ⚠ BREAKING (additive): `SessionState.glasses.cameraOff?: boolean`, `ControlBody` `{ action: "camera"; on }`, pipeline action `{ type: "camera" }`. Camera off: `/glasses` stops its camera and sends no previews, so after `glassesTimeoutMs` (3 s) Voca goes speech-only.
 - Not done / next: the `/glasses` side of the camera switch is not checked in a browser (it would have taken over the live laptop camera); check that the webcam light goes off. Mute is not remembered after a reload.
 - Files touched: src/components/companion/Companion.tsx, src/components/glasses/GlassesSimulator.tsx, src/lib/types.ts, src/lib/pipeline.ts, src/lib/server/session.ts, src/lib/server/validate.ts, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · revert: remove "This phone's voice" · main
+- Done: D-048. Removed the option from `config.VOICES`, its server guard and the companion's sample branch. A phone that saved it falls back to Charon. The fallback still picks the best device voice. Server voice set back to Charon.
+- Not done / next: faster cloud voice later (Jeff).
+- Files touched: src/config.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.

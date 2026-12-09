@@ -36,7 +36,7 @@ function play(blob: Blob): Promise<boolean> {
 }
 
 /** The best English voice on this device: a downloaded Premium voice, then Enhanced, then the default. */
-export function deviceVoice() {
+function deviceVoice() {
   const rank = (v: SpeechSynthesisVoice) => (/premium/i.test(v.voiceURI + v.name) ? 2 : /enhanced/i.test(v.voiceURI + v.name) ? 1 : 0);
   const en = speechSynthesis.getVoices().filter((v) => v.lang.replace("_", "-").startsWith("en"));
   return en.sort((a, b) => rank(b) - rank(a) || Number(b.lang.endsWith("US")) - Number(a.lang.endsWith("US")))[0];
