@@ -2,7 +2,7 @@
 
 **Voca helps people with cerebral palsy be understood, and never speaks a guess they haven't approved.**
 
-Repo: https://github.com/MarcusSohWeiYu/HackRift2026 · Team Voca: Marcus, Jeff, Dominic, Caitlyn
+Repo: https://github.com/MarcusSohWeiYu/HackRift2026 · Demo video: _link added at submission_ · Team Voca: Marcus, Jeff, Dominic, Caitlyn
 
 ## The problem
 
@@ -91,10 +91,13 @@ Latency: transcript ~1.4 s, first sentence ~3.3–3.9 s, voice ~3–4 s after Ye
 
 ## How to run
 
+No key needed to try it: without `GEMINI_API_KEY` it runs an offline mock (answers labelled **Mock**).
+
 ```bash
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY (without it, labelled mock answers)
-npm run demo                 # builds, starts on :3000, prints phone links (Tailscale)
+npm run build && npm start   # http://localhost:3000
 ```
 
-Open `/` (dashboard) and `/glasses` (webcam) on the laptop. Hold **Space** to speak, **Y/N** to answer. Phones: `/glasses` worn as the camera, `/companion` as the wheelchair phone. No camera: `/glasses/test`. Recorded hawker-stall demo: `npm run demo:order -- <clip> <menu.jpg> "<what they meant>"`. Full details: [README.md](../README.md).
+Open `/` (dashboard) and `/glasses/test`, click **Order teh peng, less sweet**, then **Tap temple (capture)**, and press **Y** on the dashboard. With a key: `cp .env.example .env.local`, add `GEMINI_API_KEY`, then `npm run demo` (builds, starts on :3000, prints phone links over Tailscale).
+
+Live demo: open `/` (dashboard) and `/glasses` (webcam) on the laptop. Hold **Space** to speak, **Y/N** to answer. Phones: `/glasses` worn as the camera, `/companion` as the wheelchair phone. No camera: `/glasses/test`. Recorded hawker-stall demo: `npm run demo:order -- <clip> <menu.jpg> "<what they meant>"`. Full details: [README.md](../README.md).

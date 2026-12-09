@@ -32,7 +32,7 @@ Ordering food at a hawker stall is the main story: the person looks at the menu,
 
 ## Honest limits (say these)
 
-- About 4 of 12 correct in an early informal test with the default model (clips of a speaker with CP from a public interview, D-040).
+- 4–5 of 12 right first try in an early informal test with the default model (clips of a speaker with CP from a public interview, D-040).
 - Not yet tested with a real user with CP.
 - User research so far: two speech therapy students (9 Dec), not people with CP. Quote them only as "a speech therapy student", and only after they agree.
 - Running cost is Gemini API calls, about US$0.002–0.004 a turn (docs/QA-PREP.md Q1); "no subscription" doesn't mean free.

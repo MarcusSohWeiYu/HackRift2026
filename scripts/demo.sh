@@ -6,7 +6,7 @@ set -e
 cd "$(dirname "$0")/.."
 TS="${TAILSCALE:-/Applications/Tailscale.app/Contents/MacOS/Tailscale}"
 
-[ -f .env.local ] && grep -q '^GEMINI_API_KEY=.' .env.local || echo "⚠ No GEMINI_API_KEY in .env.local: answers will be mock and nothing will be spoken."
+[ -f .env.local ] && grep -q '^GEMINI_API_KEY=.' .env.local || echo "⚠ No GEMINI_API_KEY in .env.local: answers will be labelled mock and the device's built-in voice speaks."
 
 old=$(lsof -tiTCP:3000 -sTCP:LISTEN 2>/dev/null || true)
 if [ -n "$old" ]; then

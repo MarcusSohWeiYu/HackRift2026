@@ -26,11 +26,11 @@
 | Everything is broken | Play the backup video. |
 
 ## 60-second demo script
-1. (0 s) "Sam has cerebral palsy. People often can't understand his speech." Point the camera at the drinks menu: panel ① shows the live view.
+1. (0 s) "Sam has cerebral palsy. People often can't understand her speech." Point the camera at the drinks menu: panel ① shows the live view.
 2. (10 s) Sam (or the presenter) says the order, slurred. Panel ② shows the transcript **without context**: wrong.
 3. (20 s) Panel ③ (ringed while it works): what the camera sees + the profile give 3 sentences with confidence.
 4. (30 s) Panel ④: "Say this?" Shake / press **N** on the first if it's not right, the next one comes up. Nod / press **Y**.
 5. (40 s) Panel ⑤: the sentence is spoken out loud in Sam's chosen voice.
-6. (50 s) "Nothing is said without Sam's OK. Three No's and Voca asks him to try again." Press **Reset**.
+6. (50 s) "Nothing is said without Sam's OK. Three No's and Voca asks her to try again." Press **Reset**.
 
 The black ring shows the panel for the step happening now, so the audience knows where to look.

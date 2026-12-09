@@ -2,25 +2,30 @@
 
 **Voca helps people with CP be understood, and never speaks a guess they haven't approved.**
 
-AI smart glasses for people with motor speech disorders, such as dysarthria from cerebral palsy, so they can speak for themselves with strangers (ordering food, shops, errands) when no carer is there to interpret, or when they don't want someone speaking for them. The wearer says what they mean, even if it comes out slurred, and can look or point at what they mean. Gemini combines the sounds, the picture and the conversation into a sentence, the wearer approves it with a head movement (or a button), and only then does Voca say it out loud. HackRift 2026.
+AI smart glasses for people with motor speech disorders, such as dysarthria from cerebral palsy (CP). The wearer says what they mean, even if it comes out slurred, and can look or point at things. Gemini combines the sound, the camera picture and the conversation into 3 likely sentences. The wearer approves one with a head movement or a button, and only then does Voca say it out loud. HackRift 2026 entry.
 
-**Limits:** about 4 of 12 correct in an early informal test with the default model (D-040); not yet tested with a real user with CP; not for medical or official use yet. The glasses clip-on (about US$50 in parts) is planned, not built: today the camera is a laptop webcam or a phone.
+**Judges, start here:** [submission write-up](docs/SUBMISSION.md) (problem, evidence, limits) · demo video: _link added at submission_ · [pitch deck](docs/Voca_Pitch_Deck.html) (open in a browser) · [Q&A prep](docs/QA-PREP.md).
 
-Docs: [SPEC](docs/SPEC.md) (what and why) · [PITCH](docs/PITCH.md) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [user research plan](docs/outreach-plan.md) · [therapy student questions](docs/therapy-student-questions.md).
+![The dashboard during a turn (offline mock): ① camera view of a drinks menu, ② what was heard, ③ 3 sentences with confidence, ④ waiting for Yes/No, ⑤ spoken sentence](docs/dashboard-mock.png)
 
-## Run it
+**Limits:** 4–5 of 12 right first try on clips of a real speaker with CP (D-040); not yet tested with a real user with CP; not for medical or official use. The glasses clip-on (about US$50 in parts) is planned, not built: today the camera is a laptop webcam or a phone.
 
-**Quickest:** `npm run demo`. It stops any old server on port 3000, builds, shares the app to phones over Tailscale, prints the links and starts the server. Ctrl+C stops everything.
+## Try it in 30 seconds (no API key needed)
 
-By hand:
+Needs Node 20.9+ (checked on Node 26). Without a Gemini key the app runs an offline mock: answers are labelled **Mock** and nothing is sent to Google.
 
 ```bash
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY (needed for real answers and the voice)
-npm run build && npm start   # http://localhost:3000 (npm run dev while coding)
+npm run build && npm start   # http://localhost:3000 (PORT=3400 npm start for another port)
 ```
 
-Without `GEMINI_API_KEY` the app gives labelled mock answers and the phone's built-in voice speaks. With it, Gemini interprets and also makes the voice (picked on `/companion`, default Charon). If the Gemini voice fails or takes over 4 s, the speaking device uses its built-in voice instead (D-042).
+1. Open `http://localhost:3000` (the dashboard) and, in a second tab, `http://localhost:3000/glasses/test` (the test bench, no camera needed).
+2. On the test bench, click **Order teh peng, less sweet**, then **Tap temple (capture)**.
+3. Back on the dashboard: the panels fill in and ④ asks "Say this?". Press **Y** to speak it (the browser's built-in voice), **N** for the next sentence.
+
+**With a key** (real answers and the Gemini voice): `cp .env.example .env.local`, add `GEMINI_API_KEY`, then `npm run demo`. It builds, starts on port 3000 (stopping an old server there), shares the app to phones over Tailscale if it's installed, and prints the links. The voice is picked on `/companion` (default Charon); if it fails or takes over 4 s, the device's built-in voice speaks instead (D-042).
+
+Team docs: [SPEC](docs/SPEC.md) (what and why) · [PITCH](docs/PITCH.md) · [STATUS](docs/STATUS.md) (what's done) · [DECISIONS](docs/DECISIONS.md) · [WORKLOG](docs/WORKLOG.md) · [DEMO-CHECKLIST](docs/DEMO-CHECKLIST.md) · [user research plan](docs/outreach-plan.md) · [interview summary](docs/interviews/2026-12-09-slt-students-summary.md).
 
 ## Pages
 

@@ -71,10 +71,11 @@ What this means for the product:
 - **Anywhere:** no local vocabulary list for now (may come back as optional localisation, D-038). Voca reads what's in front of the person (menus, signs, objects) instead (D-036).
 
 ### 2.1 Persona: Sam, 24 (draft; replace with a real story from the interviews, §12.2)
+Sam is the name on the demo dashboard (`data/profile.json`) and the woman drawn in the pitch deck.
 - Has cerebral palsy with dysarthria. Speaks in full sentences, but slowly and slurred; strangers often ask Sam to repeat.
 - Uses a wheelchair. Arm movements are unsteady, so pointing is rough and tapping a small phone button is hard. Head control is good enough for slow up/down and side-to-side movements.
-- Understands everything and knows exactly what he wants to say.
-- Wants to order for themself and chat with people who don't know his voice, without a family member translating.
+- Understands everything and knows exactly what she wants to say.
+- Wants to order for herself and chat with people who don't know her voice, without a family member translating.
 
 ### 2.2 Secondary: carer / family (pitch only)
 They set up the person's profile (common needs, usual orders, how certain words sound). For the MVP, this is `data/profile.json`. They can tap Yes/No for the person if needed.
@@ -86,7 +87,7 @@ The shop staff, nurse, classmate or family member who hears the clear spoken sen
 
 ## 3. Use cases
 
-- **Ordering (request):** Sam looks at "Lemon Tea" on a drinks menu and says *"le... mon... tea"* (heard as "lottery"). Voca proposes **"One lemon tea, please."** Sam tilts their head up to confirm, and it's spoken aloud.
+- **Ordering (request):** Sam looks at "Lemon Tea" on a drinks menu and says *"le... mon... tea"* (heard as "lottery"). Voca proposes **"One lemon tea, please."** Sam tilts her head up to confirm, and it's spoken aloud.
 - **Replying (reply):** the server asks "Hot or cold?" and Sam says *"co..."*. Voca proposes **"Cold, please."** The previous question ("tea or coffee?") is remembered too.
 - **Daily needs:** Sam looks at a water bottle and says *"wa... ter... cup"*. Voca proposes **"Can I have some water, please?"**
 - **Discomfort:** Sam says *"neck... hurt"*. Voca proposes **"My neck hurts."** The output gets an urgency flag. Voca never diagnoses.
