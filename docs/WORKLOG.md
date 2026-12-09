@@ -190,3 +190,8 @@ Template:
 - Not done / next: Jeff to judge the iPhone built-in voice by ear (flip `CLOUD_VOICE` back if it's too poor). In the live log, the first card was ready only ~0.3 s before all three (3.93 s vs 4.23 s), so the big win is the voice, not the early card.
 - Gotchas: ⚠ BREAKING (additive) `SessionState.streaming?`, `SessionState.companion?`, pipeline action `companion`; `shown()` is exported from pipeline.ts. The hub's `subscribers` is now a Map: restart `npm run dev` after pulling (hot reload keeps the old Set).
 - Files touched: src/lib/types.ts, src/lib/pipeline.ts, src/lib/pipeline.check.ts, src/lib/server/hub.ts, src/lib/server/tts.ts, src/app/api/stream/route.ts, src/hooks/useSession.ts, src/config.ts, src/components/companion/Companion.tsx, src/components/dashboard/Dashboard.tsx, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · fix: laptop spoke although the companion phone was connected · main
+- Done: a new turn, retry or reset rebuilt the state without `companion`, so after the first sentence the dashboard thought no phone was there and spoke too. The flag is now kept like `glasses`; `src/lib/pipeline.check.ts` covers it.
+- Gotchas: the flag is set when the companion's stream connects, so after this fix reload `/companion` once (or wait for it to reconnect).
+- Files touched: src/lib/pipeline.ts, src/lib/pipeline.check.ts, docs/WORKLOG.md.

@@ -39,3 +39,8 @@ n = reducer(reducer(n, { type: "no" }), { type: "advance" });
 n = reducer(n, { type: "result", run, result: final(1), tts: [] });
 assert.equal(n.exhausted, true);
 console.log("pipeline: ok");
+
+// A new turn, retry or reset keeps "a companion phone is connected", or the laptop starts speaking too.
+const withPhone = reducer(initialState(), { type: "companion", on: true });
+for (const a of [{ type: "captured" }, { type: "retry" }, { type: "reset" }] as const) assert.equal(reducer(withPhone, a).companion, true);
+console.log("companion kept: ok");

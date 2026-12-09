@@ -49,7 +49,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, phase: "capturing", error: null, exhausted: false, verdict: null };
     case "captured":
       if (s.phase === "analysing" || s.phase === "speaking") return s;
-      return { ...initialState(s.language), glasses: s.glasses, phase: "analysing", run: s.run + 1, spoken: s.spoken };
+      return { ...initialState(s.language), glasses: s.glasses, companion: s.companion, phase: "analysing", run: s.run + 1, spoken: s.spoken };
     case "partial":
       if (a.run !== s.run || !(s.phase === "analysing" || (s.phase === "confirming" && s.streaming))) return s;
       // The first card is finished once the second one has started: show it now, don't wait for all three.
@@ -69,7 +69,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       if (a.run !== undefined && a.run !== s.run) return s;
       return { ...s, phase: "error", error: a.error };
     case "retry":
-      return { ...initialState(s.language), glasses: s.glasses, phase: "analysing", run: s.run + 1, spoken: s.spoken };
+      return { ...initialState(s.language), glasses: s.glasses, companion: s.companion, phase: "analysing", run: s.run + 1, spoken: s.spoken };
     case "yes": {
       const c = s.phase === "confirming" && !s.verdict && s.index < shown(s) ? s.result?.candidates?.[s.index] : undefined;
       if (!c) return s;
@@ -93,7 +93,7 @@ export function reducer(s: SessionState, a: Action): SessionState {
       return { ...s, phase: "idle", verdict: null };
     case "reset":
       // Bump run so answers still in flight for the old capture are dropped.
-      return { ...initialState(s.language), glasses: s.glasses, run: s.run + 1 };
+      return { ...initialState(s.language), glasses: s.glasses, companion: s.companion, run: s.run + 1 };
     case "tts":
       if (a.run !== s.run) return s;
       return { ...s, tts: a.tts };
