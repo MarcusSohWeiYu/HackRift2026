@@ -86,6 +86,7 @@ curl -N localhost:3000/api/stream
 | --- | --- |
 | `npm run demo` | Build, share to phones, start, print links |
 | `npm run phone` / `phone:off` | Start or stop the Tailscale https link |
+| `npm run glasses` | The webcam as the standalone glasses camera, no browser tab (D-051). `CAMERA="UGREEN Camera"` picks one (`-- --list`); `VOCA_URL` / `VOCA_PASSWORD` for Render. Close any `/glasses` tab while it runs |
 | `npm run reset-history` | Empty `data/history.json` before a demo |
 | `npm run lint` | ESLint |
 | `npm run samples` | Download the APROCSA aphasia clips into `data/datasets/` (git-ignored, research licence) |

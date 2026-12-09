@@ -204,3 +204,9 @@ Template:
 - Done: on a laptop, `/glasses` shows the webcam as it is (no glasses mock-up), labelled "Glasses camera": the webcam is treated as the real glasses camera (D-030). The glasses-frame mock-up only shows when a phone opens `/glasses` to stand in for the glasses. Page title "Glasses camera". Typecheck + lint pass.
 - Not done / next: not checked in a browser (a second `/glasses` would have joined the live session as another camera). The test bench (`/glasses/test`) is unchanged.
 - Files touched: src/components/glasses/GlassesSimulator.tsx, src/app/glasses/page.tsx, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · feat: npm run glasses, the webcam as a standalone glasses camera · main
+- Done: D-051. `scripts/glasses-cam.mjs` + `npm run glasses`. Checked against the dev server with an ffmpeg test pattern in place of the camera: it connects to the stream, the server lists the device as "Glasses camera" and its previews arrive.
+- Not done / next: the real webcam is not checked (my shell has no macOS camera permission; the first run in Terminal asks for it). The capture path (`capture-request` → capture) is not run live, so it didn't start a Gemini turn in Jeff's session; it uses the same `/api/frame` body as `/glasses`.
+- Gotchas: close any `/glasses` tab while it runs, or two cameras take turns as the glasses. The UGREEN camera needs `-pixel_format nv12` (set).
+- Files touched: scripts/glasses-cam.mjs, package.json, README.md, docs/DECISIONS.md, docs/WORKLOG.md.
