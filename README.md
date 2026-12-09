@@ -8,6 +8,8 @@ AI smart glasses for people with motor speech disorders, such as dysarthria from
 
 ![The dashboard during a turn (offline mock): ① camera view of a drinks menu, ② what was heard, ③ 3 sentences with confidence, ④ waiting for Yes/No, ⑤ spoken sentence](docs/dashboard-mock.png)
 
+**Evidence so far** (synthetic slurred speech, one run each, small n; details in [RESEARCH-speech.md](docs/RESEARCH-speech.md)): with the menu + conversation, 15/30 café orders right first try vs 10/30 from audio alone (severe 3/10 vs 1/10), within run-to-run noise. After a helper fixed each wrong sentence once on `/helper`, 7 of 12 new recordings of those sentences were right first try, up from 1 of 12 (top 3: 2 → 8 of 12); 5 unrelated sentences were unchanged. That is a best case: the fixes cover exactly the sentences tested.
+
 **Limits:** 4–5 of 12 right first try on clips of a real speaker with CP (D-040); not yet tested with a real user with CP; not for medical or official use. The glasses clip-on (about US$50 in parts) is planned, not built: today the camera is a laptop webcam or a phone.
 
 ## Try it in 30 seconds (no API key needed)
@@ -99,9 +101,11 @@ curl -N localhost:3000/api/stream
 | `npm run eval:clips` | Score the APROCSA clips (needs a key) |
 | `npm run demo:order -- <clip> <menu.jpg> "<truth>"` | Hawker-stall demo with a recorded clip (see Ways to demo) |
 | `node scripts/context-ab.mjs <set dir>` | Same clips with and without context (image + conversation): top-1, top-3, average time, failures. Format in the script header; needs empty history |
+| `node scripts/learn-ab.mjs <set dir> <url>` | Learns-with-use test: before/after one helper fix per sentence, plus no-harm clips (needs a key, empty history) |
+| `node --env-file=.env.local scripts/hear-ab.mjs <set dir> <ids>` | Is the hearing step repeatable? Each clip heard twice per config (needs a key) |
 | `node scripts/time-turn.mjs [url] [runs]` | Times each step of a real turn (numbers only). The server also logs `timing run N: …` per turn |
 | `sh scripts/make-eval-set.sh && node scripts/eval-set.mjs` | Make and score the 19-case synthetic eval set (results in `data/eval/`) |
-| `npx tsx scripts/check-mock.ts`, `node --experimental-strip-types <file>.check.ts` | Self-checks (`*.check.ts` in `src/lib/ai`, `src/lib/gesture`, `src/lib/glasses/sim`) |
+| `npx tsx scripts/check-mock.ts`, `npx tsx <file>.check.ts` | Self-checks, no key needed (`*.check.ts` in `src/lib`, `src/lib/ai`, `src/lib/gesture`, `src/lib/server`, `src/lib/glasses/sim`) |
 
 ## Privacy
 

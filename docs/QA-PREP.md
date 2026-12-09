@@ -1,6 +1,6 @@
 # Q&A prep (finals, Fri 11 Dec)
 
-The 12 questions we're most likely to get from this panel (see [past-hackrift-research.md → 2026 judges](past-hackrift-research.md)), with short, honest answers. Rule: only say what's in the repo. If it isn't built, say "planned".
+The 13 questions we're most likely to get from this panel (see [past-hackrift-research.md → 2026 judges](past-hackrift-research.md)), with short, honest answers. Rule: only say what's in the repo. If it isn't built, say "planned".
 
 Checked against the code on 2026-12-09. Numbers come from DECISIONS.md, WORKLOG.md and RESEARCH-speech.md unless a link is given.
 
@@ -42,6 +42,13 @@ Say the real numbers, and that they are small tests:
 - **19 synthetic ordering/chat cases** (stand-in voices, with picture + conversation): 13–15 of 19 right first try (STATUS F12).
 - **With vs without context** (F12, 30 synthetic café orders, v2 run after the D-055 prompt fix, one run): with menu + conversation **15/30** right first try (17/30 in the top 3) vs audio only **10/30**. Severe: 3/10 with context vs 1/10 audio only. n = 10 per level, one run, synthetic speech: these differences are within run-to-run noise. The prompt fix stopped the menu overwriting what was said in several cases (v1 had 14/30 both ways). Say: "context changes the guesses, but doesn't yet reliably fix severe speech; that's why every sentence is confirmed." <!-- NUMBERS FROM F12 -->
 - **Not tested with a real user with CP yet.** That's why every sentence waits for a Yes.
+- **Is the same clip heard the same way twice?** It wasn't: step 1 gave a different transcript for the same clip on 23 of 39 clips between runs. A fixed seed (D-056) now makes it 10/10 identical on 10 clips. That makes tests and replayed clips repeatable; it doesn't make new live speech better heard.
+
+## 3b. Does it learn? (all)
+
+Yes, from a helper's fixes, in one small test. A helper fixed each of 12 sentences Voca got wrong once on `/helper` (the same way the page saves a fix). Then a **different recording** of each sentence was tried: **7 of 12 right first try, up from 1 of 12** (in the top 3: 2 → 8 of 12). 5 unrelated sentences were 4/5 before and after, and none turned into a fixed sentence (`scripts/learn-ab.mjs`, RESEARCH-speech.md "Learns with use").
+
+**Be honest about:** synthetic speech, one run, n = 12. It's a best case: the 12 fixes cover exactly the 12 sentences tested, so part of the gain is likely "the profile now lists what this person says", not matching the sounds. Not tested: a long list of fixes, or fixes made weeks ago. Confirmed sentences also go back into the prompt as examples; that part wasn't measured separately.
 
 ## 4. What if it guesses wrong? Isn't that dangerous? (GovTech)
 

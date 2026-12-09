@@ -31,7 +31,7 @@ A 5-panel dashboard shows judges each step: Live view, Heard (without context), 
 ## How AI is used
 
 AI does the core job: turning unclear speech plus context into a sentence the person can approve.
-- **Hear** (`src/lib/ai/gemini.ts`, `transcribeAudio`): `gemini-3.5-flash-lite`, audio only, word-for-word transcript and a "sounded fluent" flag (D-028).
+- **Hear** (`src/lib/ai/gemini.ts`, `transcribeAudio`): `gemini-3.5-flash-lite`, audio only, word-for-word transcript and a "sounded fluent" flag (D-028), fixed seed so the same recording is heard the same way (D-056).
 - **Interpret** (`interpretWithGemini`): same model, streamed JSON. Audio + picture + transcript + conversation + profile + personal examples → mode (reply or request), visible menu items, whether a finger is seen, 3 candidates with confidence (D-032).
 - **Voice** (`src/lib/server/tts.ts`): `gemini-3.8-flash-lite-tts` speaks the approved sentence; the phone's built-in voice is the fallback (D-042).
 - Nod/shake is not AI: it's measured from how the camera picture slides between frames (`src/lib/gesture/camera.ts`, D-024).
@@ -67,6 +67,8 @@ All small tests. None with a real user with CP yet.
 | 30 TORGO sentences (real speakers with CP/ALS), audio only | mild 11/15, severe 2/15 | RESEARCH-speech.md |
 | 19 synthetic cases (stand-in voices), with picture + conversation | 13–15 of 19 right first try; ordering 9/9; ~3.5 s | STATUS F12 |
 | 30 synthetic café orders, audio only vs with menu + conversation (one run after the D-055 prompt fix) | With context 15/30 first try (17/30 top 3) vs audio only 10/30; severe 3/10 vs 1/10. n = 10 per level, one run: within noise. The fix stopped the menu overwriting what was said in several cases. Context changes the guesses but doesn't yet reliably fix severe speech, so every sentence is confirmed. <!-- NUMBERS FROM F12 --> | `scripts/context-ab.mjs`, RESEARCH-speech.md |
+| Learns with use: a helper fixes each of 12 wrong sentences once on `/helper`, then a different recording of each is tried (synthetic speech, one run) | Right first try 1/12 → 7/12 (top 3: 2/12 → 8/12). 5 unrelated sentences: 4/5 before and after, none pulled to a fixed sentence. Best case: the fixes cover exactly the sentences tested. | `scripts/learn-ab.mjs`, RESEARCH-speech.md |
+| Is the hearing step repeatable? 10 clips heard twice | Same transcript 4/10 by default, 10/10 with a fixed seed (now on, D-056). Makes tests and replayed clips repeatable; doesn't make live speech better heard. | `scripts/hear-ab.mjs`, D-056 |
 | Interview: two Year 4 speech and language therapy students (9 Dec) | They think it can work for people whose language is intact but speech is unclear. Their caregiver-app idea became `/helper`. | docs/interviews |
 
 Latency: transcript ~1.4 s, first sentence ~3.3–3.9 s, voice ~3–4 s after Yes (WORKLOG).

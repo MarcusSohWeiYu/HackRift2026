@@ -150,7 +150,7 @@ async function listen() {
           if (event === "command" && JSON.parse(data).type === "capture-request") void capture();
           if (event === "state") {
             const off = !!JSON.parse(data).glasses?.cameraOff;
-            if (off !== cameraOff) (cameraOff = off) ? stopCamera() : startCamera();
+            if (off !== cameraOff) { cameraOff = off; if (off) stopCamera(); else startCamera(); }
           }
         }
       }

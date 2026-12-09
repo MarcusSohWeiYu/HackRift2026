@@ -16,7 +16,7 @@ const n = stat("mild", "without").n;
 
 // Sized for a projector: 1920 wide, no text under 30 px.
 const W = 1920, H = 1080, X0 = 190, Y0 = 820, PH = 540, GW = (W - X0 - 80) / 3, BW = 220;
-const BLUE = "#003D96", YEL = "#FFC94D", OFF = "#F6F6F6", SKY = "#CFE0F7", GREY = "#6B7A90";
+const BLUE = "#003D96", OFF = "#F6F6F6", SKY = "#CFE0F7", GREY = "#6B7A90";
 let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif">
 <rect width="${W}" height="${H}" fill="${OFF}"/>
 <text x="${X0}" y="96" font-size="60" font-weight="700" fill="${BLUE}">Understood first time (top-1)</text>

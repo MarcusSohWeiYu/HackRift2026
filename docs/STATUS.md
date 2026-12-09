@@ -1,6 +1,6 @@
 # STATUS: Voca feature board (Kanban)
 
-_Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
+_Last checked against the code: 2026-12-09 (commit b1a38b2, final judge pass)._
 
 **How it works:**
 - Work is split into **features (cards)**, not roles. Anyone can pick any card in **To do** whose dependencies are done.
@@ -63,7 +63,7 @@ Gemini finds the finger in the picture (`pointing: true` without `point`), or a 
 - **Still to do:** the "8 of 10 tries" check on real menus.
 
 ### ✅ F04 · AI interpreter
-`src/lib/ai/`: a context-free transcript call, then a streamed interpreter call (D-028). Conversation memory and reply vs request (D-032). Clear speech is kept as said (D-034). Default model `gemini-3.5-flash-lite`; ~3.4 s per turn on the eval set.
+`src/lib/ai/`: a context-free transcript call, then a streamed interpreter call (D-028). Conversation memory and reply vs request (D-032). Clear speech is kept as said (D-034). Default model `gemini-3.5-flash-lite`; ~3.4 s per turn on the eval set. Candidate 1 keeps the heard words, context goes to 2–3 (D-055); fixed seed on the hearing step (D-056).
 
 ### ✅ F05 · AI decision panel (Panel ③)
 Sees / Hears / Profile hint, 3 candidates with confidence bars, urgency badge.
@@ -79,7 +79,7 @@ Gemini TTS, voice Charon, pre-generated for the candidates (D-027). English only
 - **Still to do:** the "8 of 10 tries, no false triggers" check on a worn phone.
 
 ### ✅ F09 · Personal memory
-`Store` + `JsonFileStore`, `data/profile.json` (Mr Lim), `data/history.json` (git-ignored), `npm run reset-history`. Confirmed sentences and heard → meant pairs go back into the prompt (D-032).
+`Store` + `JsonFileStore`, `data/profile.json` (Sam), `data/history.json` (git-ignored), `npm run reset-history`. Confirmed sentences and heard → meant pairs go back into the prompt (D-032). Live Gemini test 2026-12-09 (`scripts/learn-ab.mjs`, synthetic speech, one run): after one helper fix per sentence, 1/12 → 7/12 new recordings right first try; 5 unrelated sentences unchanged.
 
 ### ~~F10 · Glasses hookup + calibration~~ dropped
 Marcus's Hyper AI Capture Glasses give no camera or mic access (D-030). The XIAO ESP32S3 Sense camera can post to the same `/api/frame` API later.
@@ -88,14 +88,13 @@ Marcus's Hyper AI Capture Glasses give no camera or mic access (D-030). The XIAO
 Done as `/glasses/test` (drawn scenes, typed speech, Nod/Shake) and `npm run demo:clips` (plays recorded clips into the server). No separate UploadSource.
 
 ### ✅ F12 · Eval chart
-- **Done (2026-12-09):** context A/B on 30 synthetic café clips + 9 everyday: audio only 14/30 top-1 vs with menu + conversation 14/30 (no gain; severe 3 → 1). Chart `docs/eval-context-chart.svg` / `.png`, table and caveats in docs/RESEARCH-speech.md, raw `docs/eval-context-ab-2026-12-09.json`.
+- **Done (2026-12-09):** context A/B on 30 synthetic café clips + 9 everyday. v1: 14/30 top-1 both ways. v2 after the D-055 prompt fix: with menu + conversation 15/30 vs audio only 10/30 (severe 3/10 vs 1/10), one run, within noise. Chart `docs/eval-context-chart.svg` / `.png` (v2, on deck slide "Does context help?"), table and caveats in docs/RESEARCH-speech.md, raw `docs/eval-context-ab-2026-12-09{,-v2}.json`. Learning chart `docs/eval-learning-chart.svg`.
 - **Earlier:** `node scripts/eval-set.mjs` scores 19 synthetic cases (9 visual ordering, 7 conversation, 3 multi-turn) for top-1, top-3 and latency. Results in `data/eval/results-*.json` (git-ignored). Baseline 13/19 top-1; with Singapore vocabulary (v6) 14/19; without it (D-036) 13 and 15/19 in two runs, ordering 9/9, 1–2 wrong said without asking, ~3.5 s.
-- **Still to do:** a chart for the slides; optionally the audio-only vs image + audio comparison.
 - **Depends on:** F13
 
 ### ⬜ F13 · Eval dataset
-- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices, slowed and muffled as a stand-in for slurred speech, plus 6 APROCSA clips from people with aphasia (`npm run samples`, now less relevant).
-- **Still to do:** real dysarthric speech: TORGO / UA-Speech (speakers with CP, research licences) and consented interview recordings. Replace `m-sugar` ("kosong" is a Singapore word, D-036). Reach 30 cases.
+- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices; 39 Kokoro order-ab cases (`scripts/make-order-ab.mjs`); 30 real TORGO sentences (speakers with CP/ALS, audio only); 12 clips of a speaker with CP from a public interview (D-040); 6 APROCSA aphasia clips (less relevant).
+- **Still to do:** consented recordings of real users. Replace `m-sugar` ("kosong" is a Singapore word, D-036).
 
 ### 👀 F14 · UI polish
 Readable from 3 m on a projector; every error state handled.
@@ -117,7 +116,7 @@ Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No (D-037). `gestureMode`
 ### ✅ F19 · Helper page: people + fixes · @Jeff
 From the 2026-12-09 therapy student interview (caregiver app idea). `/helper` on the helper's phone: pick a person (a helper can look after several), see their recent turns, **Fix** a wrong guess as "sounds like → means", add or delete fixes, edit name, common needs and notes, and switch who Voca is set up for. Each person has their own history and fixes (`data/patients.json`). D-045.
 - **Files:** src/app/helper/page.tsx, src/components/helper/Helper.tsx, src/app/api/patients/route.ts, src/lib/store/Store.ts, src/lib/server/{session,validate}.ts, src/lib/ai/{interpret,prompt}.ts, src/lib/types.ts
-- **Done when:** a fix saved on `/helper` is suggestion 1 the next time those sounds come in, for that person only (checked with the offline mock). Not yet checked with live Gemini.
+- **Done when:** a fix saved on `/helper` is suggestion 1 the next time those sounds come in, for that person only (checked with the offline mock). Live Gemini, 2026-12-09 (`scripts/learn-ab.mjs`): a fix made from one clip helped a different recording of the same sentence (1/12 → 7/12 top-1); the exact-match rule never fired, all gains came via the prompt.
 
 ### 🟡 F17 · User research · @Jeff
 Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists (CPAS first), recorded with consent. Plan, messages and questions: [outreach-plan.md](outreach-plan.md).
@@ -129,7 +128,7 @@ Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists 
 _(issue · who found it · card ID)_
 - "chi... rice" is still heard as fried rice · Jeff · F04
 - A blank view or a scene moving on its own can read as head motion · Jeff · F08
-- Not tested on real dysarthric speech · Jeff · F13
+- Not tested with a live user with CP (only recorded real speech: 30 TORGO sentences and 12 interview clips, audio only) · Jeff · F13
 - ~~A clear-sounding wrong transcript can be spoken without asking~~ fixed: auto-speak is now opt-in, off by default (D-042) · Jeff · F04
-- Gemini key out of prepaid credits (402) on 2026-12-08: no live answers or Gemini voice until topped up; the voice falls back to the built-in one · Jeff · F04
+- ~~Gemini key out of prepaid credits (402) on 2026-12-08~~ topped up: live evals ran on 2026-12-09. Check credit the night before finals (DEMO-CHECKLIST) · Jeff · F04
 - Render: `render.yaml` is ready, but no live deploy has been confirmed · Jeff · F15
