@@ -6,6 +6,8 @@
 //      "image": "menu.jpg", "pointing": false, "conversation": [{ "who": "partner", "text": "What would you like?" }] }]
 //   audio: .webm .wav .m4a .mp3 .ogg; image (JPEG) and conversation are optional ("with context" sends what's there).
 // "Correct" = word error rate ≤ 25% after normalising case and punctuation (same rule as eval-speech.mjs).
+// Single-word cases with a "board" (word list, make-torgo-board.py): correct = the candidate contains the target
+// word (digits read as words, a plural "s" dropped) and no other board word, so "Bread, please." counts.
 // The truth is only used for scoring, never sent. The server's learned pairs (data/history.json) must be empty,
 // so the script refuses to run otherwise (npm run reset-history).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -31,6 +33,13 @@ function wer(ref, hyp) {
 console.assert(wer("Can I have the chicken rice?", "can i have the chicken rice") === 0, "wer normalise");
 console.assert(wer("a b c d", "a x c") === 0.5, "wer edits");
 const OK = 0.25;
+const DIG = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const norm = (t) => (t ?? "").toLowerCase().replace(/\d/g, (d) => ` ${DIG[d]} `).split(/[^a-z]+/).filter(Boolean).map((w) => w.replace(/(?<=..)s$/, ""));
+const boardHit = (c, hyp) => { const h = norm(hyp); return h.includes(norm(c.truth)[0]) && !c.board.some((b) => b !== c.truth && h.includes(norm(b)[0])); };
+const right = (c, hyp) => (c.board ? boardHit(c, hyp) : wer(c.truth, hyp) <= OK);
+console.assert(right({ truth: "bread", board: ["bread", "bed"] }, "Bread, please."), "board hit");
+console.assert(!right({ truth: "bread", board: ["bread", "bed"] }, "Bed or bread?"), "board two words");
+console.assert(right({ truth: "four", board: ["four", "two"] }, "4, please.") && right({ truth: "boot", board: ["boot"] }, "My boots."), "board norm");
 
 const history = await fetch(`${base}/api/history?limit=1`).then((r) => r.json());
 if (history.length) throw new Error("data/history.json on the server isn't empty: run npm run reset-history, then restart");
@@ -48,7 +57,7 @@ async function ask(c, withContext) {
     .catch((e) => ({ error: String(e) }));
   const texts = (r.candidates ?? []).map((x) => x.text);
   return { texts, heard: r.transcript_guess ?? "", error: r.error, ms: Date.now() - t,
-    top1: texts.length > 0 && wer(c.truth, texts[0]) <= OK, top3: texts.some((x) => wer(c.truth, x) <= OK) };
+    top1: texts.length > 0 && right(c, texts[0]), top3: texts.some((x) => right(c, x)) };
 }
 
 const rows = [];

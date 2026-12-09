@@ -17,7 +17,7 @@ _Last checked against the code: 2026-12-09 (commit b1a38b2, final judge pass)._
 | --- | --- | --- | --- |
 | F18 Head-tilt + gesture mode (D-037/38) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
 | | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
-| F13 Eval dataset (19 synthetic + 30 real TORGO + 72 fake; interviews next) · all | | | F02 Voice capture |
+| F13 Eval dataset (19 synthetic + 30 real TORGO + 24 TORGO words on a board + 72 fake; interviews next) · all | | | F02 Voice capture |
 | | | F14 UI polish · Jeff · check on the real projector | F04 AI interpreter |
 | F15 Demo kit · Dom | | | F05 AI decision panel |
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |
@@ -93,7 +93,7 @@ Done as `/glasses/test` (drawn scenes, typed speech, Nod/Shake) and `npm run dem
 - **Depends on:** F13
 
 ### ⬜ F13 · Eval dataset
-- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices; 39 Kokoro order-ab cases (`scripts/make-order-ab.mjs`); 30 real TORGO sentences (speakers with CP/ALS, audio only); 12 clips of a speaker with CP from a public interview (D-040); 6 APROCSA aphasia clips (less relevant).
+- **Have:** 19 cases made by `scripts/make-eval-set.sh` from macOS voices; 39 Kokoro order-ab cases (`scripts/make-order-ab.mjs`); 30 real TORGO sentences (speakers with CP/ALS, audio only); 24 real TORGO single words from all 8 dysarthric speakers, each with a drawn 8-word board (`scripts/make-torgo-board.py`; real-speech context A/B: top-1 7/24 audio only → 19/24 with the board, severe 0/12 → 8/12); 12 clips of a speaker with CP from a public interview (D-040); 6 APROCSA aphasia clips (less relevant).
 - **Still to do:** consented recordings of real users. Replace `m-sugar` ("kosong" is a Singapore word, D-036).
 
 ### 👀 F14 · UI polish

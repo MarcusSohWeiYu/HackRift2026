@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Arial, Helvetica, sans-serif">
+<rect width="1920" height="1080" fill="#F6F6F6"/>
+<text x="190" y="96" font-size="56" font-weight="700" fill="#003D96">Real dysarthric speech (CP/ALS), one word: right first time</text>
+<rect x="190" y="130" width="40" height="40" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="244" y="164" font-size="38" fill="#003D96">Audio only</text>
+<rect x="530" y="130" width="40" height="40" fill="#003D96"/><text x="584" y="164" font-size="38" fill="#003D96">With word board + "Which one?"</text>
+<line x1="190" x2="1840" y1="800" y2="800" stroke="#003D96" stroke-opacity="0.6" stroke-width="2"/><text x="170" y="812" font-size="34" fill="#6B7A90" text-anchor="end">0%</text>
+<line x1="190" x2="1840" y1="540" y2="540" stroke="#003D96" stroke-opacity="0.15" stroke-width="2"/><text x="170" y="552" font-size="34" fill="#6B7A90" text-anchor="end">50%</text>
+<line x1="190" x2="1840" y1="280" y2="280" stroke="#003D96" stroke-opacity="0.15" stroke-width="2"/><text x="170" y="292" font-size="34" fill="#6B7A90" text-anchor="end">100%</text>
+<rect x="228.25" y="800" width="160" height="0" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="308.25" y="784" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">0%</text><text x="308.25" y="726" font-size="34" fill="#6B7A90" text-anchor="middle">0/12</text>
+<rect x="404.25" y="453.3333333333333" width="160" height="346.6666666666667" fill="#003D96" /><text x="484.25" y="437.3333333333333" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">67%</text><text x="484.25" y="379.3333333333333" font-size="34" fill="#6B7A90" text-anchor="middle">8/12</text>
+<text x="396.25" y="860" font-size="44" font-weight="700" fill="#003D96" text-anchor="middle">Severe</text>
+<text x="396.25" y="904" font-size="32" fill="#6B7A90" text-anchor="middle">n=12</text>
+<rect x="640.75" y="670" width="160" height="130" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="720.75" y="654" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">25%</text><text x="720.75" y="596" font-size="34" fill="#6B7A90" text-anchor="middle">1/4</text>
+<rect x="816.75" y="280" width="160" height="520" fill="#003D96" /><text x="896.75" y="264" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">100%</text><text x="896.75" y="206" font-size="34" fill="#6B7A90" text-anchor="middle">4/4</text>
+<text x="808.75" y="860" font-size="44" font-weight="700" fill="#003D96" text-anchor="middle">Mod.-severe</text>
+<text x="808.75" y="904" font-size="32" fill="#6B7A90" text-anchor="middle">n=4</text>
+<rect x="1053.25" y="410" width="160" height="390" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="1133.25" y="394" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">75%</text><text x="1133.25" y="336" font-size="34" fill="#6B7A90" text-anchor="middle">3/4</text>
+<rect x="1229.25" y="410" width="160" height="390" fill="#003D96" /><text x="1309.25" y="394" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">75%</text><text x="1309.25" y="336" font-size="34" fill="#6B7A90" text-anchor="middle">3/4</text>
+<text x="1221.25" y="860" font-size="44" font-weight="700" fill="#003D96" text-anchor="middle">Moderate</text>
+<text x="1221.25" y="904" font-size="32" fill="#6B7A90" text-anchor="middle">n=4</text>
+<rect x="1465.75" y="410" width="160" height="390" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="1545.75" y="394" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">75%</text><text x="1545.75" y="336" font-size="34" fill="#6B7A90" text-anchor="middle">3/4</text>
+<rect x="1641.75" y="280" width="160" height="520" fill="#003D96" /><text x="1721.75" y="264" font-size="48" font-weight="700" fill="#003D96" text-anchor="middle">100%</text><text x="1721.75" y="206" font-size="34" fill="#6B7A90" text-anchor="middle">4/4</text>
+<text x="1633.75" y="860" font-size="44" font-weight="700" fill="#003D96" text-anchor="middle">Mild</text>
+<text x="1633.75" y="904" font-size="32" fill="#6B7A90" text-anchor="middle">n=4</text>
+<text x="190" y="1010" font-size="30" fill="#6B7A90">TORGO recordings of 8 speakers with dysarthria (CP or ALS), one word each, board of 8 words. Guessing = 12.5%.</text>
+<text x="190" y="1052" font-size="30" fill="#6B7A90">Gemini 3.5-flash-lite, 2026-12-09, one run, n=24. Correct = the target word and no other board word.</text>
+</svg>

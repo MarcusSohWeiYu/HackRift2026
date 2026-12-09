@@ -182,3 +182,36 @@ Caveats, read before quoting:
 - Not tested: many fixes for many different sentences (does a long list start pulling unrelated speech?), and fixes made weeks earlier for a voice that changed.
 
 Honest claim: "In a test with synthetic slurred speech, after a helper corrected each sentence once, Voca got 7 of 12 new recordings of those sentences right first time, up from 1 of 12, without changing unrelated sentences."
+
+## Real CP speech + a board (2026-12-09)
+Every context result above is on synthetic speech. This is the first context test on **real** dysarthric speech: single words read by TORGO speakers, with and without a word board in view (like a simple AAC board or menu).
+
+- **Clips:** 24 single-word recordings (head-worn mic) from all 8 TORGO dysarthric speakers, picked at random (fixed seed) among the words that fit a board, no word repeated within a speaker and at most one per board per speaker. Severity per speaker as used in TORGO ASR papers (Mengistu & Rudzicz 2011; Joy & Umesh 2017), not our own rating: severe F01, M01, M02, M04 (3 words each, 12); moderate-severe M05 (4); moderate F03 (4); mild F04, M03 (2 each, 4). TORGO's speakers have CP or ALS; it read the words off a screen.
+- **Boards:** 9 drawn boards of 8 words, white tiles in a 2 × 4 grid with a title: WHICH WAY? (up, down, left, right, forward, back, stop, home), ANSWERS (yes, no, maybe, later, help, wait, more, done), FOOD (meat, fruit, cake, bread, corn, ham, jam, steak), CLOTHES (jacket, hat, suit, boot, dress, coat, sock, scarf), PLACES (park, farm, store, hotel, city, hill, lake, bank), HOME (chair, bed, floor, light, sheet, sink, door, stairs), ANIMALS (goat, bear, deer, bug, kitten, bird, snake, duck), WEATHER (warm, storm, rain, dark, cold, sun, wind, snow), BODY (feet, knee, hair, heart, hand, head, arm, neck); NUMBERS = the target digit + 7 random other digits, as words. Distractors are the same kind of thing as the target, several on purpose sound alike (hair/heart/hand/head, warm/storm, deer/bear, cake/steak, coat/boot, ham/jam). The order is shuffled per case, so position gives nothing away; all tiles look the same.
+- **Run:** `uv run --with pyarrow python scripts/make-torgo-board.py` builds `data/datasets/torgo-board/` (git-ignored) from the Hugging Face mirror `neuronbit/torgo_full_dataset_with_id` (it keeps the speaker id; the mirror in `get-torgo.py` doesn't). Then `node scripts/context-ab.mjs data/datasets/torgo-board <url>`: each clip audio only, then audio + board image + partner line "Which one?". Gemini 3.5 Flash-Lite, step-1 seed (D-056), isolated APFS clone on port 3230, empty history, `GEMINI_DAILY_CALLS=100`, one run, **96 Gemini calls**, no errors. Cases (ids, source file, word, board): [eval-real-cases-2026-12-09.json](eval-real-cases-2026-12-09.json); raw results: [eval-real-ab-2026-12-09.json](eval-real-ab-2026-12-09.json); chart: [eval-real-chart.svg](eval-real-chart.svg).
+- **Scoring:** a candidate is right if it contains the target word and no other word from that case's board (case and punctuation ignored, digits read as words, a plural "s" dropped), so "Bread, please." counts and "Bed or bread?" doesn't. Added to `context-ab.mjs` for cases with a `board`; other sets still use WER ≤ 25%.
+
+| Speakers (severity) | n | Audio only top-1 | top-3 | With board top-1 | top-3 |
+| --- | --- | --- | --- | --- | --- |
+| F01, M01, M02, M04 (severe) | 12 | 0/12 | 0/12 | **8/12** | 9/12 |
+| M05 (moderate-severe) | 4 | 1/4 | 1/4 | 4/4 | 4/4 |
+| F03 (moderate) | 4 | 3/4 | 3/4 | 3/4 | 3/4 |
+| F04, M03 (mild) | 4 | 3/4 | 3/4 | 4/4 | 4/4 |
+| **All** | **24** | **7/24** | **7/24** | **19/24** | **20/24** |
+
+Average time per turn: 3.3 s audio only, 4.1 s with the board.
+
+What happened:
+- The hearing step (seeded, no context) gave the same transcript in both passes for all 24 clips, so the gain comes from the interpreter reading the board. Severe wins, heard → chosen: "Well" → Left, "Dew" → Two, "Yeah" → Yes, "book" → Boot, "God" → Dark, "Yeah" → Chair, "Boy" → Four, "ni" → Knee. Most are close in sound; "Yeah" → Chair and "Boy" → Four are loose, so some of the gain is the board narrowing 8 options rather than hearing.
+- Guessing one board word at random gets 1 in 8 (3/24 expected; 1.5/12 for severe). Severe 8/12 is far above that (chance of ≥ 8/12 by guessing ≈ 0.00002).
+- Failures with the board: "goat" heard "go" → "Go" (Goat is #2), "feet" heard "three" → "Three", "city" heard "Yay" → "Lake / Park", "corn" heard "Roll" → "Roll / Bread / Ham", "down" heard "Go" → "Go." (D-055 keeps candidate 1 faithful to the sounds, so a heard word that isn't on the board can stay first).
+- Audio only is scored strictly: "Dear." for deer and "Yeah." for yes count as wrong. Counting those, audio only is 9/24 (severe 1/12); the conclusion is the same.
+
+Caveats, read before quoting:
+- **Single words on an 8-word board are much easier than sentences.** It's a closed set of 8, like an AAC board or a short menu; the board title also names the category. This doesn't show that context fixes open, free sentences (the synthetic café test above found a small, noisy gain there).
+- Read speech: each speaker read the word off a screen in a lab, not a real request in a conversation.
+- One run, n = 24; moderate-severe, moderate and mild are 4 clips each from 1–2 speakers. Severity comes from the literature, not from our assessment.
+- Board words were picked from words TORGO recorded, and one run per case; the interpreter isn't seeded, so single cases can flip.
+- **Licence:** TORGO is "free for academic (non-profit) purposes", and publications must cite Rudzicz, Namasivayam & Wolff 2012 (Language Resources and Evaluation 46(4):523–541). The page gives no right to redistribute, so the audio stays in the git-ignored `data/datasets/torgo-board/`; the repo has only the build script, case ids/words and the results. This is a non-commercial hackathon evaluation; a commercial product would need permission.
+
+Honest claim: "On real recordings of people with dysarthria from CP or ALS, with an 8-word board in view, Voca picked the right word first time for 8 of 12 severe clips, up from 0 of 12 with audio alone (24 clips, one run, single words)."

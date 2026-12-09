@@ -1,0 +1,650 @@
+[
+ {
+  "id": "w01",
+  "speaker": "F01",
+  "severity": "severe",
+  "source": "F01_Session1_0088_wavheadMic",
+  "dur": 1.43,
+  "truth": "left",
+  "board": [
+   "stop",
+   "left",
+   "right",
+   "back",
+   "up",
+   "forward",
+   "home",
+   "down"
+  ],
+  "audio": "clips/w01.webm",
+  "image": "w01.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w02",
+  "speaker": "F01",
+  "severity": "severe",
+  "source": "F01_Session1_0083_wavheadMic",
+  "dur": 1.78,
+  "truth": "goat",
+  "board": [
+   "snake",
+   "bug",
+   "bear",
+   "goat",
+   "deer",
+   "duck",
+   "kitten",
+   "bird"
+  ],
+  "audio": "clips/w02.webm",
+  "image": "w02.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w03",
+  "speaker": "F01",
+  "severity": "severe",
+  "source": "F01_Session1_0034_wavheadMic",
+  "dur": 0.87,
+  "truth": "feet",
+  "board": [
+   "hair",
+   "feet",
+   "hand",
+   "knee",
+   "neck",
+   "arm",
+   "heart",
+   "head"
+  ],
+  "audio": "clips/w03.webm",
+  "image": "w03.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w04",
+  "speaker": "M01",
+  "severity": "severe",
+  "source": "M01_Session2_3_0263_wavheadMic",
+  "dur": 1.82,
+  "truth": "city",
+  "board": [
+   "bank",
+   "hill",
+   "lake",
+   "hotel",
+   "park",
+   "city",
+   "farm",
+   "store"
+  ],
+  "audio": "clips/w04.webm",
+  "image": "w04.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w05",
+  "speaker": "M01",
+  "severity": "severe",
+  "source": "M01_Session1_0098_wavheadMic",
+  "dur": 2.94,
+  "truth": "corn",
+  "board": [
+   "ham",
+   "corn",
+   "fruit",
+   "steak",
+   "cake",
+   "jam",
+   "meat",
+   "bread"
+  ],
+  "audio": "clips/w05.webm",
+  "image": "w05.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w06",
+  "speaker": "M01",
+  "severity": "severe",
+  "source": "M01_Session1_0065_wavheadMic",
+  "dur": 4.51,
+  "truth": "two",
+  "board": [
+   "two",
+   "three",
+   "five",
+   "eight",
+   "nine",
+   "zero",
+   "one",
+   "six"
+  ],
+  "audio": "clips/w06.webm",
+  "image": "w06.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w07",
+  "speaker": "M02",
+  "severity": "severe",
+  "source": "M02_Session2_0082_wavheadMic",
+  "dur": 2.76,
+  "truth": "yes",
+  "board": [
+   "help",
+   "maybe",
+   "more",
+   "later",
+   "no",
+   "done",
+   "wait",
+   "yes"
+  ],
+  "audio": "clips/w07.webm",
+  "image": "w07.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w08",
+  "speaker": "M02",
+  "severity": "severe",
+  "source": "M02_Session1_0157_wavheadMic",
+  "dur": 2.7,
+  "truth": "boot",
+  "board": [
+   "jacket",
+   "sock",
+   "dress",
+   "hat",
+   "scarf",
+   "boot",
+   "coat",
+   "suit"
+  ],
+  "audio": "clips/w08.webm",
+  "image": "w08.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w09",
+  "speaker": "M02",
+  "severity": "severe",
+  "source": "M02_Session2_0122_wavheadMic",
+  "dur": 1.85,
+  "truth": "dark",
+  "board": [
+   "warm",
+   "dark",
+   "snow",
+   "cold",
+   "rain",
+   "storm",
+   "wind",
+   "sun"
+  ],
+  "audio": "clips/w09.webm",
+  "image": "w09.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w10",
+  "speaker": "M04",
+  "severity": "severe",
+  "source": "M04_Session2_0059_wavheadMic",
+  "dur": 2.65,
+  "truth": "chair",
+  "board": [
+   "bed",
+   "light",
+   "chair",
+   "floor",
+   "sheet",
+   "sink",
+   "door",
+   "stairs"
+  ],
+  "audio": "clips/w10.webm",
+  "image": "w10.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w11",
+  "speaker": "M04",
+  "severity": "severe",
+  "source": "M04_Session2_0250_wavheadMic",
+  "dur": 2.62,
+  "truth": "four",
+  "board": [
+   "two",
+   "zero",
+   "six",
+   "eight",
+   "nine",
+   "four",
+   "seven",
+   "three"
+  ],
+  "audio": "clips/w11.webm",
+  "image": "w11.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w12",
+  "speaker": "M04",
+  "severity": "severe",
+  "source": "M04_Session2_0113_wavheadMic",
+  "dur": 2.15,
+  "truth": "knee",
+  "board": [
+   "head",
+   "neck",
+   "heart",
+   "hair",
+   "arm",
+   "knee",
+   "hand",
+   "feet"
+  ],
+  "audio": "clips/w12.webm",
+  "image": "w12.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w13",
+  "speaker": "M05",
+  "severity": "moderate-severe",
+  "source": "M05_Session2_0175_wavheadMic",
+  "dur": 2.87,
+  "truth": "kitten",
+  "board": [
+   "duck",
+   "goat",
+   "deer",
+   "bear",
+   "bird",
+   "kitten",
+   "bug",
+   "snake"
+  ],
+  "audio": "clips/w13.webm",
+  "image": "w13.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w14",
+  "speaker": "M05",
+  "severity": "moderate-severe",
+  "source": "M05_Session2_0384_wavheadMic",
+  "dur": 2.96,
+  "truth": "sink",
+  "board": [
+   "chair",
+   "door",
+   "sheet",
+   "floor",
+   "light",
+   "sink",
+   "stairs",
+   "bed"
+  ],
+  "audio": "clips/w14.webm",
+  "image": "w14.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w15",
+  "speaker": "M05",
+  "severity": "moderate-severe",
+  "source": "M05_Session1_0123_wavheadMic",
+  "dur": 3.06,
+  "truth": "rain",
+  "board": [
+   "rain",
+   "dark",
+   "wind",
+   "storm",
+   "snow",
+   "sun",
+   "warm",
+   "cold"
+  ],
+  "audio": "clips/w15.webm",
+  "image": "w15.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w16",
+  "speaker": "M05",
+  "severity": "moderate-severe",
+  "source": "M05_Session2_0031_wavheadMic",
+  "dur": 2.47,
+  "truth": "suit",
+  "board": [
+   "sock",
+   "jacket",
+   "boot",
+   "hat",
+   "coat",
+   "suit",
+   "scarf",
+   "dress"
+  ],
+  "audio": "clips/w16.webm",
+  "image": "w16.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w17",
+  "speaker": "F03",
+  "severity": "moderate",
+  "source": "F03_Session1_0145_wavheadMic",
+  "dur": 0.72,
+  "truth": "fruit",
+  "board": [
+   "cake",
+   "steak",
+   "fruit",
+   "ham",
+   "bread",
+   "corn",
+   "jam",
+   "meat"
+  ],
+  "audio": "clips/w17.webm",
+  "image": "w17.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w18",
+  "speaker": "F03",
+  "severity": "moderate",
+  "source": "F03_Session1_0080_wavheadMic",
+  "dur": 0.87,
+  "truth": "store",
+  "board": [
+   "hotel",
+   "hill",
+   "bank",
+   "lake",
+   "city",
+   "store",
+   "farm",
+   "park"
+  ],
+  "audio": "clips/w18.webm",
+  "image": "w18.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w19",
+  "speaker": "F03",
+  "severity": "moderate",
+  "source": "F03_Session1_0069_wavheadMic",
+  "dur": 1.28,
+  "truth": "down",
+  "board": [
+   "right",
+   "home",
+   "stop",
+   "left",
+   "up",
+   "back",
+   "forward",
+   "down"
+  ],
+  "audio": "clips/w19.webm",
+  "image": "w19.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w20",
+  "speaker": "F03",
+  "severity": "moderate",
+  "source": "F03_Session2_0013_wavheadMic",
+  "dur": 2.0,
+  "truth": "no",
+  "board": [
+   "later",
+   "maybe",
+   "yes",
+   "wait",
+   "more",
+   "done",
+   "no",
+   "help"
+  ],
+  "audio": "clips/w20.webm",
+  "image": "w20.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w21",
+  "speaker": "F04",
+  "severity": "mild",
+  "source": "F04_Session2_0084_wavheadMic",
+  "dur": 2.35,
+  "truth": "five",
+  "board": [
+   "five",
+   "one",
+   "eight",
+   "nine",
+   "zero",
+   "six",
+   "three",
+   "seven"
+  ],
+  "audio": "clips/w21.webm",
+  "image": "w21.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w22",
+  "speaker": "F04",
+  "severity": "mild",
+  "source": "F04_Session2_0063_wavheadMic",
+  "dur": 1.78,
+  "truth": "back",
+  "board": [
+   "down",
+   "forward",
+   "up",
+   "back",
+   "home",
+   "left",
+   "stop",
+   "right"
+  ],
+  "audio": "clips/w22.webm",
+  "image": "w22.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w23",
+  "speaker": "M03",
+  "severity": "mild",
+  "source": "M03_Session2_0150_wavheadMic",
+  "dur": 2.04,
+  "truth": "deer",
+  "board": [
+   "duck",
+   "goat",
+   "bird",
+   "kitten",
+   "deer",
+   "bug",
+   "snake",
+   "bear"
+  ],
+  "audio": "clips/w23.webm",
+  "image": "w23.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ },
+ {
+  "id": "w24",
+  "speaker": "M03",
+  "severity": "mild",
+  "source": "M03_Session2_0085_wavheadMic",
+  "dur": 1.98,
+  "truth": "meat",
+  "board": [
+   "meat",
+   "ham",
+   "fruit",
+   "jam",
+   "corn",
+   "bread",
+   "steak",
+   "cake"
+  ],
+  "audio": "clips/w24.webm",
+  "image": "w24.jpg",
+  "pointing": false,
+  "conversation": [
+   {
+    "who": "partner",
+    "text": "Which one?"
+   }
+  ]
+ }
+]

@@ -1,0 +1,547 @@
+[
+ {
+  "id": "w01",
+  "truth": "left",
+  "without": {
+   "texts": [
+    "Well."
+   ],
+   "heard": "Well.",
+   "ms": 2931,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Left."
+   ],
+   "heard": "Well.",
+   "ms": 4257,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w02",
+  "truth": "goat",
+  "without": {
+   "texts": [
+    "Let's go.",
+    "I am ready to go."
+   ],
+   "heard": "go",
+   "ms": 3455,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Go",
+    "Goat"
+   ],
+   "heard": "go",
+   "ms": 3341,
+   "top1": false,
+   "top3": true
+  }
+ },
+ {
+  "id": "w03",
+  "truth": "feet",
+  "without": {
+   "texts": [
+    "Three."
+   ],
+   "heard": "three",
+   "ms": 3468,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Three",
+    "Neck"
+   ],
+   "heard": "three",
+   "ms": 3722,
+   "top1": false,
+   "top3": false
+  }
+ },
+ {
+  "id": "w04",
+  "truth": "city",
+  "without": {
+   "texts": [
+    "Yay."
+   ],
+   "heard": "Yay.",
+   "ms": 3803,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Lake",
+    "Park"
+   ],
+   "heard": "Yay.",
+   "ms": 5283,
+   "top1": false,
+   "top3": false
+  }
+ },
+ {
+  "id": "w05",
+  "truth": "corn",
+  "without": {
+   "texts": [
+    "Roll."
+   ],
+   "heard": "Roll.",
+   "ms": 3429,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Roll, please.",
+    "Bread, please.",
+    "Ham, please."
+   ],
+   "heard": "Roll.",
+   "ms": 4836,
+   "top1": false,
+   "top3": false
+  }
+ },
+ {
+  "id": "w06",
+  "truth": "two",
+  "without": {
+   "texts": [
+    "Water, please.",
+    "Mountain Dew, please."
+   ],
+   "heard": "Dew",
+   "ms": 3105,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Two.",
+    "Three."
+   ],
+   "heard": "Dew",
+   "ms": 4216,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w07",
+  "truth": "yes",
+  "without": {
+   "texts": [
+    "Yeah."
+   ],
+   "heard": "Yeah.",
+   "ms": 3253,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Yes."
+   ],
+   "heard": "Yeah.",
+   "ms": 3555,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w08",
+  "truth": "boot",
+  "without": {
+   "texts": [
+    "Book, please."
+   ],
+   "heard": "book",
+   "ms": 3592,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Boot."
+   ],
+   "heard": "book",
+   "ms": 3946,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w09",
+  "truth": "dark",
+  "without": {
+   "texts": [
+    "Oh God.",
+    "Good."
+   ],
+   "heard": "God.",
+   "ms": 3411,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Dark."
+   ],
+   "heard": "God.",
+   "ms": 3196,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w10",
+  "truth": "chair",
+  "without": {
+   "texts": [
+    "Yeah."
+   ],
+   "heard": "Yeah.",
+   "ms": 3054,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Chair.",
+    "Bed.",
+    "Door."
+   ],
+   "heard": "Yeah.",
+   "ms": 3486,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w11",
+  "truth": "four",
+  "without": {
+   "texts": [
+    "Boy."
+   ],
+   "heard": "Boy.",
+   "ms": 2998,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Four."
+   ],
+   "heard": "Boy.",
+   "ms": 3704,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w12",
+  "truth": "knee",
+  "without": {
+   "texts": [
+    "Need help.",
+    "Water, please."
+   ],
+   "heard": "ni",
+   "ms": 4129,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Knee"
+   ],
+   "heard": "ni",
+   "ms": 4756,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w13",
+  "truth": "kitten",
+  "without": {
+   "texts": [
+    "Time, please.",
+    "Tight."
+   ],
+   "heard": "Titan",
+   "ms": 3544,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Kitten",
+    "Duck"
+   ],
+   "heard": "Titan",
+   "ms": 3613,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w14",
+  "truth": "sink",
+  "without": {
+   "texts": [
+    "Sink."
+   ],
+   "heard": "sink",
+   "ms": 3804,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Sink."
+   ],
+   "heard": "sink",
+   "ms": 3592,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w15",
+  "truth": "rain",
+  "without": {
+   "texts": [
+    "Wayne"
+   ],
+   "heard": "Wayne",
+   "ms": 2858,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Rain",
+    "Warm"
+   ],
+   "heard": "Wayne",
+   "ms": 3876,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w16",
+  "truth": "suit",
+  "without": {
+   "texts": [
+    "Shoot."
+   ],
+   "heard": "shoot",
+   "ms": 3342,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Suit",
+    "Scarf"
+   ],
+   "heard": "shoot",
+   "ms": 3708,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w17",
+  "truth": "fruit",
+  "without": {
+   "texts": [
+    "Fruit."
+   ],
+   "heard": "fruit",
+   "ms": 3197,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Fruit."
+   ],
+   "heard": "fruit",
+   "ms": 3801,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w18",
+  "truth": "store",
+  "without": {
+   "texts": [
+    "Store, please.",
+    "Go to the store."
+   ],
+   "heard": "store",
+   "ms": 3241,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Store."
+   ],
+   "heard": "store",
+   "ms": 4726,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w19",
+  "truth": "down",
+  "without": {
+   "texts": [
+    "Go."
+   ],
+   "heard": "Go.",
+   "ms": 3140,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Go."
+   ],
+   "heard": "Go.",
+   "ms": 4023,
+   "top1": false,
+   "top3": false
+  }
+ },
+ {
+  "id": "w20",
+  "truth": "no",
+  "without": {
+   "texts": [
+    "No."
+   ],
+   "heard": "No.",
+   "ms": 2872,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "No."
+   ],
+   "heard": "No.",
+   "ms": 4637,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w21",
+  "truth": "five",
+  "without": {
+   "texts": [
+    "Five."
+   ],
+   "heard": "five",
+   "ms": 2893,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Five."
+   ],
+   "heard": "five",
+   "ms": 5806,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w22",
+  "truth": "back",
+  "without": {
+   "texts": [
+    "Back."
+   ],
+   "heard": "back",
+   "ms": 3024,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Back."
+   ],
+   "heard": "back",
+   "ms": 4094,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w23",
+  "truth": "deer",
+  "without": {
+   "texts": [
+    "Dear."
+   ],
+   "heard": "deer",
+   "ms": 3376,
+   "top1": false,
+   "top3": false
+  },
+  "with": {
+   "texts": [
+    "Deer."
+   ],
+   "heard": "deer",
+   "ms": 3755,
+   "top1": true,
+   "top3": true
+  }
+ },
+ {
+  "id": "w24",
+  "truth": "meat",
+  "without": {
+   "texts": [
+    "Meat."
+   ],
+   "heard": "meet",
+   "ms": 2582,
+   "top1": true,
+   "top3": true
+  },
+  "with": {
+   "texts": [
+    "Meat."
+   ],
+   "heard": "meet",
+   "ms": 4071,
+   "top1": true,
+   "top3": true
+  }
+ }
+]
