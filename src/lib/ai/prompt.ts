@@ -44,6 +44,8 @@ Decoding the wearer's words:
   the sounds. Prefer what is on THIS menu over usual orders.
 - "this"/"that" in unclear speech: name the item only if there is a marker, or you can SEE a
   finger/hand on one item; set finger_seen accordingly (true for a marker). Otherwise keep "this".
+- profile.knownSubstitutions are fixes a helper typed in: what this person sounded like -> what they
+  meant. When the sounds match one, use its meaning (it beats personalExamples and the profile).
 - The profile, usual orders and recentConfirmedSentences only break ties between readings that fit
   the speech equally well. Never replace the sounds with a common need or a past sentence that
   doesn't sound like them.

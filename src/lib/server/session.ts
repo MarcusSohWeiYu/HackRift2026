@@ -1,7 +1,7 @@
 // Server only. What the API routes ask the pipeline to do: captures, gestures and dashboard controls.
 import { INTERPRET_FAILED, interpret, partnerLine, tidy } from "@/lib/ai/interpret";
 import { getStore } from "@/lib/store/Store";
-import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, InterpretResult } from "@/lib/types";
+import type { CaptureView, ControlBody, ConversationTurn, FrameUpload, Gesture, HelperTurn, InterpretResult } from "@/lib/types";
 import { broadcast, dispatch, getCapture, getState, setCapture } from "./hub";
 import { audioUrl, pregenerate, setVoice, ttsStatuses, voiceOn } from "./tts";
 import { mark } from "./timing";
@@ -42,6 +42,19 @@ function addTurn(who: ConversationTurn["who"], text: string) {
 /** "Auto-speak clear speech" (companion setting). Off by default: every sentence waits for a Yes. */
 const ag = globalThis as typeof globalThis & { __vocaAutoSpeak?: boolean };
 const autoSpeak = () => ag.__vocaAutoSpeak === true;
+
+/** Finished turns for the helper page, newest last, so a helper can fix what Voca got wrong. */
+const TURNS_MAX = 30;
+const tg = globalThis as typeof globalThis & { __vocaTurns?: HelperTurn[] };
+// shortcut: kept in memory, a restart clears the list (the helper's fixes are saved); store it if helpers need older turns.
+export const helperTurns = () => tg.__vocaTurns ?? [];
+/** What Voca literally heard from the wearer. */
+const heardOf = (r: Partial<InterpretResult>) =>
+  (r.wearer_said || r.transcript_guess?.replace(/^.*wearer:\s*/i, ""))?.slice(0, 300) || undefined;
+function logTurn(patientId: string, r: Partial<InterpretResult>, said: string | null) {
+  const heard = heardOf(r);
+  if (heard) tg.__vocaTurns = [...helperTurns(), { patientId, heard, said, at: new Date().toISOString() }].slice(-TURNS_MAX);
+}
 
 const texts = (r: Partial<InterpretResult>) => (r.candidates ?? []).map((c) => c.text);
 
@@ -143,7 +156,12 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
 
   if (gesture === "shake") {
     dispatch({ type: "no" });
-    setTimeout(() => (dispatch({ type: "advance" }), speakShown()), VERDICT_MS);
+    const { result } = s;
+    setTimeout(async () => {
+      dispatch({ type: "advance" });
+      speakShown();
+      if (getState().exhausted) logTurn((await getStore().getProfile()).id, result, null);
+    }, VERDICT_MS);
     return true;
   }
 
@@ -157,6 +175,8 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
   const run = next.run;
   setTimeout(() => getState().run === run && dispatch({ type: "spoken" }), SPEAK_MAX_MS);
   try {
+    const patientId = (await getStore().getProfile()).id;
+    logTurn(patientId, s.result, next.spoken.text);
     await getStore().appendHistory({
       text: next.spoken.text,
       language: next.spoken.lang,
@@ -164,7 +184,8 @@ export async function confirm(gesture: Gesture): Promise<boolean> {
       candidateRank: s.index + 1,
       attempts: s.attempts,
       createdAt: new Date().toISOString(),
-      heard: (s.result.wearer_said || s.result.transcript_guess?.replace(/^.*wearer:\s*/i, ""))?.slice(0, 300) || undefined,
+      heard: heardOf(s.result),
+      patientId,
     });
   } catch (e) {
     console.error("history: append failed:", e instanceof Error ? e.message : String(e));

@@ -38,6 +38,17 @@ export function keepHeardFirst(result: InterpretResult, heard: string) {
   result.candidates.unshift({ ...c, confidence: top });
 }
 
+/** A helper's fix for exactly these sounds goes first, whatever the model guessed (fuzzy matches are left to the prompt). Mutates. */
+export function applyFix(result: InterpretResult, heard: string, fixes: Record<string, string>) {
+  const meant = Object.entries(fixes).find(([k]) => norm(k) && norm(k) === norm(heard))?.[1];
+  if (!meant) return;
+  const same = result.candidates.find((c) => norm(c.text) === norm(meant));
+  const rest = result.candidates.filter((c) => c !== same);
+  const top = { text: meant, icon: same?.icon ?? "💬", confidence: Math.max(0.9, result.candidates[0]?.confidence ?? 0) };
+  result.candidates = [top, ...rest].slice(0, 3);
+  result.clear = false; // still checked with the wearer before speaking
+}
+
 /** "Partner: Hot or cold? / Wearer: co co" -> "Hot or cold?" */
 export function partnerLine(heard: string): string {
   return /partner:\s*(.+?)\s*(?:\/\s*)?(?:wearer:|$)/i.exec(heard)?.[1]?.trim() ?? "";
@@ -90,11 +101,13 @@ export async function interpret(
 ): Promise<InterpretResult> {
   const started = Date.now();
   const store = getStore();
-  const [profile, history] = await Promise.all([store.getProfile(), store.getHistory(config.interpret.historyLimit)]);
+  const profile = await store.getProfile();
+  const history = await store.getHistory(config.interpret.historyLimit, profile.id);
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
     const result = mockInterpret({ speechText: req.speechText, pointing: req.pointing, profile });
+    applyFix(result, req.speechText ?? "", profile.knownSubstitutions);
     if (onPartial) await streamMock(result, onPartial);
     return { ...result, latencyMs: Date.now() - started };
   }
@@ -123,6 +136,7 @@ export async function interpret(
     if (result.clear) asSaid(result, result.wearer_said!);
     // Small models still name "this" from whatever is in view. With no finger seen, the plain reading goes first.
     else if (heard && !seen) keepHeardFirst(result, heard);
+    applyFix(result, result.wearer_said || heard || "", profile.knownSubstitutions);
     // Panel ② shows what was literally heard, never the interpreted version.
     return { ...result, ...(heard && { transcript_guess: heard }), source: "gemini", latencyMs: Date.now() - started };
   } catch (e) {

@@ -1,5 +1,5 @@
 // Trust-boundary checks shared by the API routes.
-import type { ConfirmBody, ControlBody, FrameUpload, GlassesInfo, Motion } from "@/lib/types";
+import type { ConfirmBody, ControlBody, FrameUpload, GlassesInfo, Motion, Patient, PatientsBody } from "@/lib/types";
 
 export const MAX_IMAGE_CHARS = 4_000_000; // ~3 MB decoded
 export const MAX_AUDIO_CHARS = 2_800_000; // ~2 MB decoded
@@ -110,4 +110,34 @@ export function validateControl(b: unknown): ControlBody | string {
     default:
       return "action must be capture-request, retry, reset, spoken, browse, dismiss, voice or auto-speak";
   }
+}
+
+const text = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
+const ID = /^[a-z0-9-]{1,40}$/;
+
+/** The helper page's writes. Only the fields a helper edits are checked; language stays English (D-020). */
+export function validatePatients(b: unknown): PatientsBody | string {
+  if (!isObj(b)) return "Body must be a JSON object";
+  if (b.action === "use") return typeof b.id === "string" && ID.test(b.id) ? { action: "use", id: b.id } : "id must be a patient id";
+  if (b.action !== "save" || !isObj(b.patient)) return "action must be save (with patient) or use (with id)";
+  const p = b.patient;
+  if (typeof p.id !== "string" || !ID.test(p.id)) return "patient.id must be lowercase letters, digits or -";
+  if (!text(p.name, 60) || !p.name.trim()) return "patient.name must be 1-60 characters";
+  if (!text(p.notes, 1000)) return "patient.notes must be up to 1000 characters";
+  const list = (v: unknown) => Array.isArray(v) && v.length <= 50 && v.every((x) => text(x, 200));
+  if (!list(p.commonNeeds) || !list(p.usualOrders)) return "commonNeeds and usualOrders must be lists of short strings";
+  const subs = p.knownSubstitutions;
+  if (!isObj(subs) || Object.keys(subs).length > 200 || !Object.entries(subs).every(([k, v]) => k.length <= 200 && text(v, 200)))
+    return "knownSubstitutions must be { heard: meant } with short strings";
+  const patient: Patient = {
+    id: p.id,
+    name: p.name.trim(),
+    outputLanguage: "en",
+    inputLanguages: ["en"],
+    usualOrders: p.usualOrders as string[],
+    commonNeeds: p.commonNeeds as string[],
+    knownSubstitutions: subs as Record<string, string>,
+    notes: p.notes,
+  };
+  return { action: "save", patient };
 }

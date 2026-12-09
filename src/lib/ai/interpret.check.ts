@@ -1,6 +1,6 @@
 // Self-check: npx tsx src/lib/ai/interpret.check.ts
 import assert from "node:assert/strict";
-import { asSaid, isSilence, looksBroken, keepHeardFirst, partnerLine, tidy } from "./interpret";
+import { applyFix, asSaid, isSilence, looksBroken, keepHeardFirst, partnerLine, tidy } from "./interpret";
 import type { InterpretResult } from "@/lib/types";
 
 const r = { candidates: [{ text: "Can I have this lime juice, please?", icon: "", confidence: 0.8 }, { text: "Can I have this?", icon: "", confidence: 0.2 }] } as InterpretResult;
@@ -24,4 +24,10 @@ assert.equal(v.candidates[0].confidence, 0.9);
 assert.ok(looksBroken("10. 10."));
 assert.ok(looksBroken("lie... joo"));
 assert.ok(!looksBroken("What is this"));
+const f = { candidates: [{ text: "One teh peng, please.", icon: "🧋", confidence: 0.6 }, { text: "Water, please.", icon: "💧", confidence: 0.3 }], clear: true } as InterpretResult;
+applyFix(f, "Wah... tah", { "wah tah": "Water, please." });
+assert.deepEqual(f.candidates.map((c) => [c.text, c.icon]), [["Water, please.", "💧"], ["One teh peng, please.", "🧋"]]);
+assert.equal(f.clear, false);
+applyFix(f, "something else", { "wah tah": "Tea." });
+assert.equal(f.candidates[0].text, "Water, please.");
 console.log("interpret.check: pass");

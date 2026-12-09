@@ -59,6 +59,8 @@ export type HistoryEntry = {
   createdAt: string;
   /** What Voca literally heard before interpreting: pairs of heard -> meant teach it this person's speech. */
   heard?: string;
+  /** Whose sentence this was (Patient.id). Missing on old entries: the first patient's. */
+  patientId?: string;
 };
 
 export type Profile = {
@@ -70,6 +72,18 @@ export type Profile = {
   knownSubstitutions: Record<string, string>;
   notes: string;
 };
+
+/** One person a helper looks after. knownSubstitutions holds the helper's fixes: how they sounded -> what they meant. */
+export type Patient = Profile & { id: string };
+
+/** data/patients.json: everyone a helper looks after, and who is using Voca right now. */
+export type PatientsFile = { active: string; patients: Patient[] };
+
+/** A finished turn, for the helper page: what Voca heard and what was said (null = none of the guesses fitted). */
+export type HelperTurn = { patientId: string; heard: string; said: string | null; at: string };
+
+/** POST /api/patients — the helper page. */
+export type PatientsBody = { action: "save"; patient: Patient } | { action: "use"; id: string };
 
 export type PipelineState = "idle" | "capturing" | "analysing" | "confirming" | "speaking" | "error";
 export type Motion = { dx: number; dy: number; direction: "up" | "down" | "left" | "right" | "still" };

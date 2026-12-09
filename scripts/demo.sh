@@ -33,6 +33,7 @@ if [ -n "$phone" ]; then
   echo "    Glasses phone (camera only):     $phone/glasses"
   echo "    Wheelchair phone (mic + voice):  $phone/companion"
   echo "    One phone does everything:       $phone/glasses?solo"
+  echo "    Helper phone (fixes, people):    $phone/helper"
 else
   echo "  Phones: Tailscale isn't running, so phones can't connect. Open the Tailscale app and rerun."
 fi

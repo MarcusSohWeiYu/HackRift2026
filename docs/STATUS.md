@@ -23,6 +23,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |
 | | | | F07 Speak out |
 | | | | F09 Personal memory |
+| | | | F19 Helper page: people + fixes (D-045) |
 | | | | F11 Backup (as the test bench) |
 | | | | ~~F10 Glasses hookup~~ dropped (D-030) |
 
@@ -107,6 +108,11 @@ Slides with the eval chart and user research quotes, submission write-up, submit
 ### ⬜ F18 · Head-tilt Yes/No + gesture mode
 Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No (D-037). `gestureMode` in `data/profile.json` picks `nod-shake` (default), `tilt` or `both`; buttons always work (D-038, SPEC §6.3). Add pitch up into an angle from when the candidate appears; hold time in `src/config.ts`. Files: `src/lib/gesture/*`, `src/config.ts`, `src/lib/types.ts` (Profile, ⚠ BREAKING note), `data/profile.json`, the gesture hint text on `/companion` and the dashboard.
 - **Done when:** in `tilt` mode 8 of 10 holds each way are recognised on a worn phone and nods are ignored; in `nod-shake` mode holds are ignored; in `both` both work; a still head for 10 s gives no answer.
+
+### ✅ F19 · Helper page: people + fixes · @Jeff
+From the 2026-12-09 therapy student interview (caregiver app idea). `/helper` on the helper's phone: pick a person (a helper can look after several), see their recent turns, **Fix** a wrong guess as "sounds like → means", add or delete fixes, edit name, common needs and notes, and switch who Voca is set up for. Each person has their own history and fixes (`data/patients.json`). D-045.
+- **Files:** src/app/helper/page.tsx, src/components/helper/Helper.tsx, src/app/api/patients/route.ts, src/lib/store/Store.ts, src/lib/server/{session,validate}.ts, src/lib/ai/{interpret,prompt}.ts, src/lib/types.ts
+- **Done when:** a fix saved on `/helper` is suggestion 1 the next time those sounds come in, for that person only (checked with the offline mock). Not yet checked with live Gemini.
 
 ### 🟡 F17 · User research · @Jeff
 Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists (CPAS first), recorded with consent. Plan, messages and questions: [outreach-plan.md](outreach-plan.md).
