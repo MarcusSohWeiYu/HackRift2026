@@ -289,3 +289,7 @@ Template:
 - Not done / next: send the three messages; until someone replies, say "we're writing to", never "partner". Ask SG Enable (ATF@sgenable.sg) whether a clip-on + API service can be an ATF device. Real-use build should drop the `/glasses` 4 fps preview stream (sent to our server for the dashboard; memory only).
 - Gotchas: the ATF FAQ PDF URL says "may2025" but the content is "updated 4 Oct 2026". The ATF can't be applied for by us or by users directly: it goes through a Touchpoint therapist.
 - Files touched: docs/Voca_Pitch_Deck.html, docs/QA-PREP.md, docs/SUBMISSION.md, README.md, docs/outreach-plan.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · deck slide 13 wording
+- Slide 13 said "no subscription" next to the new "~US$4.50 a month" chip; it now says "one-off" for the parts estimate. Rendered slides 13–14 at 1920×1080: no overflow.
+- Demo video: Marcus owns it; the draft-video agent was cancelled before committing anything.
