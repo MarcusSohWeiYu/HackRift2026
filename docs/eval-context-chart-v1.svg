@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Arial, Helvetica, sans-serif">
+<rect width="1600" height="900" fill="#F6F6F6"/>
+<text x="170" y="90" font-size="52" font-weight="700" fill="#003D96">Understood first time (top-1)</text>
+<rect x="170" y="120" width="34" height="34" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="216" y="148" font-size="32" fill="#003D96">Audio only</text>
+<rect x="460" y="120" width="34" height="34" fill="#003D96"/><text x="506" y="148" font-size="32" fill="#003D96">With menu + conversation</text>
+<line x1="170" x2="1520" y1="720" y2="720" stroke="#003D96" stroke-opacity="0.6" stroke-width="2"/><text x="150" y="731" font-size="30" fill="#6B7A90" text-anchor="end">0%</text>
+<line x1="170" x2="1520" y1="470" y2="470" stroke="#003D96" stroke-opacity="0.15" stroke-width="2"/><text x="150" y="481" font-size="30" fill="#6B7A90" text-anchor="end">50%</text>
+<line x1="170" x2="1520" y1="220" y2="220" stroke="#003D96" stroke-opacity="0.15" stroke-width="2"/><text x="150" y="231" font-size="30" fill="#6B7A90" text-anchor="end">100%</text>
+<rect x="207" y="320" width="180" height="400" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="297" y="304" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">80%</text><text x="297" y="258" font-size="26" fill="#6B7A90" text-anchor="middle">8/10</text>
+<rect x="403" y="270" width="180" height="450" fill="#003D96" /><text x="493" y="254" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">90%</text><text x="493" y="208" font-size="26" fill="#6B7A90" text-anchor="middle">9/10</text>
+<text x="395" y="774" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">Mild</text>
+<rect x="657" y="570" width="180" height="150" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="747" y="554" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">30%</text><text x="747" y="508" font-size="26" fill="#6B7A90" text-anchor="middle">3/10</text>
+<rect x="853" y="520" width="180" height="200" fill="#003D96" /><text x="943" y="504" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">40%</text><text x="943" y="458" font-size="26" fill="#6B7A90" text-anchor="middle">4/10</text>
+<text x="845" y="774" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">Moderate</text>
+<rect x="1107" y="570" width="180" height="150" fill="#CFE0F7" stroke="#003D96" stroke-width="2"/><text x="1197" y="554" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">30%</text><text x="1197" y="508" font-size="26" fill="#6B7A90" text-anchor="middle">3/10</text>
+<rect x="1303" y="670" width="180" height="50" fill="#003D96" /><text x="1393" y="654" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">10%</text><text x="1393" y="608" font-size="26" fill="#6B7A90" text-anchor="middle">1/10</text>
+<text x="1295" y="774" font-size="40" font-weight="700" fill="#003D96" text-anchor="middle">Severe</text>
+<text x="170" y="838" font-size="26" fill="#6B7A90">Synthetic dysarthric speech (Kokoro TTS + distortion, not real patients), café ordering, n=10 per level,</text>
+<text x="170" y="874" font-size="26" fill="#6B7A90">Gemini 3.5 Flash-Lite, 2026-12-09, one run. Correct = word error rate ≤ 25% vs the intended sentence.</text>
+</svg>

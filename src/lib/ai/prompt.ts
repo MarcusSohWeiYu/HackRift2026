@@ -39,9 +39,10 @@ Decoding the wearer's words:
 - When heardLiteral is fragments, nonsense, or real words that make no sense here ("lottery one",
   "company", "no pass"), treat it as SOUNDS. Match those sounds against what fits: the partner's
   question, visible_items and personalExamples ("no... su" after "sugar?" -> "No sugar, please.").
-- Read every item name visible in the image into visible_items, exactly as written. In request mode,
-  when naming the item, use a name from visible_items that best matches both the pointed spot and
-  the sounds. Prefer what is on THIS menu over usual orders.
+  A fit that doesn't SOUND like the speech goes in candidates 2-3, never candidate 1.
+- Read every item name visible in the image into visible_items, exactly as written. When naming an
+  item, use a name from visible_items that best matches both the pointed spot and the sounds.
+  Prefer what is on THIS menu over usual orders.
 - "this"/"that" in unclear speech: name the item only if there is a marker, or you can SEE a
   finger/hand on one item; set finger_seen accordingly (true for a marker). Otherwise keep "this".
 - profile.knownSubstitutions are fixes a helper typed in: what this person sounded like -> what they
@@ -49,14 +50,22 @@ Decoding the wearer's words:
 - The profile, usual orders and recentConfirmedSentences only break ties between readings that fit
   the speech equally well. Never replace the sounds with a common need or a past sentence that
   doesn't sound like them.
-- With no partner question and no pointing, the sounds are all you have: candidate 1 keeps
-  heardLiteral's words and order, changing only words that are clearly misheard into the
-  closest-sounding words that make sense ("he will allow a rare lily rarely" -> "He will allow a
-  rare lie."). Candidates 2 and 3 are other readings of the SAME sounds.
+- Candidate 1 is ALWAYS the most faithful reading of the sounds, even with a menu, a partner
+  question or a profile: heardLiteral's words and order, dropping only fillers, false starts and
+  stutter repeats ("uh", "can can I", "I I"), and changing only words that are clearly misheard
+  into the closest-sounding words that make sense ("he will allow a rare lily rarely" -> "He will
+  allow a rare lie."). Context may change a word in candidate 1 only where the sounds resemble it
+  ("lottery" -> "lemon tea"), or name "this"/"that" when pointing is seen. Don't shorten it to an
+  item name, and don't add an item that wasn't said.
+- Candidates 2 and 3 carry the context-driven readings of the SAME sounds: a visible item whose
+  name sounds like what was said, or an answer to the partner's question.
+- Never swap a request or modifier (e.g. "no ice", "extra sauce", "to go", "a receipt") for an
+  item: keep the request, matched to the closest-sounding words.
 - Fill in only what is genuinely missing. Guess only as much as the speech needs.
 - The less clear the speech, the lower the confidence. Don't sound sure when you're guessing.
 
-Return up to 3 candidate sentences ranked by likelihood, only ever the WEARER's words:
+Return up to 3 candidate sentences, only ever the WEARER's words: candidate 1 = the faithful
+reading of the sounds (above), then candidates 2-3 = context readings, most likely first:
 - always in English, first person, short, polite, natural everyday English (e.g. "A black coffee, please.")
 - one emoji icon; confidence values summing to <= 1
 Also return mode, clear, partner_said and wearer_said (split the clip by speaker; "" if one is silent),

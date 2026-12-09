@@ -110,3 +110,26 @@ What we saw:
 - Context did not slow it down (3.3–3.4 s either way).
 
 Takeaway for the pitch: on synthetic clips, the image and conversation don't yet raise first-try accuracy; the prompt lets the menu override the words. Honest claim: "context changes the guesses, and the user confirms every sentence", not "context makes slurred speech understood". Next: tell the interpreter to keep the heard words and use the menu only to fix unclear ones, then re-run this set once (≈156 calls).
+
+### Re-run after the prompt fix (2026-12-09, prompt v2, D-055)
+Fix: candidate 1 is always the most faithful reading of the sounds (heard words and order, only clearly misheard words changed to the closest-sounding sensible words, fillers and stutter repeats dropped). The menu, conversation and profile may change a word in candidate 1 only where the sounds resemble it, or name "this" when pointing is seen. Readings driven by context (a menu item that sounds like the speech, an answer to the partner) go in candidates 2–3. Requests and modifiers are never swapped for an item.
+
+- **Tuning:** 2 prompt drafts, each tried on the same 10 clips with context only (40 Gemini calls): k12-mod, k12-sev, k18-mod, k18-sev, k25-mod, k26-sev, k27-mod, k28-sev, k30-sev, k32-mil. These 10 are part of the 39-case set below, so the re-run is not a clean held-out test for them.
+- **Re-run:** the same 39 cases, same model (Gemini 3.5 Flash-Lite), same scripts, one run, 156 calls. Raw results: [eval-context-ab-2026-12-09-v2.json](eval-context-ab-2026-12-09-v2.json). Chart (now v2): [eval-context-chart.svg](eval-context-chart.svg); the old chart is [eval-context-chart-v1.svg](eval-context-chart-v1.svg).
+
+Café set (n = 10 per level), top-1 / top-3 correct (WER ≤ 25%):
+| Level | Audio only v1 | Audio only v2 | With context v1 | With context v2 |
+| --- | --- | --- | --- | --- |
+| Mild | 8 / 8 | 7 / 7 | 9 / 9 | 9 / 9 |
+| Moderate | 3 / 5 | 2 / 2 | 4 / 5 | 3 / 4 |
+| Severe | 3 / 3 | 1 / 2 | 1 / 2 | 3 / 4 |
+| **All 30** | **14 / 16** | **10 / 11** | **14 / 16** | **15 / 17** |
+
+With spelling normalised (chili/chilli, take away/takeaway, I'm/I am), café top-1: audio only 18 → 12, with context 16 → 19. Everyday set (n = 9): audio only 6 → 6, with conversation 5 → 6. Average time per turn 2.8–3.7 s, no errors.
+
+What changed:
+- With context, the swap of the request for a menu item happened less often. Fixed: "Takeaway, please" (severe, heard "latte e coway please") was "Chicken rice, takeaway, please" and is now "Take away, please." (still wrong only on spelling); severe "Can I have the bill?" and "I want this one" are now right first time; severe "iced lemon tea" keeps "Can I have…".
+- Still failing: severe "Less sugar, please" (heard "huge sugar on peas") → "Hot chocolate, please."; moderate "I want this one" (heard "I want the Shuan") → "I want the fish soup."; severe "Can I pay by card?" → "Chicken rice, please."; "I want the chicken, not the fish" → "I want the chicken rice, not the fish soup." (keeps the sentence now, but adds the item). With garbled severe speech the small model still falls back to menu items in candidate 1.
+- Audio only got worse (14 → 10), although that condition has no menu or partner line. Most of the change is the hearing step: step 1 runs before the interpreter and is unchanged, yet its transcript differed between the two runs on 23 of 39 clips. Some losses do look like candidate 1 being too literal ("I went there. Or chicken not? Or the fish.", "And I want uh this one.").
+
+Honest reading: in the same run, context now helps (15 vs 10 top-1; severe 3 vs 1), where v1 showed no gain. Against v1, with context moved only +1 top-1 (+3 normalised), which is within the run-to-run noise of a single run with n = 10 per level. Synthetic speech, one run, small n. Kept the prompt because it removes the failure that hurt most in v1 (context replacing the request) and the with-context condition is what the demo uses. Claim for the pitch: "with the menu and conversation, more of the hardest clips were understood first time in this run", not a general accuracy gain.
