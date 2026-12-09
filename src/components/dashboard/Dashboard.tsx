@@ -22,6 +22,7 @@ export function Dashboard() {
   const speaker = useSpeaker(s, !s.companion && s.glasses.device?.id !== "phone");
   const mic = useMicRecorder();
   const [profileName, setProfileName] = useState<string | null>(null);
+  const [input, setInput] = useState<"mic" | "upload">("mic");
 
   const glasses = connected && s.glasses.connected;
   const confirmable = connected && s.phase === "confirming" && !s.verdict && !s.exhausted && !!s.result?.candidates?.[s.index];
@@ -40,9 +41,13 @@ export function Dashboard() {
   const no = () => confirmable && confirm("shake");
 
   // A finished recording goes with a capture request to the glasses, or alone as a capture with no picture.
-  const sendRecording = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+  // An uploaded clip takes the same path, so the glasses' picture still goes with it.
+  const sendAudio = (r: { audio: string; mime: string }) => {
     if (glasses) control({ action: "capture-request", audio: r.audio, audioMime: r.mime });
     else sendFrame({ kind: "capture", pointing: false, audio: r.audio, audioMime: r.mime });
+  };
+  const sendRecording = useEffectEvent((r: NonNullable<typeof mic.recording>) => {
+    sendAudio(r);
     mic.clear();
   });
   useEffect(() => {
@@ -128,7 +133,17 @@ export function Dashboard() {
           active={step === 1}
           className="min-h-80 lg:min-h-0"
         />
-        <HeardPanel phase={listening ? "capturing" : s.phase} source={listening || !glasses ? "laptop" : "glasses"} capture={capture} result={s.result} active={step === 2} />
+        <HeardPanel
+          phase={listening ? "capturing" : s.phase}
+          source={listening || !glasses ? "laptop" : "glasses"}
+          capture={capture}
+          result={s.result}
+          active={step === 2}
+          input={input}
+          onInput={setInput}
+          canSend={connected && ready}
+          onUpload={sendAudio}
+        />
         <DecisionPanel state={s} active={step === 3} className="lg:order-4" />
         <ConfirmPanel
           state={s}

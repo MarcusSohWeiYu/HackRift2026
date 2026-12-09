@@ -27,6 +27,8 @@ export type InterpretResult = {
   visible_items?: string[];
   /** "gemini" when a real model answered, "mock" when GEMINI_API_KEY is unset. */
   source?: "gemini" | "mock";
+  /** Who made the literal transcript: Voca's own speech model, or Gemini (fallback / no VOCA_ASR_URL). */
+  heardBy?: "voca" | "gemini";
   latencyMs?: number;
 };
 

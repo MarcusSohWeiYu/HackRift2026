@@ -34,6 +34,11 @@ export const config = {
     historyLimit: 20,
   },
 
+  /** Voca's own speech model on Colab (VOCA_ASR_URL). Slower than this: Gemini hears instead. */
+  voca: {
+    timeoutMs: 40000,
+  },
+
   /** Most Gemini calls per day (a turn = 2, a voice = 1; D-043). GEMINI_DAILY_CALLS overrides. */
   geminiDailyCalls: 3000,
 

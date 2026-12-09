@@ -19,7 +19,7 @@ _Last checked against the code: 2026-12-09 (commit b1a38b2, final judge pass)._
 | | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
 | F13 Eval dataset (19 synthetic + 30 real TORGO + 24 TORGO words on a board + 72 fake; interviews next) · all | | | F02 Voice capture |
 | | | F14 UI polish · Jeff · check on the real projector | F04 AI interpreter |
-| F15 Demo kit · Dom | | | F05 AI decision panel |
+| F15 Demo kit · Dom | | F20 Voca speech model + audio upload · Dom · needs a live Colab run | F05 AI decision panel |
 | F16 Pitch + submission · Dom | | | F06 Confirm flow |
 | | | | F07 Speak out |
 | | | | F09 Personal memory |
@@ -117,6 +117,11 @@ Hold the head tilted up ~1 s = Yes; tilted down ~1 s = No (D-037). `gestureMode`
 From the 2026-12-09 therapy student interview (caregiver app idea). `/helper` on the helper's phone: pick a person (a helper can look after several), see their recent turns, **Fix** a wrong guess as "sounds like → means", add or delete fixes, edit name, common needs and notes, and switch who Voca is set up for. Each person has their own history and fixes (`data/patients.json`). D-045.
 - **Files:** src/app/helper/page.tsx, src/components/helper/Helper.tsx, src/app/api/patients/route.ts, src/lib/store/Store.ts, src/lib/server/{session,validate}.ts, src/lib/ai/{interpret,prompt}.ts, src/lib/types.ts
 - **Done when:** a fix saved on `/helper` is suggestion 1 the next time those sounds come in, for that person only (checked with the offline mock). Live Gemini, 2026-12-09 (`scripts/learn-ab.mjs`): a fix made from one clip helped a different recording of the same sentence (1/12 → 7/12 top-1); the exact-match rule never fired, all gains came via the prompt.
+
+### 👀 F20 · Voca speech model (Colab) + audio upload · @Dom
+Step 1 (hearing) runs on our own Whisper-medium + LoRA model (fine-tuned on slurred speech; stranger WER 49% first guess / 39% best of 3 vs 57% base) on a free Colab T4 behind an ngrok static domain; Gemini hears instead whenever it's off, slow (40 s) or returns nothing. Its 2nd/3rd guesses go to the interpreter as `heardAlternatives`. Panel ② shows who heard it ("Voca speech model" / "Gemini (fallback)") and has a **Mic | Upload** switch: an uploaded file (start + length, max 30 s) is sent like a mic recording, with the camera picture. D-060.
+- **Files:** colab/Voca_ASR_Server.ipynb, colab/Voca_ASR_Server_Kaggle.ipynb, src/lib/ai/{voca,voca.check,interpret,prompt}.ts, src/lib/audioFile.ts, src/components/dashboard/{Dashboard,HeardPanel,UploadClip}.tsx, src/lib/types.ts, src/config.ts, .env.example
+- **Done when:** with the notebook running, the 3 test clips show "Voca speech model" in panel ② and 3 suggestions; with it stopped, the same clips show "Gemini (fallback)"; Upload works with and without glasses; `voca.check.ts` passes.
 
 ### 🟡 F17 · User research · @Jeff
 Wed 9 Dec: interview people with CP or dysarthria, carers and speech therapists (CPAS first), recorded with consent. Plan, messages and questions: [outreach-plan.md](outreach-plan.md).
