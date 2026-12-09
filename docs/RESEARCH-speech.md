@@ -85,3 +85,28 @@ Realism check with local Whisper (small.en, free, no Gemini), share understood (
 | New fake (Kokoro) | 28/32 | 9/32 | 2/32 |
 
 The new severe and mild clips are about as hard as real ones; the old severe ones were far too easy. Spectrograms also match better (background noise and breaths in the gaps instead of digital silence). Still synthetic: not checked by a speech therapist, and not yet run through Gemini.
+
+## Does context help? Menu + conversation A/B (2026-12-09)
+Question: does the picture of the menu plus the partner's last line ("What would you like?") help Gemini understand slurred speech? **On this set, no.** Same server, same model, each clip run twice: audio only, then audio + menu image + conversation.
+
+- **Clips:** synthetic dysarthric speech (Kokoro TTS with dysarthria-like distortion, `make-fake-kokoro.py`), **not real patients**. 10 café sentences × mild/moderate/severe = 30 (ordering: coffee with milk, iced lemon tea, chicken not fish, chicken rice, "I want this one"; partner "What would you like?"; follow-ups: less sugar, bill, takeaway, pay by card, no chilli; partner "Anything else?"). Plus 3 everyday sentences × 3 levels = 9 with a conversation turn only (no image).
+- **Menus:** two drawn boards with 8 items each (drinks; rice & noodles), footer "Takeaway +$0.20 · Cards accepted". `node scripts/make-order-ab.mjs` builds `data/datasets/order-ab/` (git-ignored); `node scripts/context-ab.mjs data/datasets/order-ab <url>` runs it.
+- **Run:** Gemini 3.5 Flash-Lite (default, `gemini-3.5-flash-lite`), one run, 156 Gemini API calls, isolated server with empty history. Correct = WER ≤ 25% against the intended sentence. Raw results: [eval-context-ab-2026-12-09.json](eval-context-ab-2026-12-09.json). Chart: [eval-context-chart.svg](eval-context-chart.svg).
+
+Café set (n = 10 per level), top-1 / top-3 correct, average time per turn:
+| Level | Audio only top-1 | top-3 | time | With menu + conversation top-1 | top-3 | time |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mild | 8/10 | 8/10 | 3.3 s | 9/10 | 9/10 | 3.3 s |
+| Moderate | 3/10 | 5/10 | 3.5 s | 4/10 | 5/10 | 3.3 s |
+| Severe | 3/10 | 3/10 | 3.4 s | 1/10 | 2/10 | 3.4 s |
+| **All 30** | **14/30** | **16/30** | 3.4 s | **14/30** | **16/30** | 3.3 s |
+
+Everyday set (conversation only, n = 3 per level): audio only 6/9 top-1, with conversation 5/9.
+
+What we saw:
+- No overall gain: 14/30 both ways. Mild and moderate +1 each, severe −2. With n = 10 and one run these differences are noise, not a trend: even the context-free hearing step gave different transcripts for the same clip in the two passes (k12-mod: "oat milk light. A coffee with soy milk" vs "Our red light. A coffee with skim milk").
+- With the menu, the model often **swaps what was said for a menu item**: "I want the chicken, not the fish" → "Chicken rice, please."; "I want this one" → "I would like the chicken rice"; severe "Less sugar, please" → "An iced lemon tea, please." This is the main way context hurt. It helped where the words were close to a menu line ("coffee with skim milk no sugar" → "Coffee with milk, no sugar, please."; "Can I pay is my card" → "Can I pay by card?" in top-3).
+- The WER rule is strict: "No chili, please", "Take away, please" and "I am cold. Can I have a blanket?" count as wrong. With spelling and contractions normalised (chili/chilli, take away/takeaway, I'm/I am), top-1 is 18/30 audio only vs 16/30 with context. Same conclusion.
+- Context did not slow it down (3.3–3.4 s either way).
+
+Takeaway for the pitch: on synthetic clips, the image and conversation don't yet raise first-try accuracy; the prompt lets the menu override the words. Honest claim: "context changes the guesses, and the user confirms every sentence", not "context makes slurred speech understood". Next: tell the interpreter to keep the heard words and use the menu only to fix unclear ones, then re-run this set once (≈156 calls).

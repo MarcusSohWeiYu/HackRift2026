@@ -16,7 +16,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | ⬜ To do | 🟡 In progress | 👀 Review / testing | ✅ Done |
 | --- | --- | --- | --- |
 | F18 Head-tilt + gesture mode (D-037/38) · free | F17 User research · Jeff | F03 Pointing · needs a 10-try check | F00 Scaffold + contract |
-| F12 Eval chart · Dom | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
+| | | F08 Nod / shake · needs a 10-try check on a worn phone | F01 Live camera view |
 | F13 Eval dataset (19 synthetic + 30 real TORGO + 72 fake; interviews next) · all | | | F02 Voice capture |
 | F14 UI polish · Jeff | | | F04 AI interpreter |
 | F15 Demo kit · Dom | | | F05 AI decision panel |
@@ -25,6 +25,7 @@ _Last checked against the code: 2026-12-08 (commit 6a8b90f and later docs)._
 | | | | F09 Personal memory |
 | | | | F19 Helper page: people + fixes (D-045) |
 | | | | F11 Backup (as the test bench) |
+| | | | F12 Eval chart (context A/B) |
 | | | | ~~F10 Glasses hookup~~ dropped (D-030) |
 
 ---
@@ -86,8 +87,9 @@ Marcus's Hyper AI Capture Glasses give no camera or mic access (D-030). The XIAO
 ### ✅ F11 · Backup without a camera
 Done as `/glasses/test` (drawn scenes, typed speech, Nod/Shake) and `npm run demo:clips` (plays recorded clips into the server). No separate UploadSource.
 
-### ⬜ F12 · Eval chart
-- **Have:** `node scripts/eval-set.mjs` scores 19 synthetic cases (9 visual ordering, 7 conversation, 3 multi-turn) for top-1, top-3 and latency. Results in `data/eval/results-*.json` (git-ignored). Baseline 13/19 top-1; with Singapore vocabulary (v6) 14/19; without it (D-036) 13 and 15/19 in two runs, ordering 9/9, 1–2 wrong said without asking, ~3.5 s.
+### ✅ F12 · Eval chart
+- **Done (2026-12-09):** context A/B on 30 synthetic café clips + 9 everyday: audio only 14/30 top-1 vs with menu + conversation 14/30 (no gain; severe 3 → 1). Chart `docs/eval-context-chart.svg` / `.png`, table and caveats in docs/RESEARCH-speech.md, raw `docs/eval-context-ab-2026-12-09.json`.
+- **Earlier:** `node scripts/eval-set.mjs` scores 19 synthetic cases (9 visual ordering, 7 conversation, 3 multi-turn) for top-1, top-3 and latency. Results in `data/eval/results-*.json` (git-ignored). Baseline 13/19 top-1; with Singapore vocabulary (v6) 14/19; without it (D-036) 13 and 15/19 in two runs, ordering 9/9, 1–2 wrong said without asking, ~3.5 s.
 - **Still to do:** a chart for the slides; optionally the audio-only vs image + audio comparison.
 - **Depends on:** F13
 

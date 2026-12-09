@@ -231,3 +231,9 @@ Template:
 - Done: filled "2026 judges" in docs/past-hackrift-research.md from the poster and public profiles (no contact details). Tan Chung Hong and Varick Lim matches are marked unconfirmed.
 - Not done / next: per-judge pitch/Q&A ideas are in the chat, not decided; nothing built.
 - Files touched: docs/past-hackrift-research.md, docs/WORKLOG.md.
+
+### 2026-12-09 20:15 · Jeff (via Kiro) · F12 · main
+- Done: context A/B eval and chart. `scripts/make-order-ab.mjs` builds 39 cases (10 café sentences + 3 everyday × mild/moderate/severe Kokoro clips) with two drawn menu boards; one run of `context-ab.mjs` on an isolated copy (port 3200, empty history, `GEMINI_DAILY_CALLS=200`), 156 Gemini calls, Gemini 3.5 Flash-Lite. Café top-1: audio only 14/30, with menu + conversation 14/30 (mild 8→9, moderate 3→4, severe 3→1). Context made the model swap what was said for a menu item. Table in docs/RESEARCH-speech.md; chart `docs/eval-context-chart.svg` (+ .png via `scripts/context-chart.mjs`); raw results `docs/eval-context-ab-2026-12-09.json`.
+- Not done / next: the pitch can't claim "context makes slurred speech understood" from this. A prompt fix (keep the heard words, use the menu only for unclear ones) then one re-run (≈156 calls) would test it. Synthetic clips only, n = 10 per level, one run.
+- Gotchas: the WER ≤ 25% rule counts "No chili" and "Take away" as wrong; normalised scoring gives 18/30 vs 16/30, same conclusion. Menus need Google Chrome + sips (macOS).
+- Files touched: scripts/make-order-ab.mjs, scripts/context-chart.mjs, docs/eval-context-chart.svg, docs/eval-context-chart.png, docs/eval-context-ab-2026-12-09.json, docs/RESEARCH-speech.md, docs/STATUS.md, docs/WORKLOG.md.
