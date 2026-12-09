@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/types";
 // fails or is too slow. Only confirmed sentences reach here; the wearer's own speech is never saved.
 
 /** How long to wait for cloud audio before using the built-in voice. */
-const CLOUD_WAIT_MS = 4000;
+const CLOUD_WAIT_MS = 8000; // Gemini TTS takes ~5–6 s on a cold sentence (2026-12-09)
 /** Saved sentences on this phone (Cache Storage); the oldest go first. */
 const CACHE = "voca-voice-2"; // -2: louder voice (D-053), so quiet copies saved earlier aren't replayed
 const CACHE_MAX = 50;

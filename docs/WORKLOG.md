@@ -311,3 +311,4 @@ Template:
 ### 2026-12-09 · Jeff (via Claude) · voice not playing in the demo test
 - Cause: Gemini TTS `gemini-3.8-flash-lite-tts` timed out (8 s in the app, 30 s in a direct test). `gemini-3.1-flash-tts-preview` answered in ~5 s (raw PCM, so the louder voice of D-053 still applies). Set `GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview` in `.env.local` (no code change); `.env.example` notes the fallback. `gemini-3.8-flash-tts` also worked (4.5 s) but returns WAV, which skips the loudness boost.
 - Demo camera: `npm run glasses` (webcam as the standalone glasses camera, D-051), `NODS=0`; answer on the companion.
+- Follow-up: the phone gave up on cloud audio after 4 s, shorter than the ~5.7 s the fallback TTS model takes, and "Hear it" passed empty text to the built-in voice ("No voice available on this device"). Now `CLOUD_WAIT_MS = 8000` (server already waits up to 12 s) and the sample falls back to speaking `VOICE_SAMPLE`. Build + lint pass.

@@ -3,7 +3,7 @@
 import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import { useAutoListen } from "@/hooks/useAutoListen";
 import { Check, Mic, MicOff, Play, RotateCcw, Settings, Volume2, X } from "lucide-react";
-import { CLOUD_VOICE, CONFIRM_IDLE_MS, VOICES } from "@/config";
+import { CLOUD_VOICE, CONFIRM_IDLE_MS, VOICE_SAMPLE, VOICES } from "@/config";
 import { toast } from "sonner";
 import { useMicRecorder } from "@/hooks/useMicRecorder";
 import { useSession } from "@/hooks/useSession";
@@ -100,7 +100,7 @@ export function Companion() {
   const playSample = async () => {
     setSampling(true);
     try {
-      await speak({ text: "", lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
+      await speak({ text: VOICE_SAMPLE, lang: "en", audioUrl: `/api/tts?sample=${encodeURIComponent(voice)}` });
     } catch (e) {
       toast.error((e as Error).message);
     }
