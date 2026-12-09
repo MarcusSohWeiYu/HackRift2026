@@ -221,3 +221,8 @@ Template:
 - Done: D-053. `louder()` on Gemini TTS PCM (self-check: `node --experimental-strip-types src/lib/server/loudness.check.ts`), phone cache renamed so old quiet audio isn't replayed, companion releases the mic during "speaking". Restarted the local dev server to clear the server's in-memory voice cache.
 - Not done / next: not heard on the iPhone yet; not measured on a real Gemini clip (the check uses a synthetic quiet signal). If it distorts, lower TARGET_RMS in loudness.ts.
 - Files touched: src/lib/server/loudness.ts, src/lib/server/loudness.check.ts, src/lib/server/tts.ts, src/lib/tts/speak.ts, src/components/companion/Companion.tsx, docs/DECISIONS.md, docs/WORKLOG.md.
+
+### 2026-12-09 · Jeff (via Claude) · docs: hearing step swappable for a custom slurred-speech model · main
+- Done: D-054. A friend's model may later replace Gemini's step-1 transcript. The seam is `transcribeAudio()` → `{ text, fluent }`, with one caller in `interpret()`; a comment there points to D-054. No code change beyond the comment.
+- Not done / next: nothing to plug in yet. When the model is ready: wrap it in a function with the same result, compare on the TORGO set, then switch.
+- Files touched: src/lib/ai/gemini.ts (comment), docs/DECISIONS.md, docs/WORKLOG.md.

@@ -122,6 +122,7 @@ export type Heard = { text: string; fluent: boolean };
  * Step 1 (D-028): hear the words with no profile, menu or vocabulary in view, so context can't
  * change what was heard. Also says whether the speech SOUNDED fluent (D-034: only fluent, clear
  * speech is spoken without asking). Returns "" / not fluent on other failures; step 2 still has the audio.
+ * Swappable (D-054): another speech model can replace this by returning the same { text, fluent }.
  */
 export async function transcribeAudio(input: { apiKey: string; audio: string; audioMime: string }): Promise<Heard> {
   const ai = new GoogleGenAI({ apiKey: input.apiKey });
