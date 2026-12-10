@@ -426,3 +426,8 @@ Template:
 ### 2026-12-10 · Marcus (via Claude) · pitch deck update · deck-update
 - Done: committed the latest `docs/Voca_Pitch_Deck.html` edits, demo-video stills in `docs/screens/` (`video-*.jpg`, `glasses-v3.png`) and the user-interview question flow `docs/interview-flow.md`. Deleted the untracked `glasses-re/` folder locally (Hyper glasses reverse engineering; never committed).
 - Files touched: docs/Voca_Pitch_Deck.html, docs/interview-flow.md, docs/screens/*, docs/WORKLOG.md.
+
+### 2026-12-11 · Marcus (via Claude) · finals pitch deck · deck-update
+- Done: `docs/Voca_Pitch_Deck.html` for the finals: show-of-hands question slide, answer slide ("I want you to be happy for me"), yellow next-line hints in the script's words, click anywhere to advance, Option A cues on the 17 million slide; Jeff's slides (research → closing) in S$ with positive phrasing. Slides 12–16 checked for overflow at 1920×1080, 1440×900 and 1280×800.
+- Not done / next: the new images in `docs/screens/` are not committed, so the repo copy shows broken images; present from the single-file copy. `hook.mp4` and `hook-smile.jpg` are from a third-party YouTube video and must stay out of the public repo.
+- Files touched: docs/Voca_Pitch_Deck.html, docs/WORKLOG.md
