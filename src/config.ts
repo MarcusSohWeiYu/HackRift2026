@@ -30,7 +30,8 @@ export const config = {
   },
 
   interpret: {
-    timeoutMs: 10000,
+    /** Per Gemini call (hearing and sentences). 10 s timed out on Render (2026-12-10). */
+    timeoutMs: 20000,
     historyLimit: 20,
   },
 

@@ -428,3 +428,8 @@ Template:
 - Not done / next: not yet checked on the live Render site after deploy.
 - Gotchas: with Cache Components on, `searchParams` must be read inside `<Suspense>` or the dev server errors (the page does this). Changing `VOCA_PASSWORD` signs everyone out.
 - Files touched: src/proxy.ts, src/config.ts, src/lib/server/auth.ts, src/app/login/page.tsx, src/app/api/login/route.ts, README.md, docs/{DECISIONS,WORKLOG}.md.
+
+### 2026-12-10 · Marcus (via Claude) · Gemini timeout 10 s → 20 s · main
+- Done: `config.interpret.timeoutMs` 10000 → 20000. On Render a turn failed at exactly 10.1 s with "I didn't catch that" while the waveform showed sound: Gemini's hearing step hit the 10 s limit.
+- Not done / next: a timed-out hearing step is still treated as silence (`transcribeAudio` returns "" on non-4xx errors), so a slow Gemini still shows "I didn't catch that" instead of "Voca's AI didn't answer". If it happens again, check the Render logs for `transcribe: failed:` and `voca asr: falling back to Gemini:`. Worst case a turn now waits longer (step 2 retries once).
+- Files touched: src/config.ts, docs/WORKLOG.md.
