@@ -422,3 +422,7 @@ Template:
 - Done: the `/glasses` webcam tab still froze for Jeff (the server showed it disconnected), so the demo camera is now the USB webcam via `CAMERA="UGREEN Camera" npm run glasses` (D-051), no browser tab. DEMO-CHECKLIST step 3 updated.
 - Checked: dashboard state "Glasses camera" connected, 76 different preview frames in 5 s.
 - Files touched: docs/DEMO-CHECKLIST.md
+
+### 2026-12-10 · Marcus (via Claude) · pitch deck update · deck-update
+- Done: committed the latest `docs/Voca_Pitch_Deck.html` edits, demo-video stills in `docs/screens/` (`video-*.jpg`, `glasses-v3.png`) and the user-interview question flow `docs/interview-flow.md`. Deleted the untracked `glasses-re/` folder locally (Hyper glasses reverse engineering; never committed).
+- Files touched: docs/Voca_Pitch_Deck.html, docs/interview-flow.md, docs/screens/*, docs/WORKLOG.md.
