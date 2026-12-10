@@ -422,3 +422,9 @@ Template:
 - Done: the `/glasses` webcam tab still froze for Jeff (the server showed it disconnected), so the demo camera is now the USB webcam via `CAMERA="UGREEN Camera" npm run glasses` (D-051), no browser tab. DEMO-CHECKLIST step 3 updated.
 - Checked: dashboard state "Glasses camera" connected, 76 different preview frames in 5 s.
 - Files touched: docs/DEMO-CHECKLIST.md
+
+### 2026-12-10 · Marcus (via Claude) · login page with judge account · main
+- Done: D-065. `/login` page shows and pre-fills the judge account `judge` / `12345678`; `/api/login` checks it (or the team `VOCA_PASSWORD`) and sets a cookie; `src/proxy.ts` sends signed-out browsers to `/login`, returns 401 for `/api/*`, and still accepts Basic auth for scripts. Tested locally with a test `VOCA_PASSWORD`: redirect, API 401, wrong password, judge and team sign-in, blocked off-site `next`, Basic auth. `next build` passes.
+- Not done / next: not yet checked on the live Render site after deploy.
+- Gotchas: with Cache Components on, `searchParams` must be read inside `<Suspense>` or the dev server errors (the page does this). Changing `VOCA_PASSWORD` signs everyone out.
+- Files touched: src/proxy.ts, src/config.ts, src/lib/server/auth.ts, src/app/login/page.tsx, src/app/api/login/route.ts, README.md, docs/{DECISIONS,WORKLOG}.md.

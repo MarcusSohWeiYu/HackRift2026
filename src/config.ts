@@ -62,3 +62,5 @@ export const VOICES = [
 export const VOICE_SAMPLE = "Hi, this is my voice.";
 /** "Say this?" goes away after this long with no touch: the wearer has moved on. */
 export const CONFIRM_IDLE_MS = 10_000;
+/** Judge account shown on /login when the site is password-protected (Render, D-065). Public on purpose. */
+export const JUDGE_ACCOUNT = { username: "judge", password: "12345678" } as const;

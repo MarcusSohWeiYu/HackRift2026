@@ -68,7 +68,7 @@ Cloudflare quick tunnels don't work: they hold back Server-Sent Events.
 
 1. Render dashboard → **New → Blueprint** → pick this repo. It reads `render.yaml`.
 2. Fill in `GEMINI_API_KEY` and choose a `VOCA_PASSWORD`. Deploy (about 3 minutes).
-3. Open `https://voca-xxxx.onrender.com/glasses` on the phone (mobile data is fine). The browser asks for the password once; any username works.
+3. Open `https://voca-xxxx.onrender.com/glasses` on the phone (mobile data is fine). It opens a login page that shows and pre-fills the judge account (`judge` / `12345678`); the team's `VOCA_PASSWORD` also works with any username (D-065).
 
 History resets on every deploy. The `starter` plan stays awake; `free` sleeps after 15 minutes idle (D-031).
 
