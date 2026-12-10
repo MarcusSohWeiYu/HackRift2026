@@ -1,4 +1,4 @@
-import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Mic, Pointer, RotateCcw, ThumbsUp, Volume2 } from "lucide-react";
+import { Brain, Camera, Check, ChevronRight, Ear, ExternalLink, Glasses, Mic, Pointer, RotateCcw, Smartphone, ThumbsUp, UserCog, Volume2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import type { StreamStatus } from "@/hooks/useSession";
@@ -13,6 +13,13 @@ const STEPS = [
   { label: "Understand", icon: Brain },
   { label: "Confirm", icon: ThumbsUp },
   { label: "Speak", icon: Volume2 },
+] as const;
+
+/** The other screens, so judges can open each one from the dashboard. */
+const VIEWS = [
+  { href: "/glasses", label: "Glasses view", icon: Glasses },
+  { href: "/companion", label: "Companion", icon: Smartphone },
+  { href: "/helper", label: "Helper", icon: UserCog },
 ] as const;
 
 /** [first active step, last active step] for each phase (analysing covers Hear + Understand). */
@@ -93,6 +100,15 @@ export function Header({
       <PipelineStepper phase={phase} connected={connected} />
 
       <div className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Demo views" className="flex flex-wrap items-center gap-2 rounded-xl border border-dashed px-2 py-1">
+          <span className="px-1 text-sm font-semibold tracking-wide text-muted-foreground uppercase">Demo views</span>
+          {VIEWS.map(({ href, label, icon: Icon }) => (
+            <a key={href} href={href} target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base", focus)}>
+              <Icon data-icon="inline-start" />
+              {label}
+            </a>
+          ))}
+        </nav>
         <a href="/menus" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: "outline" }), "h-10 px-3 text-base", focus)}>
           <ExternalLink data-icon="inline-start" />
           Sample menus
