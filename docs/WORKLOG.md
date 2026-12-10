@@ -433,3 +433,8 @@ Template:
 - Done: `config.interpret.timeoutMs` 10000 → 20000. On Render a turn failed at exactly 10.1 s with "I didn't catch that" while the waveform showed sound: Gemini's hearing step hit the 10 s limit.
 - Not done / next: a timed-out hearing step is still treated as silence (`transcribeAudio` returns "" on non-4xx errors), so a slow Gemini still shows "I didn't catch that" instead of "Voca's AI didn't answer". If it happens again, check the Render logs for `transcribe: failed:` and `voca asr: falling back to Gemini:`. Worst case a turn now waits longer (step 2 retries once).
 - Files touched: src/config.ts, docs/WORKLOG.md.
+
+### 2026-12-10 · Marcus (via Claude) · login lands on the dashboard · main
+- Done: after signing in, `/api/login` always redirects to `/` (the dashboard) with a path-only `Location`. Before, it built an absolute URL from `request.url`, which on Render is the internal `http://localhost:10000`, so judges were sent to localhost. Removed the `next` return-to-page parameter. Tested on a production build with a Render Host header: `/glasses` → `/login`, judge login → `/`, wrong password → `/login?error=1`, Basic auth for scripts still 200.
+- Gotchas: in `src/proxy.ts`, `NextResponse.redirect(new URL(..., request.url))` is fine (Next rewrites same-origin redirects to a path); a hand-made relative `Location` there returns 500.
+- Files touched: src/app/api/login/route.ts, src/app/login/page.tsx, src/proxy.ts, docs/WORKLOG.md.

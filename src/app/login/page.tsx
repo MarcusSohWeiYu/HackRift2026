@@ -34,15 +34,14 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
 }
 
 async function LoginFormWithParams({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
-  const { next, error } = await searchParams;
-  return <LoginForm next={typeof next === "string" ? next : "/"} error={Boolean(error)} />;
+  const { error } = await searchParams;
+  return <LoginForm error={Boolean(error)} />;
 }
 
-function LoginForm({ next = "/", error = false }: { next?: string; error?: boolean }) {
+function LoginForm({ error = false }: { error?: boolean }) {
   const input = "h-10 w-full rounded-lg border bg-background px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
   return (
     <form method="POST" action="/api/login" className="flex flex-col gap-3">
-      <input type="hidden" name="next" value={next} />
       <label className="flex flex-col gap-1 text-sm font-medium">
         Username
         <input name="username" defaultValue={JUDGE_ACCOUNT.username} autoComplete="username" className={input} />

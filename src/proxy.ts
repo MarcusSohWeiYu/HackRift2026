@@ -9,7 +9,7 @@ import { AUTH_COOKIE, authToken, safeEqual } from "@/lib/server/auth";
 export function proxy(request: NextRequest) {
   const password = process.env.VOCA_PASSWORD;
   if (!password) return NextResponse.next();
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   if (pathname === "/login" || pathname === "/api/login") return NextResponse.next();
 
   const cookie = request.cookies.get(AUTH_COOKIE)?.value ?? "";
@@ -22,9 +22,7 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/api/")) return new NextResponse("Login required", { status: 401 });
-  const login = new URL("/login", request.url);
-  login.searchParams.set("next", pathname + search);
-  return NextResponse.redirect(login);
+  return NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
